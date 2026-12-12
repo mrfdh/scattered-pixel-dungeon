@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.painters;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -28,12 +29,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrapMechanism;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Patch;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.ConnectionRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapTerrain;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Graph;
 import com.watabou.utils.PathFinder;
@@ -52,6 +55,8 @@ public abstract class RegularPainter extends Painter {
 	
 	public RegularPainter setWater(float fill, int smoothness){
 		waterFill = fill;
+		if (Challenges.DESERT.enabled()) waterFill /= 2;
+		if (Challenges.SLIDING.enabled()) waterFill *= 1.5f;
 		waterSmoothness = smoothness;
 		return this;
 	}
@@ -61,6 +66,7 @@ public abstract class RegularPainter extends Painter {
 	
 	public RegularPainter setGrass(float fill, int smoothness){
 		grassFill = fill;
+		if (Challenges.DESERT.enabled()) grassFill /= 2;
 		grassSmoothness = smoothness;
 		return this;
 	}
@@ -111,6 +117,8 @@ public abstract class RegularPainter extends Painter {
 			
 			//add 1 to account for 0 values
 			level.setSize(rightMost + 1, bottomMost + 1);
+			//Mod: too big to render, RegularLevel will remove some rooms
+			if (level.length() > TcpdLevelGen.SIZE_LIMIT) return false;
 		} else {
 			//check if the level's size was already initialized by something else
 			if (level.length() == 0) return false;
@@ -127,7 +135,14 @@ public abstract class RegularPainter extends Painter {
 				if (r instanceof SpecialRoom) return false;
 			}
 			placeDoors( r );
-			r.paint( level );
+			//Mod: some rooms may not cope with being enlarged, try another layout if so
+			try {
+				r.paint( level );
+			} catch (RuntimeException e) {
+				if (TcpdLevelGen.roomSizeMult() == 1) throw e;
+				Game.reportException(e);
+				return false;
+			}
 		}
 		
 		paintDoors( level, rooms );
@@ -308,6 +323,8 @@ public abstract class RegularPainter extends Painter {
 	}
 
 	protected boolean mergeRooms( Level l, Room r, Room n, Point start, int mergeTerrain){
+		//Mod: linear floors keep their walls, so the path stays linear
+		if (TcpdLevelGen.linear()) return false;
 
 		Rect intersect = r.intersect( n );
 		if (intersect.left == intersect.right) {
@@ -365,6 +382,12 @@ public abstract class RegularPainter extends Painter {
 	
 	protected void paintWater( Level l, ArrayList<Room> rooms ){
 		boolean[] lake = Patch.generate( l.width(), l.height(), waterFill, waterSmoothness, true );
+		//Mod: leaves holes in water and grass patches
+		if (Challenges.EXTREME_DANGER.enabled()){
+			for (int i = 0; i < lake.length; i++){
+				if (lake[i] && Random.Int(5) == 0) lake[i] = false;
+			}
+		}
 		
 		if (!rooms.isEmpty()){
 			for (Room r : rooms){
@@ -389,12 +412,14 @@ public abstract class RegularPainter extends Painter {
 		boolean[] grass = Patch.generate( l.width(), l.height(), grassFill, grassSmoothness, true );
 		
 		ArrayList<Integer> grassCells = new ArrayList<>();
+		boolean holes = Challenges.EXTREME_DANGER.enabled();
 		
 		if (!rooms.isEmpty()){
 			for (Room r : rooms){
 				for (Point p : r.grassPlaceablePoints()){
 					int i = l.pointToCell(p);
 					if (grass[i] && l.map[i] == Terrain.EMPTY){
+						if (holes && Random.Int(5) == 0) continue;
 						grassCells.add(i);
 					}
 				}
@@ -402,6 +427,7 @@ public abstract class RegularPainter extends Painter {
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
 				if (grass[i] && l.map[i] == Terrain.EMPTY){
+					if (holes && Random.Int(5) == 0) continue;
 					grassCells.add(i);
 				}
 			}
@@ -426,6 +452,16 @@ public abstract class RegularPainter extends Painter {
 		}
 	}
 	
+	//Mod: Concealment and Extreme Danger let traps go on tiles other than bare floor
+	private boolean canTrap( Level l, int cell ){
+		if (!Challenges.EXTREME_DANGER.enabled() && !Challenges.CONCEALMENT.enabled()){
+			return l.map[cell] == Terrain.EMPTY;
+		}
+		//transitions aren't set up yet, and entrances/exits are excluded by terrain
+		return TrapTerrain.canHoldOverlay(l.map[cell]) && l.traps.get(cell) == null
+				&& !l.hasCustomTerrain(cell);
+	}
+
 	protected void paintTraps( Level l, ArrayList<Room> rooms ) {
 		ArrayList<Integer> validCells = new ArrayList<>();
 		
@@ -433,21 +469,24 @@ public abstract class RegularPainter extends Painter {
 			for (Room r : rooms){
 				for (Point p : r.trapPlaceablePoints()){
 					int i = l.pointToCell(p);
-					if (l.map[i] == Terrain.EMPTY){
+					if (canTrap(l, i)){
 						validCells.add(i);
 					}
 				}
 			}
 		} else {
 			for (int i = 0; i < l.length(); i ++) {
-				if (l.map[i] == Terrain.EMPTY){
+				if (canTrap(l, i)){
 					validCells.add(i);
 				}
 			}
 		}
 		
 		//no more than one trap every 5 valid tiles.
-		nTraps = Math.min(nTraps, validCells.size()/5);
+		//Mod: trap challenges allow them to be packed closer
+		int cellsPerTrap = Challenges.TRAP_TESTING_FACILITY.enabled() ? 1
+				: Challenges.EXTREME_CAUTION.enabled() ? 2 : 5;
+		nTraps = Math.min(nTraps, validCells.size()/cellsPerTrap);
 
 		//for traps that want to avoid being in enclosed spaces
 		ArrayList<Integer> validOpenSpace = new ArrayList<>();
@@ -465,14 +504,12 @@ public abstract class RegularPainter extends Painter {
 			}
 		}
 
-		//no more than one trap every 5 valid tiles.
-		nTraps = Math.min(nTraps, validCells.size()/5);
-
 		float revealedChance = TrapMechanism.revealHiddenTrapChance();
 		float revealInc = 0;
 
 		//5x traps on traps level feeling, but the extra traps are all visible
 		for (int i = 0; i < (l.feeling == Level.Feeling.TRAPS ? 5*nTraps : nTraps); i++) {
+			if (validCells.isEmpty()) break;
 
 			Trap trap = Reflection.newInstance(trapClasses[Random.chances( trapChances )]);
 
@@ -500,8 +537,13 @@ public abstract class RegularPainter extends Painter {
 			}
 
 			l.setTrap( trap, trapPos );
-			//some traps will not be hidden
-			l.map[trapPos] = trap.visible ? Terrain.TRAP : Terrain.SECRET_TRAP;
+			if (l.map[trapPos] != Terrain.EMPTY && Challenges.CONCEALMENT.enabled()){
+				//Mod: trap sits on top of whatever is already there
+				trap.overlay = true;
+			} else {
+				//some traps will not be hidden
+				l.map[trapPos] = trap.visible ? Terrain.TRAP : Terrain.SECRET_TRAP;
+			}
 		}
 	}
 	

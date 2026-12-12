@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
@@ -110,7 +111,7 @@ public class SewerLevel extends RegularLevel {
 	
 	@Override
 	protected Class<?>[] trapClasses() {
-		return Dungeon.depth == 1 ?
+		return Dungeon.depth == 1 && !Challenges.EXTREME_DANGER.enabled() ?
 				new Class<?>[]{ WornDartTrap.class } :
 				new Class<?>[]{
 						ChillingTrap.class, ShockingTrap.class, ToxicTrap.class, WornDartTrap.class,
@@ -120,6 +121,12 @@ public class SewerLevel extends RegularLevel {
 
 	@Override
 	protected float[] trapChances() {
+		if (Challenges.EXTREME_DANGER.enabled()){
+			return new float[]{
+					2, 4, 4, 2,
+					8, 8,
+					2, 2, 8, 4, 2};
+		}
 		return Dungeon.depth == 1 ?
 				new float[]{1} :
 				new float[]{

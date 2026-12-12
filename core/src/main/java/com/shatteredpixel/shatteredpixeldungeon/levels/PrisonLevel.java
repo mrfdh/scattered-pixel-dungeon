@@ -134,6 +134,12 @@ public class PrisonLevel extends RegularLevel {
 
 	@Override
 	protected float[] trapChances() {
+		if (Challenges.EXTREME_DANGER.enabled()){
+			return new float[]{
+					2, 4, 4, 4, 4,
+					Challenges.HEART_OF_HIVE.enabled() ? 0 : 4, 8, 8,
+					4, 2, 8, 4, 4, 4 };
+		}
 		return new float[]{
 				4, 4, 4, 4, 4,
 				Challenges.HEART_OF_HIVE.enabled() ? 0 : 2, 2, 2,

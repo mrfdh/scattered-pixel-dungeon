@@ -306,6 +306,11 @@ public abstract class Level implements Bundlable {
 				}
 			}
 		}
+
+		//Mod: chasms would break the path of a linear floor
+		if (feeling == Feeling.CHASM && Challenges.LINEAR.enabled()){
+			feeling = Feeling.LARGE;
+		}
 		
 		do {
 			width = height = length = 0;
@@ -324,6 +329,9 @@ public abstract class Level implements Bundlable {
 			customWalls = new ArrayList<>();
 			
 		} while (!build());
+
+		//Mod: extra supplies for bigger floors
+		TcpdLevelGen.addExtraSupplies(this);
 		
 		buildFlagMaps();
 		cleanWalls();

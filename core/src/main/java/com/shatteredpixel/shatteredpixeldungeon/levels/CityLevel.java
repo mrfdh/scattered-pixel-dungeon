@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
@@ -131,6 +132,12 @@ public class CityLevel extends RegularLevel {
 
 	@Override
 	protected float[] trapChances() {
+		if (Challenges.EXTREME_DANGER.enabled()){
+			return new float[]{
+					4, 4, 4, 4, 4,
+					6, 6, 6, 6,
+					8, 8, 8, 8, 4, 3, 3, 4 };
+		}
 		return new float[]{
 				4, 4, 4, 4, 4,
 				2, 2, 2, 2,

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard;
 
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
@@ -30,9 +31,9 @@ import com.watabou.utils.Rect;
 public class CircleBasinRoom extends PatchRoom {
 
 	@Override
-	public int minWidth() { return sizeCat.minDim+1; }
+	public int minWidth() { return (int)((sizeCat.minDim+1) * TcpdLevelGen.roomSizeMult()); }
 	public int minHeight() {
-		return sizeCat.minDim+1;
+		return (int)((sizeCat.minDim+1) * TcpdLevelGen.roomSizeMult());
 	}
 
 	@Override

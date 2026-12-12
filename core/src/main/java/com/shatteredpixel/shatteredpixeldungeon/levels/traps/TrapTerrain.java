@@ -25,9 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -61,18 +59,10 @@ public class TrapTerrain {
 
 	//whether a new trap can be placed at this cell, on top of whatever is already there
 	public static boolean canPlaceTrap( Level level, int cell ){
-		if (level.traps.get(cell) != null || !canHoldOverlay(level.map[cell])
-				|| level.getTransition(cell) != null) {
-			return false;
-		}
-		Point p = level.cellToPoint(cell);
-		for (CustomTilemap cust : level.customTiles){
-			if (p.x >= cust.tileX && p.y >= cust.tileY
-					&& p.x < cust.tileX + cust.tileW && p.y < cust.tileY + cust.tileH){
-				return false;
-			}
-		}
-		return true;
+		return level.traps.get(cell) == null
+				&& canHoldOverlay(level.map[cell])
+				&& level.getTransition(cell) == null
+				&& !level.hasCustomTerrain(cell);
 	}
 
 	//picks a random cell which a new trap can be placed at, or -1

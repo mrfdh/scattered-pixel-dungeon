@@ -59,6 +59,8 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.FigureEightBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.LoopBuilder;
+import com.shatteredpixel.shatteredpixeldungeon.levels.builders.RegularBuilder;
+import com.shatteredpixel.shatteredpixeldungeon.levels.builders.SpiralBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
@@ -102,25 +104,88 @@ public abstract class RegularLevel extends Level {
 	
 	protected Room roomEntrance;
 	protected Room roomExit;
+
+	//Mod: limits standard rooms once a floor has had to be shrunk, -1 for no limit
+	private int standardLimit = -1;
 	
 	@Override
 	protected boolean build() {
 		
-		builder = builder();
+		builder = challengedBuilder();
 		
 		ArrayList<Room> initRooms = initRooms();
+		initRooms.addAll(TcpdLevelGen.takeKeptRooms());
 		Random.shuffle(initRooms);
-		
-		do {
-			for (Room r : initRooms){
-				r.neigbours.clear();
-				r.connected.clear();
+
+		float toRemove = 0;
+		int tries = 10;
+		while (true) {
+			do {
+				for (Room r : initRooms){
+					r.neigbours.clear();
+					r.connected.clear();
+				}
+				rooms = builder.build((ArrayList<Room>)initRooms.clone());
+				//Mod: some challenges can make a set of rooms unbuildable, so start over
+				if (rooms == null && TcpdLevelGen.altersLayout() && --tries <= 0){
+					TcpdLevelGen.keepRooms(initRooms);
+					return false;
+				}
+			} while (rooms == null);
+
+			if (painter().paint(this, rooms)) return true;
+
+			//Mod: floors which are too big to be rendered get rooms removed until they fit
+			if (length() > TcpdLevelGen.SIZE_LIMIT){
+				toRemove += 0.3334f * TcpdLevelGen.roomSizeMult();
+				for (int i = 0; i < initRooms.size() && toRemove >= 1; i++){
+					if (TcpdLevelGen.removable(initRooms.get(i))){
+						initRooms.remove(i--);
+						toRemove--;
+					}
+				}
+				if (toRemove < 1){
+					standardLimit = 0;
+					for (Room r : initRooms){
+						if (r instanceof StandardRoom && !r.isEntrance() && !r.isExit()){
+							standardLimit += ((StandardRoom) r).sizeFactor();
+						}
+					}
+					//builders hold references to rooms
+					builder = challengedBuilder();
+					tries = 10;
+					continue;
+				}
 			}
-			rooms = builder.build((ArrayList<Room>)initRooms.clone());
-		} while (rooms == null);
+
+			if (TcpdLevelGen.altersLayout()) TcpdLevelGen.keepRooms(initRooms);
+			return false;
+		}
 		
-		return painter().paint(this, rooms);
-		
+	}
+
+	private Builder challengedBuilder(){
+		Builder builder = builder();
+		if (builder instanceof RegularBuilder && TcpdLevelGen.applies()) {
+			if (Challenges.LINEAR.enabled()) {
+				((RegularBuilder) builder).setPathLength(1, new float[]{1});
+				((RegularBuilder) builder).setPathVariance(0);
+			}
+			if (Challenges.BIGGER_LEVELS.enabled()) {
+				((RegularBuilder) builder).setExtraConnectionChance(1f);
+			}
+		}
+		return builder;
+	}
+
+	//Mod: how many times more standard rooms this floor has than planned
+	float enlargedFactor(){
+		int planned = standardRooms(feeling == Feeling.LARGE) + 2; //entrance and exit
+		int actual = 0;
+		for (Room r : rooms){
+			if (r instanceof StandardRoom) actual++;
+		}
+		return actual / (float) planned;
 	}
 	
 	protected ArrayList<Room> initRooms() {
@@ -133,6 +198,8 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			standards = (int)Math.ceil(standards * 1.5f);
 		}
+		standards = TcpdLevelGen.standardRooms(standards);
+		if (standardLimit >= 0) standards = Math.min(standards, standardLimit);
 		for (int i = 0; i < standards; i++) {
 			StandardRoom s;
 			do {
@@ -147,9 +214,12 @@ public abstract class RegularLevel extends Level {
 
 		//force max special rooms and add one more for large levels
 		int specials = specialRooms(feeling == Feeling.LARGE);
+		if (Challenges.SMALL_LEVELS.enabled()) specials /= 2;
 		if (feeling == Feeling.LARGE){
 			specials++;
 		}
+		if (Challenges.GRINDING.enabled()) specials *= Challenges.nRoomsMult();
+		specials = Math.max(SpecialRoom.minSpecialRooms(), specials);
 		SpecialRoom.initForFloor();
 		for (int i = 0; i < specials; i++) {
 			SpecialRoom s = SpecialRoom.createRoom();
@@ -176,6 +246,8 @@ public abstract class RegularLevel extends Level {
 	}
 	
 	protected Builder builder(){
+		if (TcpdLevelGen.linear()) return new SpiralBuilder();
+
 		if (Random.Int(2) == 0){
 			return new LoopBuilder()
 					.setLoopShape( 2 ,
@@ -193,7 +265,14 @@ public abstract class RegularLevel extends Level {
 	protected abstract Painter painter();
 	
 	protected int nTraps() {
-		return Random.NormalIntRange( 2, 3 + (Dungeon.depth/5) );
+		//Mod: trap count challenges
+		float mult = Challenges.nTrapsMultiplier();
+		if (Challenges.TRAP_TESTING_FACILITY.enabled()){
+			return (int)((3 + Dungeon.depth/3) * mult);
+		} else if (Challenges.EXTREME_DANGER.enabled()){
+			return (int)(Random.NormalIntRange( 1 + Dungeon.depth/6, 3 + Dungeon.depth/3 ) * mult);
+		}
+		return (int)(Random.NormalIntRange( 2, 3 + (Dungeon.depth/5) ) * mult);
 	}
 	
 	protected Class<?>[] trapClasses(){
@@ -400,6 +479,7 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			nItems += 2;
 		}
+		nItems *= Challenges.nLootMultiplier();
 		
 		for (int i=0; i < nItems; i++) {
 
@@ -783,7 +863,7 @@ public abstract class RegularLevel extends Level {
 						&& pos != exit()
 						&& heaps.get(pos) == null
 						&& room.canPlaceItem(cellToPoint(pos), this)
-						&& findMob(pos) == null) {
+						&& (Challenges.isTooManyMobs() || findMob(pos) == null)) {
 					
 					Trap t = traps.get(pos);
 					
@@ -820,6 +900,26 @@ public abstract class RegularLevel extends Level {
 						return Random.element(candidates);
 					}
 				}
+			}
+		}
+
+		//Mod: with huge mob counts, picking random cells until one is free takes too long
+		if (Challenges.isTooManyMobs()){
+			HashSet<Integer> candidates = new HashSet<>();
+			for (Room room : rooms){
+				if (room instanceof SpecialRoom) continue;
+				for (Point p : room.getPoints()){
+					int cell = pointToCell(p);
+					if (passable[cell] && traps.get(cell) == null){
+						candidates.add(cell);
+					}
+				}
+			}
+			for (Mob mob : mobs){
+				candidates.remove(mob.pos);
+			}
+			if (!candidates.isEmpty()){
+				return Random.element(candidates);
 			}
 		}
 		
