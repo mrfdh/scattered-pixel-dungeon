@@ -32,9 +32,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
@@ -63,6 +66,44 @@ public class Stylus extends Item {
 	}
 	
 	@Override
+	public boolean doPickUp(Hero hero, int pos) {
+		if (super.doPickUp(hero, pos)) {
+			if (Challenges.isItemAutouse(this)) {
+				Game.runOnRenderThread(() -> {
+					Item target = quantity > 0 ? this : hero.belongings.getItem(getClass());
+					if (target != null) {
+						target.execute(hero, AC_INSCRIBE);
+					}
+				});
+			}
+			return true;
+		}
+		return false;
+	}
+
+	private void confirmCancelation() {
+		GameScene.show( new WndOptions( new ItemSprite(this),
+				Messages.titleCase(name()),
+				Messages.get(this, "warning"),
+				Messages.get(this, "yes"),
+				Messages.get(this, "no") ) {
+			@Override
+			protected void onSelect( int index ) {
+				switch (index) {
+					case 0:
+						curUser.spendAndNext( TIME_TO_INSCRIBE );
+						detach(curUser.belongings.backpack);
+						break;
+					case 1:
+						execute(curUser, AC_INSCRIBE);
+						break;
+				}
+			}
+			public void onBackPressed() {}
+		} );
+	}
+
+	@Override
 	public void execute( Hero hero, String action ) {
 
 		super.execute( hero, action );
@@ -89,9 +130,15 @@ public class Stylus extends Item {
 
 		if (!armor.cursedKnown){
 			GLog.w( Messages.get(this, "identify"));
+			if (Challenges.isItemAutouse(Stylus.this)) {
+				execute(curUser, AC_INSCRIBE);
+			}
 			return;
 		} else if ((armor.cursed || armor.hasCurseGlyph()) && !Challenges.CURSE_ENCHANT.enabled()){
 			GLog.w( Messages.get(this, "cursed"));
+			if (Challenges.isItemAutouse(Stylus.this)) {
+				execute(curUser, AC_INSCRIBE);
+			}
 			return;
 		}
 		
@@ -137,6 +184,8 @@ public class Stylus extends Item {
 		public void onSelect( Item item ) {
 			if (item != null) {
 				Stylus.this.inscribe( (Armor)item );
+			} else if (Challenges.isItemAutouse(Stylus.this)) {
+				confirmCancelation();
 			}
 		}
 	};

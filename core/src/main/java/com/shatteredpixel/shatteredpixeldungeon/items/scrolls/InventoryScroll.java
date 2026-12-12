@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -38,8 +39,8 @@ public abstract class InventoryScroll extends Scroll {
 	@Override
 	public void doRead() {
 		
-		if (!isKnown()) {
-			identify();
+		if (!isKnown() || Challenges.isItemAutouse(this)) {
+			if (!isKnown()) identify();
 			curItem = detach( curUser.belongings.backpack );
 			identifiedByUse = true;
 		} else {

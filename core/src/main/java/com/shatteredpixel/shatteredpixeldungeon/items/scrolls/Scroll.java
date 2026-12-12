@@ -56,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
@@ -197,6 +198,24 @@ public abstract class Scroll extends Item {
 	}
 	
 	public abstract void doRead();
+
+	@Override
+	public boolean doPickUp(Hero hero, int pos) {
+		if (super.doPickUp(hero, pos)) {
+			if (Challenges.isItemAutouse(this)) {
+				Game.runOnRenderThread(() -> {
+					Item target = quantity > 0 ? this : hero.belongings.getItem(getClass());
+					if (target instanceof Scroll) {
+						curUser = hero;
+						curItem = target;
+						((Scroll) target).doRead();
+					}
+				});
+			}
+			return true;
+		}
+		return false;
+	}
 
 	public void readAnimation() {
 		Invisibility.dispel();

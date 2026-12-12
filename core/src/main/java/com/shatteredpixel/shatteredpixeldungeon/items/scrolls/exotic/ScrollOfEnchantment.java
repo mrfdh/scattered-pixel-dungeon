@@ -58,8 +58,8 @@ public class ScrollOfEnchantment extends ExoticScroll {
 	
 	@Override
 	public void doRead() {
-		if (!isKnown()) {
-			identify();
+		if (!isKnown() || Challenges.isItemAutouse(this)) {
+			if (!isKnown()) identify();
 			curItem = detach(curUser.belongings.backpack);
 			identifiedByUse = true;
 		} else {

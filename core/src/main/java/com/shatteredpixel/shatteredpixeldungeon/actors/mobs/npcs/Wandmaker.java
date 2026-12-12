@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -330,22 +331,26 @@ public class Wandmaker extends NPC {
 
 				spawned = true;
 
+				Generator.Category wandCat = Challenges.MOONSHINE_WANDS.enabled() ? Generator.Category.TRI_WAND : Generator.Category.WAND;
+
 				given = false;
-				wand1 = (Wand) Generator.random(Generator.Category.WAND);
+				wand1 = (Wand) Generator.random(wandCat);
 				wand1.cursed = false;
 				wand1.upgrade();
+				Challenges.enforceCursed(wand1, false, false);
 
-				wand2 = (Wand) Generator.random(Generator.Category.WAND);
+				wand2 = (Wand) Generator.random(wandCat);
 				ArrayList<Item> toUndo = new ArrayList<>();
 				while (wand2.getClass() == wand1.getClass()) {
 					toUndo.add(wand2);
-					wand2 = (Wand) Generator.random(Generator.Category.WAND);
+					wand2 = (Wand) Generator.random(wandCat);
 				}
 				for (Item i :toUndo){
 					Generator.undoDrop(i);
 				}
 				wand2.cursed = false;
 				wand2.upgrade();
+				Challenges.enforceCursed(wand2, false, false);
 				
 			}
 		}
