@@ -24,6 +24,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Countdown;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
@@ -258,13 +261,21 @@ public abstract class LevelPack implements Bundlable {
 		}
 	}
 
-	//hook: the hero arrived on a floor deeper than any before. COUNTDOWN descend timer (T3.D)
+	//hook: the hero arrived on a floor deeper than any before
 	public void onNewDeepestFloor( int depth ){
+		startCountdown(Countdown.DESCEND_TIME);
 	}
 
 	//hook: the hero, carrying the amulet, arrived on a floor higher than any since obtaining it.
-	// COUNTDOWN ascend timer (T3.D)
 	public void onAmuletAscent( int depth ){
+		startCountdown(Countdown.ASCEND_TIME);
+	}
+
+	//Mod: Countdown, never shortens the time already remaining
+	private void startCountdown( float time ){
+		if (Challenges.COUNTDOWN.enabled() && Dungeon.hero != null){
+			Buff.prolong(Dungeon.hero, Countdown.class, time * Countdown.timeMultiplier());
+		}
 	}
 
 	//endregion

@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Desert;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.DanceFloor;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -338,6 +340,11 @@ public abstract class Level implements Bundlable {
 		
 		createMobs();
 		createItems();
+
+		//Mod: Dance Floor
+		if (Challenges.DANCE_FLOOR.enabled()){
+			Blob.seed(0, 1, DanceFloor.class, this);
+		}
 
 		Random.popGenerator();
 	}
@@ -1234,6 +1241,8 @@ public abstract class Level implements Bundlable {
 				terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS
 				|| terr == Terrain.EMPTY_DECO){
 			set(cell, Terrain.WATER);
+			//Mod: flooding pushes back the desert
+			if (blobs.get(Desert.class) != null) blobs.get(Desert.class).clear(cell);
 			GameScene.updateMap(cell);
 			return true;
 		} else if (includeTraps && (terr == Terrain.SECRET_TRAP ||
@@ -1630,6 +1639,10 @@ public abstract class Level implements Bundlable {
 			for (Heap heap : heaps.valueList())
 				if (!heap.seen && fieldOfView[heap.pos])
 					heap.seen = true;
+
+			//Mod: dance floor tiles are only drawn in view
+			DanceFloor dance = (DanceFloor) blobs.get(DanceFloor.class);
+			if (dance != null) dance.updateFov();
 		}
 
 	}
