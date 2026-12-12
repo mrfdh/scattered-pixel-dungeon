@@ -199,6 +199,8 @@ public abstract class Level implements Bundlable {
 	public ArrayList<CustomTilemap> customWalls;
 	
 	protected ArrayList<Item> itemsToSpawn = new ArrayList<>();
+	// TCPD (T3.F): tracks guaranteed level items preserved by SECOND_TRY
+	protected ArrayList<Item> guaranteedItems = new ArrayList<>();
 
 	protected Group visuals;
 	protected Group wallVisuals;
@@ -235,6 +237,7 @@ public abstract class Level implements Bundlable {
 		if (!Dungeon.bossLevel() && Dungeon.branch == 0) {
 
 			addItemToSpawn(Generator.random(Generator.Category.FOOD));
+			LevelPopulation.addSecondTryItems(this); // TCPD (T3.F)
 
 			if (Dungeon.posNeeded()) {
 				Dungeon.LimitedDrops.STRENGTH_POTIONS.count++;
@@ -287,6 +290,7 @@ public abstract class Level implements Bundlable {
 					case 4:
 						feeling = Feeling.LARGE;
 						addItemToSpawn(Generator.random(Generator.Category.FOOD));
+			LevelPopulation.addSecondTryItems(this); // TCPD (T3.F)
 						break;
 					case 5:
 						feeling = Feeling.TRAPS;
@@ -893,6 +897,7 @@ public abstract class Level implements Bundlable {
 	public void addItemToSpawn( Item item ) {
 		if (item != null) {
 			itemsToSpawn.add( item );
+			guaranteedItems.add( item );
 		}
 	}
 
