@@ -404,6 +404,7 @@ The mod removes `Terrain.TRAP`/`SECRET_TRAP`/`INACTIVE_TRAP` so that traps can s
 - **Vault `Hero.live()`:** the vault goes through `TcpdHero.vaultLive()`, which keeps `Legion`, `GrowingRage` and `Arrowhead`. Debuffs (including `Intoxication` and `Bleeding`) are still cleared, as upstream intends for the vault.
 - **Ankh revival:** unchanged from the mod (unblessed revival resets `Legion`, `GrowingRage` and `ARROWHEAD` stacks), except that `THUNDERSTRUCK` stacks now survive it. In the mod, revival removed them for the rest of the run, which switched the challenge off.
 - **COUNTDOWN:** paused on quest branches; the time left is the same when the hero comes back, and no damage is taken there even if it had run out. Entering a branch grants no extra time. `ON_A_BEAT`'s per-turn timer applies there as on any floor.
+
 ## T5.2d (challenges vs the Cleric)
 
 The mod never saw the Cleric, so these are new rules, not ports.
