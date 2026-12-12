@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MirrorWraith;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
@@ -34,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Flail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicBlade;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.BlackjackkeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AlbinoSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ShopkeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WraithSprite;
@@ -274,17 +276,13 @@ public class Cruel_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
-		//TODO(tcpd-port T2.3): use Assets.Environment.DANCE_FLOOR once ported
-		Image danceFloorImg = new Image(Assets.Environment.TILES_SEWERS, 0, 0, 16, 16);
-		danceFloorImg.hardlight(0x44FF44);
+		Image danceFloorImg = new Image(Assets.Environment.DANCE_FLOOR, 0, 0, 16, 16);
 		danceFloorImg.color(0xFF0000);
 		changes.addButton(new ChangeButton(danceFloorImg, Messages.get(Challenges.class, "dance_floor"), Messages.get(Challenges.class, "dance_floor_desc")));
-		danceFloorImg = new Image(Assets.Environment.TILES_SEWERS, 0, 0, 16, 16);
-		danceFloorImg.hardlight(0x4488FF);
+		danceFloorImg = new Image(Assets.Environment.DANCE_FLOOR, 16, 0, 16, 16);
 		danceFloorImg.color(0x00FF00);
 		changes.addButton(new ChangeButton(danceFloorImg, Messages.get(Challenges.class, "humppa"), Messages.get(Challenges.class, "humppa_desc")));
-		danceFloorImg = new Image(Assets.Environment.TILES_SEWERS, 0, 0, 16, 16);
-		danceFloorImg.hardlight(0xFFFF44);
+		danceFloorImg = new Image(Assets.Environment.DANCE_FLOOR, 32, 0, 16, 16);
 		danceFloorImg.color(0x0000FF);
 		changes.addButton(new ChangeButton(danceFloorImg, Messages.get(Challenges.class, "the_last_waltz"), Messages.get(Challenges.class, "the_last_waltz_desc")));
 		changes.addButton(new ChangeButton(new Ankh(), Messages.get(Challenges.class, "tumbler"), Messages.get(Challenges.class, "tumbler_desc")));
@@ -518,9 +516,9 @@ public class Cruel_Changes {
 				return new ItemSprite.Glowing(0x880044, 2f);
 			}
 		}, Messages.get(Challenges.class, "curse_enchant"), Messages.get(Challenges.class, "curse_enchant_desc")));
-		changes.addButton(new ChangeButton(/* TODO(tcpd-port T2.3): MirrorWraith.MirrorWraithSprite */ new WraithSprite(), Messages.get(Challenges.class, "mirror_of_rage"), Messages.get(Challenges.class, "mirror_of_rage_desc")));
-		changes.addButton(new ChangeButton(/* TODO(tcpd-port T2.3): MirrorWraith.MirrorWraithSprite */ new WraithSprite(), Messages.get(Challenges.class, "ectoplasm"), Messages.get(Challenges.class, "ectoplasm_desc")));
-		changes.addButton(new ChangeButton(/* TODO(tcpd-port T2.3): MirrorWraith.MirrorWraithSprite */ new WraithSprite(), Messages.get(Challenges.class, "spiritual_connection"), Messages.get(Challenges.class, "spiritual_connection_desc")));
+		changes.addButton(new ChangeButton(new MirrorWraith.MirrorWraithSprite(), Messages.get(Challenges.class, "mirror_of_rage"), Messages.get(Challenges.class, "mirror_of_rage_desc")));
+		changes.addButton(new ChangeButton(new MirrorWraith.MirrorWraithSprite(), Messages.get(Challenges.class, "ectoplasm"), Messages.get(Challenges.class, "ectoplasm_desc")));
+		changes.addButton(new ChangeButton(new MirrorWraith.MirrorWraithSprite(), Messages.get(Challenges.class, "spiritual_connection"), Messages.get(Challenges.class, "spiritual_connection_desc")));
 		changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.SCROLL_HOLDER), Messages.get(Challenges.class, "thoughtless"), Messages.get(Challenges.class, "thoughtless_desc")));
 		changes.addButton(new ChangeButton(new SuccubusSprite(), Messages.get(Challenges.class, "exhibitionism"), Messages.get(Challenges.class, "exhibitionism_desc")));
 		Image clock1 = new Image(Assets.Interfaces.BUFFS_LARGE);
@@ -777,7 +775,7 @@ public class Cruel_Changes {
 
 		changes.addButton(new ChangeButton(Icons.get(Icons.CHALLENGE_GREY), Messages.get(Challenges.class, "amnesia"), Messages.get(Challenges.class, "amnesia_desc")));
 		changes.addButton(new ChangeButton(new Embers(), Messages.get(Challenges.class, "cursed"), Messages.get(Challenges.class, "cursed_desc")));
-		changes.addButton(new ChangeButton(/* TODO(tcpd-port T2.3): BlackjackkeeperSprite */ new ShopkeeperSprite(), Messages.get(Challenges.class, "blackjack"), Messages.get(Challenges.class, "blackjack_desc")));
+		changes.addButton(new ChangeButton(new BlackjackkeeperSprite(), Messages.get(Challenges.class, "blackjack"), Messages.get(Challenges.class, "blackjack_desc")));
 		changes.addButton(new ChangeButton(new SwarmSprite(), Messages.get(Challenges.class, "horde"), Messages.get(Challenges.class, "horde_desc")));
 		Image clock = new Image(Assets.Interfaces.BUFFS_LARGE);
 		clock.frame(film.get(/* TODO(tcpd-port T3.B): BuffIndicator.COUNTDOWN1 */ BuffIndicator.TIME));
