@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -273,6 +274,7 @@ public class SpiritBow extends Weapon {
 	@Override
 	public int level() {
 		int level = Dungeon.hero == null ? 0 : Dungeon.hero.lvl/5;
+		if (Challenges.LIMITED_UPGRADES.enabled()) level = Math.min(level, Challenges.LEVEL_LIMIT);
 		if (curseInfusionBonus) level += 1 + level/6;
 		return level;
 	}
