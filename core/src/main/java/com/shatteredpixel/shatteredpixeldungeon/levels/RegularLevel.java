@@ -128,6 +128,8 @@ public abstract class RegularLevel extends Level {
 				rooms = builder.build((ArrayList<Room>)initRooms.clone());
 				//Mod: some challenges can make a set of rooms unbuildable, so start over
 				if (rooms == null && TcpdLevelGen.altersLayout() && --tries <= 0){
+					//and ask for fewer rooms next time, so this can't go on forever
+					standardLimit = Math.max(4, standardValue(initRooms)*9/10);
 					TcpdLevelGen.keepRooms(initRooms);
 					return false;
 				}
@@ -145,12 +147,7 @@ public abstract class RegularLevel extends Level {
 					}
 				}
 				if (toRemove < 1){
-					standardLimit = 0;
-					for (Room r : initRooms){
-						if (r instanceof StandardRoom && !r.isEntrance() && !r.isExit()){
-							standardLimit += ((StandardRoom) r).sizeFactor();
-						}
-					}
+					standardLimit = Math.max(4, standardValue(initRooms));
 					//builders hold references to rooms
 					builder = challengedBuilder();
 					tries = 10;
@@ -162,6 +159,17 @@ public abstract class RegularLevel extends Level {
 			return false;
 		}
 		
+	}
+
+	//how many standard rooms worth of rooms are in the list, not counting entrance and exit
+	private static int standardValue( ArrayList<Room> list ){
+		int value = 0;
+		for (Room r : list){
+			if (r instanceof StandardRoom && !r.isEntrance() && !r.isExit()){
+				value += ((StandardRoom) r).sizeFactor();
+			}
+		}
+		return value;
 	}
 
 	private Builder challengedBuilder(){

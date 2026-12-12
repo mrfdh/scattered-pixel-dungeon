@@ -95,6 +95,9 @@ public class FigureEightBuilder extends RegularBuilder {
 				mainPathRooms.add(multiConnections.remove(0));
 			}
 		}
+		//Mod: possible when a floor has been shrunk to very few rooms
+		if (landmarkRoom == null) return null;
+
 		mainPathRooms.remove(landmarkRoom);
 		multiConnections.remove(landmarkRoom);
 		

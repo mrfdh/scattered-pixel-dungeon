@@ -39,14 +39,25 @@ import java.util.Arrays;
 
 public class RitualSiteRoom extends StandardRoom {
 	
+	//Mod: this quest room's layout only works at one size, so room size challenges skip it
 	@Override
 	public int minWidth() {
-		return Math.max(super.minWidth(), 10);
+		return 10;
 	}
 	
 	@Override
+	public int maxWidth() {
+		return 10;
+	}
+
+	@Override
 	public int minHeight() {
-		return Math.max(super.minHeight(), 10);
+		return 10;
+	}
+
+	@Override
+	public int maxHeight() {
+		return 10;
 	}
 
 	public void paint( Level level ) {

@@ -139,12 +139,15 @@ public abstract class RegularPainter extends Painter {
 			try {
 				r.paint( level );
 			} catch (RuntimeException e) {
-				if (TcpdLevelGen.roomSizeMult() == 1) throw e;
+				//give up if it keeps happening, rather than retrying forever
+				if (TcpdLevelGen.roomSizeMult() == 1 || ++roomFailures > 20) throw e;
 				Game.reportException(e);
 				return false;
 			}
 		}
 		
+		roomFailures = 0;
+
 		paintDoors( level, rooms );
 
 		//use a separate RNG here so that extra painting variance doesn't affect the rest of levelgen
@@ -170,6 +173,9 @@ public abstract class RegularPainter extends Painter {
 		return true;
 	}
 	
+	//Mod: consecutive floors which failed to paint due to a room
+	private static int roomFailures = 0;
+
 	protected abstract void decorate(Level level, ArrayList<Room> rooms);
 	
 	private void placeDoors( Room r ) {

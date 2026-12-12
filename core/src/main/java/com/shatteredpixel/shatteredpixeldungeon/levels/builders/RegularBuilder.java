@@ -154,7 +154,8 @@ public abstract class RegularBuilder extends Builder {
 		float[] connectionChances = connChances.clone();
 		while (i < roomsToBranch.size()){
 
-			if (failedBranchAttempts > 100){
+			//Mod: floors with very many rooms need more attempts
+			if (failedBranchAttempts > Math.max(100, 5*roomsToBranch.size())){
 				return false;
 			}
 			
