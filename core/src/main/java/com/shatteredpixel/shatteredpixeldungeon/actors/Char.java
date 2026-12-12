@@ -1137,7 +1137,8 @@ public abstract class Char extends Actor {
 		if (buff(DeathMark.DeathMarkTracker.class) != null){
 			buff(DeathMark.DeathMarkTracker.class).detachOnDeath();
 		}
-		for (ChampionEnemy buff : buffs(ChampionEnemy.class).toArray(new ChampionEnemy[0])){
+		//TCPD: every buff gets a say, not only champion titles (Stacking, ...)
+		for (Buff buff : buffArray()){
 			buff.onDeathProc(src, false);
 		}
 		destroy();
@@ -1201,6 +1202,11 @@ public abstract class Char extends Actor {
 		super.spend( time / timeScale );
 	}
 	
+	//snapshot of all buffs, cheaper than buffs() for hot paths that only iterate
+	private synchronized Buff[] buffArray() {
+		return buffs.toArray(new Buff[0]);
+	}
+
 	public synchronized LinkedHashSet<Buff> buffs() {
 		return new LinkedHashSet<>(buffs);
 	}
@@ -1417,14 +1423,22 @@ public abstract class Char extends Actor {
 	//similar to isImmune, but only factors in damage.
 	//Is used in AI decision-making
 	public boolean isInvulnerable( Class effect ){
-		return buff(Challenge.SpectatorFreeze.class) != null || buff(Invulnerability.class) != null;
+		if (buff(Challenge.SpectatorFreeze.class) != null || buff(Invulnerability.class) != null){
+			return true;
+		}
+		//TCPD: buffs can make their target invulnerable to specific effects
+		for (Buff buff : buffArray()) {
+			if (buff.isInvulnerable(effect)) return true;
+		}
+		return false;
 	}
 
 	protected HashSet<Property> properties = new HashSet<>();
 
 	public HashSet<Property> properties() {
 		HashSet<Property> props = new HashSet<>(properties);
-		for (ChampionEnemy buff : buffs(ChampionEnemy.class)) {
+		//TCPD: champion titles, Ascension, ...
+		for (Buff buff : buffArray()) {
 			buff.modifyProperties(props);
 		}
 		return props;
