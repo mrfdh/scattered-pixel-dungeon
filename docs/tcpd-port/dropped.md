@@ -404,3 +404,16 @@ The mod removes `Terrain.TRAP`/`SECRET_TRAP`/`INACTIVE_TRAP` so that traps can s
 - **Vault `Hero.live()`:** the vault goes through `TcpdHero.vaultLive()`, which keeps `Legion`, `GrowingRage` and `Arrowhead`. Debuffs (including `Intoxication` and `Bleeding`) are still cleared, as upstream intends for the vault.
 - **Ankh revival:** unchanged from the mod (unblessed revival resets `Legion`, `GrowingRage` and `ARROWHEAD` stacks), except that `THUNDERSTRUCK` stacks now survive it. In the mod, revival removed them for the rest of the run, which switched the challenge off.
 - **COUNTDOWN:** paused on quest branches; the time left is the same when the hero comes back, and no damage is taken there even if it had run out. Entering a branch grants no extra time. `ON_A_BEAT`'s per-turn timer applies there as on any floor.
+## T5.2d (challenges vs the Cleric)
+
+The mod never saw the Cleric, so these are new rules, not ports.
+
+### Choices made
+- **`LIMITED_UPGRADES`:** the Holy Tome stops at +3 (6 charges). Recall Inscription never costs more than 6 (user decision 2). Trinity's mind and spirit forms emulate items at +3 at most.
+- **`LOBOTOMY`:** Recall Inscription costs a flat 3 for a scroll and 4 for an exotic scroll, so the cost does not reveal which scroll was read. This makes transmutation, metamorphosis and enchantment cheaper to recall.
+- **`LINEAR`:** Flash needs a visited cell, the same rule as Ethereal Chains.
+- **`CHAOS_WIZARD`:** Trinity's mind form wands are cursed and fire curse effects. Thrown weapons, darts and the Ring of Force are not offered.
+- **`SCORCHED_EARTH` / `TOUCH_THE_GRASS`:** Brimstone granted by body form ends the form and explodes the worn armor, like inscribed Brimstone.
+
+### Skipped
+- **Body form under `CURSE_ENCHANT` (part of T5.1a F-07):** no bypass exists. Every enchant and inscribe call forces a curse, so only curses can be discovered and offered. The stronger weapon curses stay out of body form's list: unarmed attacks proc the effect on a throwaway weapon, and some of them (e.g. `Reborn`, `Universal`, `Legendary`) assume a real equipped weapon.

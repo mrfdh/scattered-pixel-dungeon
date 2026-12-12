@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -69,7 +70,7 @@ public class MindForm extends ClericSpell {
 	}
 
 	public static int effectLevel(){
-		return 2 + Dungeon.hero.pointsInTalent(Talent.MIND_FORM);
+		return itemLevel();
 	}
 
 	@Override
@@ -80,7 +81,10 @@ public class MindForm extends ClericSpell {
 	}
 
 	public static int itemLevel(){
-		return 2 + Dungeon.hero.pointsInTalent(Talent.MIND_FORM);
+		int level = 2 + Dungeon.hero.pointsInTalent(Talent.MIND_FORM);
+		// TCPD (T5.2d)
+		if (Challenges.LIMITED_UPGRADES.enabled()) level = Math.min(level, Challenges.LEVEL_LIMIT);
+		return level;
 	}
 
 	public static class targetSelector extends CellSelector.Listener {
@@ -96,6 +100,8 @@ public class MindForm extends ClericSpell {
 				((Wand) effect).level(effectLevel());
 				((Wand) effect).curCharges = ((Wand) effect).maxCharges;
 				((Wand) effect).identify(false);
+				// TCPD (T5.2d): all wands are cursed, emulated ones too
+				if (Challenges.CHAOS_WIZARD.enabled()) ((Wand) effect).cursed = true;
 				return (Wand)effect;
 			}
 			return null;
@@ -136,6 +142,21 @@ public class MindForm extends ClericSpell {
 						QuickSlotButton.target(Actor.findChar(target));
 					else
 						QuickSlotButton.target(Actor.findChar(cell));
+
+					// TCPD (T5.2d): a cursed wand fires its curse, as in Wand.zapper
+					if (wand.cursed){
+						CursedWand.cursedZap(wand,
+								Dungeon.hero,
+								new Ballistica(Dungeon.hero.pos, target, Ballistica.MAGIC_BOLT),
+								new Callback() {
+									@Override
+									public void call() {
+										((ClassArmor)Dungeon.hero.belongings.armor()).charge -= Trinity.trinityChargeUsePerEffect(wand.getClass());
+										wand.wandUsed();
+									}
+								});
+						return;
+					}
 
 					wand.fx(shot, new Callback() {
 						public void call() {

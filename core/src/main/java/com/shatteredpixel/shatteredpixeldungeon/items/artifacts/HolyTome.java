@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
@@ -64,6 +65,15 @@ public class HolyTome extends Artifact {
 	}
 
 	public static final String AC_CAST = "CAST";
+
+	// TCPD (T5.2d): LIMITED_UPGRADES stops the tome at +3, which also limits its max charges to 6
+	private static int maxLevel(){
+		return Challenges.LIMITED_UPGRADES.enabled() ? Math.min(Challenges.LEVEL_LIMIT, 10) : 10;
+	}
+
+	public static int maxChargeCap(){
+		return Math.min(maxLevel()+3, 10);
+	}
 
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
@@ -169,7 +179,7 @@ public class HolyTome extends Artifact {
 			exp += Math.round(chargesSpent * 10f * Math.pow(0.75f, -lvlDiffFromTarget));
 		}
 
-		if (exp >= (level() + 1) * 50 && level() < levelCap) {
+		if (exp >= (level() + 1) * 50 && level() < Math.min(levelCap, maxLevel())) {
 			upgrade();
 			Catalog.countUse(HolyTome.class);
 			exp -= level() * 50;
@@ -198,8 +208,10 @@ public class HolyTome extends Artifact {
 
 	@Override
 	public Item upgrade() {
-		chargeCap = Math.min(chargeCap + 1, 10);
-		return super.upgrade();
+		super.upgrade();
+		//TCPD (T5.2d): derived from the level, so charges can't creep past a clamped level
+		chargeCap = Math.min(level()+3, 10);
+		return this;
 	}
 
 	@Override

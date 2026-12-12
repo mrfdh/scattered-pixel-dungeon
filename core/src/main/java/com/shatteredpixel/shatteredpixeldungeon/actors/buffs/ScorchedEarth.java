@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Desert;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BodyForm;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
@@ -80,10 +81,21 @@ public class ScorchedEarth extends Buff {
 
 		new CursedWand.ForestFire().effect(null, hero, new Ballistica(hero.pos, hero.pos, Ballistica.MAGIC_BOLT), false);
 		explode(hero, wand);
-		if (hero.belongings.armor != null && hero.belongings.armor.glyph instanceof Brimstone) {
+		punishBrimstone(hero);
+		return true;
+	}
+
+	//Brimstone's fire immunity makes the armor explode, whether it is inscribed or granted by Trinity
+	private static void punishBrimstone( Hero hero ) {
+		boolean inscribed = hero.belongings.armor != null && hero.belongings.armor.glyph instanceof Brimstone;
+		BodyForm.BodyFormBuff bodyForm = hero.buff(BodyForm.BodyFormBuff.class);
+		boolean emulated = bodyForm != null && bodyForm.glyph() instanceof Brimstone;
+		if (emulated) {
+			bodyForm.detach();
+		}
+		if (inscribed || emulated) {
 			explode(hero, hero.belongings.armor);
 		}
-		return true;
 	}
 
 	private boolean validTile(int pos) {
@@ -112,10 +124,7 @@ public class ScorchedEarth extends Buff {
 				}
 				Buff.affect(target, Burning.class).reignite(target);
 				if (target instanceof Hero) {
-					Hero h = (Hero) target;
-					if (h.belongings.armor != null && h.belongings.armor.glyph instanceof Brimstone) {
-						explode(h, h.belongings.armor);
-					}
+					punishBrimstone((Hero) target);
 				}
 			}
 			turnsLeft -= TICK;
