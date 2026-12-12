@@ -61,6 +61,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfMagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfPrismaticLight;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
+// TCPD (T2.4)
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.BasisWand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.CircularTriWand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.TriWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
@@ -115,6 +119,11 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( WandOfPrismaticLight.class );
 		RESISTS.add( WandOfTransfusion.class );
 		RESISTS.add( WandOfWarding.Ward.class );
+		// TCPD (T2.4)
+		RESISTS.add( BasisWand.class );
+		RESISTS.add( TriWand.class );
+		RESISTS.add( TriWand.DamageWandEffect.class );
+		RESISTS.add( CircularTriWand.Light.class );
 
 		RESISTS.add( ChaliceOfBlood.class );
 

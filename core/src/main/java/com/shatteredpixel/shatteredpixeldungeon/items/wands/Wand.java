@@ -121,9 +121,17 @@ public abstract class Wand extends Item {
 			
 			curUser = hero;
 			curItem = this;
+			showAimVisuals();
 			GameScene.selectCell( zapper );
 			
 		}
+	}
+
+	// TCPD (T2.4)
+	protected void showAimVisuals() {
+	}
+
+	protected void hideAimVisuals() {
 	}
 
 	@Override
@@ -306,7 +314,7 @@ public abstract class Wand extends Item {
 			desc += "\n\n" + Messages.get(Wand.class, "not_cursed");
 		}
 
-		if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
+		if (canImbueStaff() && Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
 			desc += "\n\n" + Messages.get(this, "bmage_desc");
 		}
 
@@ -329,6 +337,28 @@ public abstract class Wand extends Item {
 		return null;
 	}
 	
+	// TCPD (T2.4)
+	public boolean hideCharges = false;
+
+	public Wand hideCharges(){
+		identify(false);
+		hideCharges = true;
+		return this;
+	}
+
+	public boolean canImbueStaff(){
+		return true;
+	}
+
+	@Override
+	public Item duplicate() {
+		Wand dupe = (Wand) super.duplicate();
+		if (dupe != null) {
+			dupe.hideCharges = hideCharges;
+		}
+		return dupe;
+	}
+
 	@Override
 	public boolean isIdentified() {
 		return super.isIdentified() && curChargeKnown;
@@ -336,7 +366,7 @@ public abstract class Wand extends Item {
 	
 	@Override
 	public String status() {
-		if (levelKnown) {
+		if (levelKnown && !hideCharges) {
 			return (curChargeKnown ? curCharges : "?") + "/" + maxCharges;
 		} else {
 			return null;
@@ -665,16 +695,19 @@ public abstract class Wand extends Item {
 		@Override
 		public void onSelect( Integer target ) {
 			
+			//FIXME this safety check shouldn't be necessary
+			//it would be better to eliminate the curItem static variable.
+			final Wand curWand;
+			if (curItem instanceof Wand) {
+				curWand = (Wand) Wand.curItem;
+			} else {
+				return;
+			}
+
+			// TCPD (T2.4)
+			curWand.hideAimVisuals();
+
 			if (target != null) {
-				
-				//FIXME this safety check shouldn't be necessary
-				//it would be better to eliminate the curItem static variable.
-				final Wand curWand;
-				if (curItem instanceof Wand) {
-					curWand = (Wand) Wand.curItem;
-				} else {
-					return;
-				}
 
 				final Ballistica shot = new Ballistica( curUser.pos, target, curWand.collisionProperties(target));
 				int cell = shot.collisionPos;

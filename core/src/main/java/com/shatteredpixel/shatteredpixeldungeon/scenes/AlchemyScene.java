@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.AlchemyPredicate;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
@@ -779,13 +780,20 @@ public class AlchemyScene extends PixelScene {
 		int curslot = 0;
 		for (Item finding : toFind){
 			int needed = finding.quantity();
-			ArrayList<Item> found = inventory.getAllSimilar(finding);
-			while (!found.isEmpty() && needed > 0){
+			// TCPD (T2.4): support predicate-matched recipe inputs
+			ArrayList<Item> found = (finding instanceof AlchemyPredicate)
+					? inventory.getAllFiltered(((AlchemyPredicate) finding)::test)
+					: inventory.getAllSimilar(finding);
+			while (!found.isEmpty() && needed > 0 && curslot < inputs.length){
 				Item detached;
 				if (finding instanceof LiquidMetal || finding instanceof MissileWeapon) {
 					detached = found.get(0).detachAll(inventory.backpack);
 				} else {
 					detached = found.get(0).detach(inventory.backpack);
+				}
+				if (detached == null) {
+					found.remove(0);
+					continue;
 				}
 				inputs[curslot].item(detached);
 				curslot++;

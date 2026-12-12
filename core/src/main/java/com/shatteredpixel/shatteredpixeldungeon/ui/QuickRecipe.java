@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.AlchemyPredicate;
 import com.shatteredpixel.shatteredpixeldungeon.items.ArcaneResin;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -67,6 +68,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.spells.UnstableSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.WildEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.Runestone;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.TriWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
@@ -97,11 +99,16 @@ public class QuickRecipe extends Component {
 	public QuickRecipe(Recipe.SimpleRecipe r){
 		this(r, r.getIngredients(), r.sampleOutput(null));
 	}
+
+	// TCPD (T2.4)
+	public QuickRecipe(Recipe r, ArrayList<Item> inputs) {
+		this(r, inputs, r.sampleOutput(AlchemyPredicate.extract(inputs)));
+	}
 	
 	public QuickRecipe(Recipe r, ArrayList<Item> inputs, final Item output) {
 		
 		ingredients = inputs;
-		int cost = r.cost(inputs);
+		int cost = r.cost(AlchemyPredicate.extract(inputs));
 		boolean hasInputs = true;
 		this.inputs = new ArrayList<>();
 		for (final Item in : inputs) {
@@ -125,16 +132,23 @@ public class QuickRecipe extends Component {
 
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().addToFront(new WndInfoItem(in));
+					Item infoItem = (in instanceof AlchemyPredicate) ? ((AlchemyPredicate) in).display() : in;
+					ShatteredPixelDungeon.scene().addToFront(new WndInfoItem(infoItem));
 				}
 			};
 
 			int quantity = 0;
 			if (Dungeon.hero != null) {
-				ArrayList<Item> similar = Dungeon.hero.belongings.getAllSimilar(in);
+				// TCPD (T2.4): support predicate-matched recipe inputs
+				ArrayList<Item> similar = (in instanceof AlchemyPredicate)
+						? Dungeon.hero.belongings.getAllFiltered(((AlchemyPredicate) in)::test)
+						: Dungeon.hero.belongings.getAllSimilar(in);
+				Class<?> targetClass = (in instanceof AlchemyPredicate)
+						? ((AlchemyPredicate) in).display().getClass()
+						: in.getClass();
 				for (Item sim : similar) {
 					//if we are looking for a specific item, it must be IDed
-					if (sim.getClass() != in.getClass() || sim.isIdentified())
+					if (sim.getClass() != targetClass || sim.isIdentified())
 						quantity += sim.quantity();
 				}
 				if (quantity < in.quantity()) {
@@ -408,6 +422,10 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe(new ReclaimTrap.Recipe()));
 				result.add(new QuickRecipe(new SummonElemental.Recipe()));
 				result.add(new QuickRecipe(new BeaconOfReturning.Recipe()));
+				return result;
+			// TCPD (T2.4)
+			case 9:
+				result.addAll(TriWand.recipes());
 				return result;
 		}
 	}

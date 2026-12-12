@@ -74,6 +74,8 @@ public class ItemSprite extends MovieClip {
 	protected float shadowWidth     = 1f;
 	protected float shadowHeight    = 0.25f;
 	protected float shadowOffset    = 0.5f;
+	// TCPD (T2.4)
+	private String textureName = Assets.Sprites.ITEMS;
 	
 	public ItemSprite() {
 		this( ItemSpriteSheet.SOMETHING, null );
@@ -130,8 +132,11 @@ public class ItemSprite extends MovieClip {
 	public void copy(Image other) {
 		super.copy(other);
 
-		if (other instanceof ItemSprite && ((ItemSprite) other).glowing != null){
-			glow(((ItemSprite) other).glowing);
+		if (other instanceof ItemSprite){
+			textureName = ((ItemSprite) other).textureName;
+			if (((ItemSprite) other).glowing != null){
+				glow(((ItemSprite) other).glowing);
+			}
 		}
 
 	}
@@ -247,9 +252,15 @@ public class ItemSprite extends MovieClip {
 	}
 
 	public void frame( int image ){
-		frame( ItemSpriteSheet.film.get( image ));
+		// TCPD (T2.4)
+		String tex = ItemSpriteSheet.texture( image );
+		if ( !tex.equals( textureName ) ) {
+			texture( textureName = tex );
+		}
+		int frameIdx = ItemSpriteSheet.frame( image );
+		frame( ItemSpriteSheet.film( image ).get( frameIdx ));
 
-		float height = ItemSpriteSheet.film.height( image );
+		float height = ItemSpriteSheet.film( image ).height( frameIdx );
 		//adds extra raise to very short items, so they are visible
 		if (height < 8f){
 			perspectiveRaise =  (5 + 8 - height) / 16f;

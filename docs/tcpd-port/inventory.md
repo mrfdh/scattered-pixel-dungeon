@@ -1027,6 +1027,8 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T2.4 — Wands & wand alchemy (7 files)
 
+**T2.4 done** (2026-12-12): all 7 new files ported (`effects/TriWandIndicator.java`, `items/AlchemyPredicate.java`, `items/wands/tcpd/{BasisWand,TriWand,CircularTriWand,FluidTriWand,ThermalTriWand}.java`) along with `Recipe`, `AlchemyScene`, `QuickRecipe`, `Document`, `WndJournal.AlchemyTab`, `LaboratoryRoom`, `journal.properties`, `items.properties`, and sprite/wand/resistance plumbing. `MOONSHINE_WANDS` remains `[ ]` in section (a) until T3.A wires `Generator`/`Wandmaker` and T2.3 merges `DewGas`/`StormGas`/`DeadlyFluidGas`/`SpikyRoots` (see `## T2.4` in `dropped.md`).
+
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/effects/TriWandIndicator.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/AlchemyPredicate.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/wands/tcpd/BasisWand.java`

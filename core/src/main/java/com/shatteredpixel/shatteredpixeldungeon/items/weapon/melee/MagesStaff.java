@@ -416,7 +416,8 @@ public class MagesStaff extends MeleeWeapon {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Wand;
+			// TCPD (T2.4)
+			return item instanceof Wand && ((Wand) item).canImbueStaff();
 		}
 
 		@Override

@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.function.Predicate;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -325,6 +326,23 @@ public class Belongings implements Iterable<Item> {
 			}
 		}
 		
+		return result;
+	}
+
+	// TCPD (T2.4)
+	public ArrayList<Item> getAllFiltered( Predicate<Item> filter ){
+		ArrayList<Item> result = new ArrayList<>();
+
+		boolean lostInvent = lostInventory();
+
+		for (Item item : this) {
+			if (filter.test( item )) {
+				if (!lostInvent || item.keptThroughLostInventory()) {
+					result.add(item);
+				}
+			}
+		}
+
 		return result;
 	}
 

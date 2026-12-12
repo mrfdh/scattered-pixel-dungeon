@@ -204,7 +204,8 @@ public class WandOfRegrowth extends Wand {
 		return chargeLimit(  heroLvl, level() );
 	}
 
-	private int chargeLimit( int heroLvl, int wndLvl ){
+	// TCPD (T2.4): made public static for FluidTriWand grass degradation limit
+	public static int chargeLimit( int heroLvl, int wndLvl ){
 		if (wndLvl >= 10){
 			return Integer.MAX_VALUE;
 		} else {
