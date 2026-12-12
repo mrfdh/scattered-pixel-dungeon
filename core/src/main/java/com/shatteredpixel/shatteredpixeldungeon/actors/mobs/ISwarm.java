@@ -25,9 +25,11 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ascension;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.KothBanned;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.watabou.utils.Random;
 
@@ -102,8 +104,10 @@ public interface ISwarm {
 			}
 		}
 
-		//TODO(tcpd-port T3.C): if (Challenges.KING_OF_A_HILL.enabled()) Buff.prolong(clone, KothBanned.class, KothBanned.BAN_DURATION);
-		//TODO(tcpd-port T4.2): Buff.affect(clone, TcpdAscension.BannedAscension.class);
+		if ( Challenges.KING_OF_A_HILL.enabled() ) {
+			Buff.prolong( clone, KothBanned.class, KothBanned.BAN_DURATION );
+		}
+		Buff.affect( clone, Ascension.BannedAscension.class );
 		return clone;
 	}
 

@@ -1143,8 +1143,18 @@ public abstract class ChampionEnemy extends Buff implements DamageAmplificationB
 		}
 
 		@Override
+		public HashSet<Class> immunities() {
+			HashSet<Class> immunities = super.immunities();
+			immunities.add( Ascension.ForcedAscension.class );
+			return immunities;
+		}
+
+		@Override
 		public boolean act() {
-			//TODO(tcpd-port T4.2): prolong TcpdAscension.ForcedAscension on mobsInFov() (and add immunity to it) once T2.3/T4.2 ports Ascension
+			//only the buff is applied here, mobs react to it once T4.2 wires Ascension (Challenges.ascendingChance/Mob.canAscend)
+			for (Mob mob : mobsInFov()) {
+				Buff.prolong( mob, Ascension.ForcedAscension.class, 1.1f );
+			}
 			return super.act();
 		}
 	}
@@ -1200,7 +1210,7 @@ public abstract class ChampionEnemy extends Buff implements DamageAmplificationB
 
 		@Override
 		public void onAttackProc( Char enemy ) {
-			//TODO(tcpd-port T3.B): Buff.affect(enemy, Intoxication.class).extend(Intoxication.POION_INTOXICATION / 2f) once T2.3/T3.B ports Intoxication
+			Buff.affect( enemy, Intoxication.class ).extend( Intoxication.POION_INTOXICATION / 2f );
 		}
 
 		private void seed( int pos, int amount ) {
