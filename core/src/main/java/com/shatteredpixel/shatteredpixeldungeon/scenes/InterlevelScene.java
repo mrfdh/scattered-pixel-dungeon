@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.Marker;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
@@ -141,10 +142,9 @@ public class InterlevelScene extends PixelScene {
 				} else {
 					if (curTransition != null)  loadingDepth = curTransition.destDepth;
 					else                        loadingDepth = Dungeon.depth;
-					if (Statistics.deepestFloor >= loadingDepth) {
+					if (!Dungeon.levelPack.isDeeper(loadingDepth, Statistics.deepestFloor)) {
 						fadeTime = FAST_FADE;
-					} else if (loadingDepth == 6 || loadingDepth == 11
-							|| loadingDepth == 16 || loadingDepth == 21 || loadingDepth == 26) {
+					} else if (isChapterStart(loadingDepth)) {
 						fadeTime = SLOW_FADE;
 					}
 				}
@@ -277,7 +277,7 @@ public class InterlevelScene extends PixelScene {
 		add(loadingText);
 
 		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
-			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
+			if (Dungeon.hero == null || (Dungeon.levelPack.isDeeper(loadingDepth, Statistics.deepestFloor) && isChapterStart(loadingDepth))){
 					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(region), 6);
 					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
 					storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);
@@ -632,7 +632,9 @@ public class InterlevelScene extends PixelScene {
 			if (DeviceCompat.isDebug()){
 				int trueDepth = Dungeon.depth;
 				int trueBranch = Dungeon.branch;
-				for (int i = 1; i < trueDepth + (trueBranch == 0 ? 0 : 1); i++){
+				for (int i = Dungeon.levelPack.firstDepth();
+						trueBranch == 0 ? Dungeon.levelPack.isDeeper(trueDepth, i) : !Dungeon.levelPack.isDeeper(i, trueDepth);
+						i = Dungeon.levelPack.nextDepth(i)){
 					if (!Dungeon.levelHasBeenGenerated(i, 0)){
 						Dungeon.depth = i;
 						Dungeon.branch = 0;
@@ -659,6 +661,8 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.depth = curTransition.destDepth;
 			Dungeon.branch = curTransition.destBranch;
 
+			//TODO(tcpd-port T3.E) EXTERMINATION: the mod sent the hero back up here while exterminators were alive
+
 			if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 				level = Dungeon.loadLevel( GamesInProgress.curSlot );
 			} else {
@@ -672,7 +676,7 @@ public class InterlevelScene extends PixelScene {
 
 	}
 
-	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
+	//falling leads to the level pack's pit fall target on the main path, depth+1 elsewhere
 	private void fall() throws IOException {
 		
 		Mob.holdAllies( Dungeon.level );
@@ -681,7 +685,7 @@ public class InterlevelScene extends PixelScene {
 		Dungeon.saveAll();
 
 		Level level;
-		Dungeon.depth++;
+		Dungeon.depth = Dungeon.branch == 0 ? Dungeon.levelPack.pitFallTarget(Dungeon.depth) : Dungeon.depth+1;
 		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
 		} else {
@@ -806,12 +810,20 @@ public class InterlevelScene extends PixelScene {
 		
 		Mob.holdAllies( Dungeon.level );
 
-		SpecialRoom.resetPitRoom(Dungeon.depth+1);
+		SpecialRoom.resetPitRoom(Dungeon.levelPack.pitFallTarget(Dungeon.depth));
 
 		Level level = Dungeon.newLevel();
 		Dungeon.switchLevel( level, level.entrance() );
 	}
 	
+	//first floor of its chapter along the main path (upstream: depths 6, 11, 16, 21, 26)
+	private static boolean isChapterStart( int depth ){
+		Marker cur = Dungeon.levelPack.marker(depth);
+		if (cur == null || Dungeon.levelPack.isFirst(depth)) return false;
+		Marker prev = Dungeon.levelPack.marker(Dungeon.levelPack.prevDepth(depth));
+		return prev == null || prev.chapter() != cur.chapter();
+	}
+
 	@Override
 	protected void onBackPressed() {
 		//Do nothing

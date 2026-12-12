@@ -21,10 +21,21 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.features;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.SurfaceScene;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 import com.watabou.utils.Rect;
@@ -66,15 +77,26 @@ public class LevelTransition extends Rect implements Bundlable {
 		centerCell = cell;
 		Point p = level.cellToPoint(cell);
 		set(p.x, p.y, p.x, p.y);
+		//on the main path the level pack decides where regular stairs lead:
+		// the entrance of its first floor leads to the surface, and only that one does
+		if (Dungeon.branch == 0 && Dungeon.levelPack != null){
+			if (type == Type.REGULAR_ENTRANCE && Dungeon.levelPack.isFirst(Dungeon.depth)){
+				type = Type.SURFACE;
+			} else if (type == Type.SURFACE && !Dungeon.levelPack.isFirst(Dungeon.depth)){
+				type = Type.REGULAR_ENTRANCE;
+			}
+		}
 		this.type = type;
 		switch (type){
 			case REGULAR_ENTRANCE: default:
-				destDepth = Dungeon.depth-1;
+				destDepth = Dungeon.branch == 0 && Dungeon.levelPack != null ?
+						Dungeon.levelPack.prevDepth(Dungeon.depth) : Dungeon.depth-1;
 				destBranch = Dungeon.branch;
 				destType = Type.REGULAR_EXIT;
 				break;
 			case REGULAR_EXIT:
-				destDepth = Dungeon.depth+1;
+				destDepth = Dungeon.branch == 0 && Dungeon.levelPack != null ?
+						Dungeon.levelPack.nextDepth(Dungeon.depth) : Dungeon.depth+1;
 				destBranch = Dungeon.branch;
 				destType = Type.REGULAR_ENTRANCE;
 				break;
@@ -117,6 +139,38 @@ public class LevelTransition extends Rect implements Bundlable {
 		return new Point(
 				(left + right) / 2 + (((right - left) % 2) == 1 ? Random.Int( 2 ) : 0),
 				(top + bottom) / 2 + (((bottom - top) % 2) == 1 ? Random.Int( 2 ) : 0) );
+	}
+
+	//taking the SURFACE transition (the entrance of the level pack's first floor).
+	// Moved here from SewerLevel, as the first floor is not always in the sewers.
+	//returns true if we immediately transition, false otherwise
+	public static boolean leaveToSurface( Hero hero ){
+		if (hero.belongings.getItem( Amulet.class ) == null) {
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show( new WndMessage( Messages.get(hero, "leave") ) );
+				}
+			});
+			return false;
+		} else {
+			Statistics.ascended = true;
+			Game.switchScene(SurfaceScene.class, new Game.SceneChangeCallback() {
+				@Override
+				public void beforeCreate() {
+
+				}
+
+				@Override
+				public void afterCreate() {
+					Badges.validateHappyEnd();
+					Dungeon.win( Amulet.class );
+					Dungeon.deleteGame( GamesInProgress.curSlot, true );
+					Badges.saveGlobal();
+				}
+			});
+			return true;
+		}
 	}
 
 	public static final String TYPE = "type";
