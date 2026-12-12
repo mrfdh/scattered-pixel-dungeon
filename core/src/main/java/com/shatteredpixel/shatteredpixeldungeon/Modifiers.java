@@ -27,6 +27,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.StartScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.Difficulty;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndError;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Scene;
@@ -225,7 +226,84 @@ public class Modifiers implements Bundlable {
 		Random.popGenerator();
 	}
 
-	//TODO(tcpd-port T1.3): select( int amount, int old ), the random challenge predicate for the challenge window
+	/**
+	 * Enables a random selection of challenges (tiers 1-4, modifiers are left as they are), for the
+	 * "randomize challenges" option of the hero select screen. A challenge is only picked together with
+	 * all of its requirements, which count towards the amount (requirements that are modifiers do not),
+	 * and the amount is never exceeded.
+	 *
+	 * @param amount the number of challenges that should end up enabled
+	 * @return the number of challenges that were actually enabled, which is lower than the amount if
+	 * no combination of the remaining challenges fits
+	 */
+	public int randomizeChallenges( int amount ) {
+		ArrayList<Challenges> candidates = new ArrayList<>();
+		for (Challenges challenge : Challenges.values()) {
+			if ( challenge.isModifier() ) continue;
+			challenges[challenge.id] = false;
+			if ( !challenge.deprecated() ) candidates.add( challenge );
+		}
+		Random.shuffle( candidates );
+
+		int enabled = 0;
+		for (Challenges candidate : candidates) {
+			if ( enabled >= amount ) break;
+			if ( isChallenged( candidate ) ) continue;
+
+			ArrayList<Challenges> toEnable = new ArrayList<>();
+			toEnable.add( candidate );
+			int count = 1;
+			for (Challenges req : recursiveRequirements( candidate )) {
+				if ( isChallenged( req ) ) continue;
+				toEnable.add( req );
+				if ( !req.isModifier() ) count++;
+			}
+
+			if ( enabled + count > amount ) continue;
+			for (Challenges chal : toEnable) {
+				challenges[chal.id] = true;
+			}
+			enabled += count;
+		}
+		return enabled;
+	}
+
+	/**
+	 * Picks the challenges that stay editable in the challenge window when the player has to increase the
+	 * difficulty of an epic dynasty: up to {@code amount} challenges that can be enabled, and up to
+	 * {@code old} enabled challenges that can be disabled. The selection is seeded by the dungeon seed.
+	 *
+	 * @return the predicate for {@link WndChallenges}, or null if nothing can be changed
+	 */
+	public WndChallenges.ChallengePredicate select( int amount, int old ) {
+		ArrayList<Challenges> selectable = new ArrayList<>();
+		ArrayList<Challenges> canDisable = new ArrayList<>();
+		for (Challenges value : Challenges.values()) {
+			if ( value.isModifier() ) continue;
+			if ( value.deprecated() ) continue;
+			if ( value.difficulty <= 0 ) continue;
+			if ( isChallenged( value.id ) && canDisable( value ) ) canDisable.add( value );
+			if ( !isChallenged( value.id ) && canEnable( value ) ) selectable.add( value );
+		}
+
+		Random.pushGenerator( Dungeon.seed );
+
+		while (selectable.size() > amount) {
+			selectable.remove( Random.element( selectable ) );
+		}
+		while (canDisable.size() > old) {
+			canDisable.remove( Random.element( canDisable ) );
+		}
+
+		Random.popGenerator();
+
+		HashSet<Challenges> editable = new HashSet<>( selectable );
+		editable.addAll( canDisable );
+		if ( editable.isEmpty() ) {
+			return null;
+		}
+		return editable::contains;
+	}
 
 	/**
 	 * @return the enabled set as the base-36 string of the BigInteger with bit N set for challenge id N.

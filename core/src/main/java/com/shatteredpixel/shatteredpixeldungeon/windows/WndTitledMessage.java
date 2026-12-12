@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
@@ -64,6 +65,23 @@ public class WndTitledMessage extends Window {
 		}
 
 		bringToFront(titlebar);
+
+		//TCPD: long messages (e.g. challenge descriptions) must not make the window taller than the screen
+		int maxHeight = (int)(PixelScene.uiCamera.height * 0.9f) - chrome.marginVer();
+		if (text.bottom() + 2 > maxHeight){
+			remove(text);
+			Component content = new Component();
+			content.add(text);
+			text.setPos(0, 0);
+			content.setSize(width, text.height() + 2);
+
+			float top = titlebar.bottom() + GAP;
+			ScrollPane scroll = new ScrollPane(content);
+			add(scroll);
+			scroll.setRect(0, top, width, maxHeight - top);
+			resize( width, maxHeight );
+			return;
+		}
 
 		resize( width, (int)text.bottom() + 2 );
 	}
