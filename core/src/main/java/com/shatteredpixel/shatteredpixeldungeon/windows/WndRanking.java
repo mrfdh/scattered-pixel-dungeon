@@ -484,7 +484,7 @@ public class WndRanking extends WndTabbed {
 			RenderedTextBlock difficulty = PixelScene.renderTextBlock(
 					Messages.get(WndChallenges.class, "difficulty",
 							Messages.get(Difficulty.class, Difficulty.align(modifiers).name),
-							Difficulty.calculateDifficulty(modifiers)), 8);
+							Difficulty.scoreMultiplier(modifiers)), 8);
 			difficulty.maxWidth(WIDTH);
 			difficulty.setPos((WIDTH - difficulty.width())/2f, 1);
 			PixelScene.align(difficulty);

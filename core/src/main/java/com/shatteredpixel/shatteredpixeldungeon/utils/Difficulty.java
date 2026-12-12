@@ -92,12 +92,34 @@ public enum Difficulty {
 		this.name = name;
 	}
 
+	/**
+	 * Minimum score multiplier applied when negative-difficulty tier-5 modifiers
+	 * outweigh enabled challenges, preventing zero or negative scores.
+	 */
+	public static final float MIN_SCORE_MULTIPLIER = 0.1f;
+
 	public static float calculateDifficulty(Modifiers modifiers) {
+		if (modifiers == null) return 0.0f;
 		float diff = 0.0f;
 		for (DifficultyModifier modifier : MODIFIERS) {
 			diff = modifier.apply(modifiers, diff);
 		}
 		return diff;
+	}
+
+	/**
+	 * Derives the challenge score multiplier from {@link #calculateDifficulty(Modifiers)}.
+	 * Vanilla (0 difficulty) yields {@code 1.0x}, positive difficulty scales linearly
+	 * ({@code 1 + difficulty}), and net-negative difficulty from tier-5 modifiers is
+	 * clamped at {@link #MIN_SCORE_MULTIPLIER}.
+	 */
+	public static float scoreMultiplier(Modifiers modifiers) {
+		return scoreMultiplier(calculateDifficulty(modifiers));
+	}
+
+	public static float scoreMultiplier(float difficulty) {
+		float mult = Math.max(MIN_SCORE_MULTIPLIER, 1f + difficulty);
+		return Math.round(mult * 100f) / 100f;
 	}
 
 	public static Difficulty align(Modifiers modifiers) {
