@@ -272,7 +272,7 @@ public class Assets {
 
 	public static class Sprites {
 		public static final String ITEMS        = "sprites/items.png";
-		// TCPD (T2.3)
+		// TCPD (T2.3/T2.4)
 		public static final String ITEMS_TCPD   = "sprites/items_tcpd.png";
 		public static final String ITEM_ICONS   = "sprites/item_icons.png";
 

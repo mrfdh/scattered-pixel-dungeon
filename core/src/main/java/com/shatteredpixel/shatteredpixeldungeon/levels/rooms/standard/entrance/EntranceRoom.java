@@ -67,7 +67,7 @@ public class EntranceRoom extends StandardRoom {
 
 	@Override
 	public boolean canPlaceTrap(Point p) {
-		if (Dungeon.depth == 1) {
+		if (Dungeon.isFirstLevel()) {
 			return false;
 		} else {
 			return super.canPlaceTrap(p);
@@ -89,7 +89,7 @@ public class EntranceRoom extends StandardRoom {
 		} while (level.findMob(entrance) != null);
 		Painter.set( level, entrance, Terrain.ENTRANCE );
 
-		if (Dungeon.depth == 1){
+		if (Dungeon.isFirstLevel()){
 			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.SURFACE));
 		} else {
 			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
@@ -104,7 +104,7 @@ public class EntranceRoom extends StandardRoom {
 		Random.pushGenerator();
 
 		//places the first guidebook page on floor 1
-		if (Dungeon.depth == 1 &&
+		if (Dungeon.isFirstLevel() &&
 				(!Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_INTRO) || SPDSettings.intro() )){
 			int pos;
 			do {

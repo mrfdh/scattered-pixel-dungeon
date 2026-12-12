@@ -73,7 +73,7 @@ Requirements column lists required challenges (`Requirement.Enabled`); TCPD decl
 | `DARKNESS` (Into darkness) | 5 | 1 | 1 | — | Regular visible distance dramatically reduced; A torch appears on each floor; Light buff lasts for less time; Assassin Champions are 2x more common (if enabled) | `ChampionEnemy.accuracyFactor()`, `Level.create()`, `WandOfPrismaticLight.onZap()` | Yes | **T3.B** | [ ] |
 | `CHAMPION_ENEMIES` (Hostile champions) | 19 | 1 | 2f | `BIOCHIP` | Regular enemies have a 1/8 chance to spawn with a special champion buff; Champions wake up if they spawn asleep; The hero knows when a champion spawns; Champions... | `Level.createMob()`; `Challenges.description()` (appends champion deck); `ChampionEnemy` (T2.2), spawn hook in `Level.java` (T3.E) | Yes | **T2.2** | [ ] |
 | `STRONGER_BOSSES` (Badder bosses) | 56 | 1 | 2f | — | Bosses are much tougher with this challenge! Goo: +20% health - Healing in water ramps up, to 3/turn - Pumps up in 1 turn instead of 2 Tengu: +25% health - Phase... | `CavesBossLevel` (build(), eliminatePylon()), `DM300` (drRoll(), ventGas(), damage(), …), `DwarfKing` (drRoll(), act(), summonSubject(), …), `Goo` (act(), doAttack()), `PrisonBossLevel.placeTrapsInTenguCell()`, `Pylon.act()`, `Tengu` (canUseAbility(), useAbility()), `TenguDartTrap.poisonAmount()`, `YogDzewa` (getPairedFist(), act(), damage(), …) | Yes (upstream v1.4+) | **T3.C** | [ ] |
-| `FORBIDDEN_RUNES` (Forbidden runes) | 6 | 1 | 1.5f | — | Half of the dungeon's upgrades scrolls are removed | `DefaultLevelPack.souNeeded()` | Yes (`NO_SCROLLS`) | **T2.1** | [ ] |
+| `FORBIDDEN_RUNES` (Forbidden runes) | 6 | 1 | 1.5f | — | Half of the dungeon's upgrades scrolls are removed | `DefaultLevelPack.souNeeded()` | Yes (`NO_SCROLLS`) | **T2.1** | [x] upstream v4 behaviour kept (D6); hook `LevelPack.souNeeded()` |
 | `AMNESIA` (Amnesia) | 7 | 1 | 1.5f | — | You can't remember level layout nor depth | `DefaultLevelPack.build()`, `Dungeon.observe()`, `GameScene`, `Hero.live()`, `StartScene.set()`, `WndGameInProgress.WndGameInProgress()`, `WndHero.onClick()`, `WndJournal.select()`; `Amnesia` buff; `FogOfWar.updateTexture()` | No | **T3.B** | [ ] |
 | `CURSED` (Cursed) | 8 | 1 | 2 | — | All items found in dungeon are cursed | `Armor.random()`, `ArmoredStatue.rollToDropLoot()`, `Artifact.random()`, `Assets`, `CryptRoom.prize()`, `CrystalMimic.generatePrize()`, `CursedWand.onBackPressed()`, `GoldenMimic.generatePrize()`, `Item` (storeInBundle(), restoreFromBundle()), `PoolRoom.prize()`, _+11 more_ | No | **T3.A** | [ ] |
 | `BLACKJACK` (Blackjack) | 9 | 1 | 2 | — | All items must be bough in shops; Gold drops instead of item; Blackjack shop on every level | `HolderMimic.spawnAt()`, `Level.postCreate()`, `RegularLevel.initRooms()`, `WndBag.placeTitle()`; `BlackjackRoom`; `Blackjackkeeper`; `PokerToken`; `Currency` | No | **T3.E** | [ ] |
@@ -168,7 +168,7 @@ Requirements column lists required challenges (`Requirement.Enabled`); TCPD decl
 | `HUGE_LEVELS` (World Inside Out) | 38 | 5 | 0 | `BIGGER_LEVELS` | Effect of Plan Overfulfillment is tippled additionally | `Countdown.timeMultiplier()`; via `Challenges.nMobsMultiplier()` → `RegularLevel`, `Legion`, `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap`, `SummoningTrap`; via `Challenges.nTrapsMultiplier()` → `RegularLevel`; via `Challenges.nRoomsMult()` → `RegularLevel`, `Level`, `LastLevel` | No | **T3.D** | [ ] |
 | `BIG_ROOMS` (Enlargement) | 53 | 5 | 0 | — | 2x bigger regular rooms; 2x more traps and enemies | via `Challenges.nMobsMultiplier()` → `RegularLevel`, `Legion`, `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap`, `SummoningTrap`; via `Challenges.nTrapsMultiplier()` → `RegularLevel`; via `Challenges.nRoomsMult()` → `RegularLevel`, `Level`, `LastLevel`; via `Challenges.roomSizeMult()` → `RegularLevel`, `Level`, `LastLevel`, `StandardRoom`, `PoolRoom`, `CircleBasinRoom` | No | **T3.D** | [ ] |
 | `BIGGER_ROOMS` (Large Enlargement) | 54 | 5 | 0 | `BIG_ROOMS` | Effect of Enlargement is doubled | via `Challenges.nMobsMultiplier()` → `RegularLevel`, `Legion`, `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap`, `SummoningTrap`; via `Challenges.nTrapsMultiplier()` → `RegularLevel`; via `Challenges.roomSizeMult()` → `RegularLevel`, `Level`, `LastLevel`, `StandardRoom`, `PoolRoom`, `CircleBasinRoom`; via `Challenges.nRoomsMult()` → `RegularLevel`, `Level`, `LastLevel` | No | **T3.D** | [ ] |
-| `DEBUG` (Debug mode) _[new vs prelim]_ | 99 | 5 | -9001 | — | Scroll of Debug, some items, and Amulet of Yendor | `HeroClass.initHero()`, `TriWand` (actions(), statsDesc()) | No | **T2.6** | [ ] |
+| `DEBUG` (Debug mode) _[new vs prelim]_ | 99 | 5 | -9001 | — | Scroll of Debug, some items, and Amulet of Yendor | `HeroClass.initHero()`, `TriWand` (actions(), statsDesc()) | No | **T2.6** | [x] |
 
 ## (b) Modified Upstream Files (653 files)
 
@@ -935,6 +935,8 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T2.1 — Level packs (6 files)
 
+**T2.1 done** (2026-12-12): all six classes exist, re-designed on top of upstream's `Dungeon.depth`/`branch` (see `docs/tcpd-port/levelpacks.md`): a pack orders vanilla depths, `Dungeon.depth` keeps its meaning. Every T2.1-owned row in sections (a) and (b) is resolved: `Dungeon`, `InterlevelScene`, entrance rooms, `Notes`, `KeyDisplay` (pack order), `SpecialRoom`/`PitfallTrap` (pit target hooks); `Statistics`, `Key`/`IronKey`/`GoldenKey`/`CrystalKey`/`WornKey`, `RotGardenRoom` and `TerrainFeaturesTilemap` need no change (depth ints stay unique per pack); `ShockBomb`/`MagicalPorter`/`AltarRoom`/`ExitRoom` retargets are dropped. Details under `## T2.1` in `dropped.md`. Hook points for WARM_WELCOME/HEADSTART/AMNESIA (T3.B) and COUNTDOWN (T3.D) are listed in `levelpacks.md`.
+
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/levelpacks/Chapter.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/levelpacks/DefaultLevelPack.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/levelpacks/LevelPack.java`
@@ -1027,6 +1029,8 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T2.4 — Wands & wand alchemy (7 files)
 
+**T2.4 done** (2026-12-12): all 7 new files ported (`effects/TriWandIndicator.java`, `items/AlchemyPredicate.java`, `items/wands/tcpd/{BasisWand,TriWand,CircularTriWand,FluidTriWand,ThermalTriWand}.java`) along with `Recipe`, `AlchemyScene`, `QuickRecipe`, `Document`, `WndJournal.AlchemyTab`, `LaboratoryRoom`, `journal.properties`, `items.properties`, and sprite/wand/resistance plumbing. `MOONSHINE_WANDS` remains `[ ]` in section (a) until T3.A wires `Generator`/`Wandmaker` and T2.3 merges `DewGas`/`StormGas`/`DeadlyFluidGas`/`SpikyRoots` (see `## T2.4` in `dropped.md`).
+
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/effects/TriWandIndicator.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/AlchemyPredicate.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/items/wands/tcpd/BasisWand.java`
@@ -1037,18 +1041,22 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T2.5 — Meta UI (Dynasties, Title, Changelog) (10 files)
 
-- `core/src/main/assets/interfaces/dashboard.png`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/DynastiesScene.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/ChangesButton.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/PrefsButton.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/Cruel_Changes.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/MarkovNameGen.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/NamesGenerator.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/Screenshot.java` _(DEAD CODE — never called anywhere in `tcpd/master`; drop)_
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyInfo.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyStart.java`
+**T2.5 done** (2026-12-12): ported `DynastiesScene`, `WndDynastyInfo`, `WndDynastyStart`, `NamesGenerator`, `MarkovNameGen`, `Cruel_Changes`, `Rankings.Dynasty` persistence, `Modifiers.getDynasty()`, `TitleScene` Dynasties entry, `ChangesScene` TCPD tab + `ChangeButton` Item constructors, `AboutScene` TCPD/port credits, `AmuletScene`/`SurfaceScene` surface-return lock, and the Fast Animations (`Skip Animations`) setting + disabled news/updates defaults. Dropped items (`dashboard.png`, `ChangesButton`, `PrefsButton`, `Screenshot`, incompatible theme textures, `Archs`, no-op diffs) and placeholder icon TODOs in `Cruel_Changes` are logged under `## T2.5` in `dropped.md`.
+
+- `core/src/main/assets/interfaces/dashboard.png` _(dropped — kept v4 `TitleScene` layout)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/DynastiesScene.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/ChangesButton.java` _(dropped — v4 `TitleScene.ChangesButton` kept)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/PrefsButton.java` _(dropped — v4 `TitleScene.SettingsButton` kept)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/Cruel_Changes.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/MarkovNameGen.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/NamesGenerator.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/Screenshot.java` _(DEAD CODE — never called anywhere in `tcpd/master`; dropped)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyInfo.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyStart.java` _(ported)_
 
 ### T2.6 — Debug tooling (2 files)
+
+**T2.6 done** (2026-12-12): `PotionOfDebug.java` and `ScrollOfDebug.java` ported against v4.0.3 APIs along with helper `DebugTools.java`, debug-only gating on `Challenges.DEBUG` / `WndChallenges` / `HeroClass`, and debug `Amulet.AC_DESCEND`. Deferred integrations (`T2.1` level packs, `T2.2` champions, `T2.3` currency/challenged curses, `T3.D` trap terrain) are marked with `TODO(tcpd-port ...)` and logged under `## T2.6` in `dropped.md`.
 
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/debug/PotionOfDebug.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/debug/ScrollOfDebug.java`

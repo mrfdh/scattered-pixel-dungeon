@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.debug.DebugTools;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ChallengesBar;
@@ -132,7 +133,13 @@ public class WndChallenges extends Window {
 		add(difficultyBar);
 		bottom = difficultyBar.bottom() + GAP;
 
-		Challenges[] sorted = Challenges.values();
+		// TCPD (T2.6): hide DEBUG modifier in release builds
+		ArrayList<Challenges> visible = new ArrayList<>();
+		for (Challenges c : Challenges.values()) {
+			if (c == Challenges.DEBUG && !DebugTools.isDebugAvailable()) continue;
+			visible.add(c);
+		}
+		Challenges[] sorted = visible.toArray(new Challenges[0]);
 		Arrays.sort(sorted, listOrder(modifiers, editableFilter));
 
 		final ScrollPane pane = new ScrollPane(new Component()) {

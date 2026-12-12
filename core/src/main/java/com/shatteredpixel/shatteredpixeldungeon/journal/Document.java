@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -109,6 +110,16 @@ public enum Document {
 
 	public boolean isPageFound( int pageIdx ){
 		return isPageFound( pagesStates.keySet().toArray(new String[0])[pageIdx] );
+	}
+
+	// TCPD (T2.4)
+	public boolean pageAvailable( String page ) {
+		if ( page.equals( ALCHEMY_WANDS ) ) return Challenges.MOONSHINE_WANDS.enabled();
+		return true;
+	}
+
+	public boolean pageAvailable( int pageIdx ) {
+		return pageAvailable( pagesStates.keySet().toArray(new String[0])[pageIdx] );
 	}
 
 	public boolean anyPagesFound(){
@@ -255,6 +266,9 @@ public enum Document {
 
 	public static final String KING_ATTRITION       = "attrition";
 
+	// TCPD (T2.4)
+	public static final String ALCHEMY_WANDS        = "TriWands";
+
 	//pages and default states
 	static {
 		boolean debug = DeviceCompat.isDebug();
@@ -286,6 +300,8 @@ public enum Document {
 		ALCHEMY_GUIDE.pagesStates.put("Weapons",                debug ? READ : NOT_FOUND);
 		ALCHEMY_GUIDE.pagesStates.put("Brews_Elixirs",          debug ? READ : NOT_FOUND);
 		ALCHEMY_GUIDE.pagesStates.put("Spells",                 debug ? READ : NOT_FOUND);
+		// TCPD (T2.4): given by default, drop-gated by pageAvailable()
+		ALCHEMY_GUIDE.pagesStates.put(ALCHEMY_WANDS,            debug ? READ : FOUND);
 
 		INTROS.pagesStates.put("Dungeon",                       READ);
 		INTROS.pagesStates.put("Sewers",                        debug ? READ : NOT_FOUND);

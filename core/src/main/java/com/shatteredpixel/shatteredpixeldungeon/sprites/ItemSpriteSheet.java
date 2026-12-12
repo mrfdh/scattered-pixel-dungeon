@@ -38,9 +38,9 @@ public class ItemSpriteSheet {
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
 	public static TextureFilm film = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
-	// TCPD (T2.3)
+	// TCPD (T2.3/T2.4): sprites at index >= TCPD live in sprites/items_tcpd.png (same grid as items.png, index - TCPD)
 	public static TextureFilm film_TCPD = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
-	public static final int TCPD = 512;
+	public static final int TCPD = WIDTH * 32; //== xy(1, 33), the first row below items.png's 32 rows
 
 	private static final Map<Integer, Float> angles = new HashMap<>();
 
@@ -862,7 +862,7 @@ public class ItemSpriteSheet {
 		assignItemRect(HALLS_PAGE,  10, 11);
 	}
 
-	// TCPD (T2.3)
+	// TCPD (T2.3/T2.4)
 	private static final int PLACEHOLDERS_TCPD =                            xy(TCPD, 1, 1);  //16 slots
 
 	private static final int MISC_TCPD      =                               xy(TCPD, 1, 2);  //16 slots

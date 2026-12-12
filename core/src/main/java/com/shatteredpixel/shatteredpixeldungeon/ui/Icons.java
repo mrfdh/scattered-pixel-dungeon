@@ -132,6 +132,8 @@ public enum Icons {
 	CHALLENGE_HELL3,
 	DIAMOND_CHECKED,    //checkbox states for tier 2 and tier 3 challenges
 	RED_CHECKED,
+	// TCPD (T2.4)
+	GOLDEN_RING,
 
 	//icons that appear in the about screen, variable spacing
 	LIBGDX,
@@ -292,6 +294,11 @@ public enum Icons {
 			case DIAMOND_CHECKED:
 				icon = tcpd();
 				icon.frame( icon.texture.uvRectBySize( 36, 0, 12, 12 ) );
+				break;
+			// TCPD (T2.4)
+			case GOLDEN_RING:
+				icon = tcpd();
+				icon.frame( icon.texture.uvRectBySize( 0, 35, 18, 18 ) );
 				break;
 			case SCROLL_COLOR:
 				icon.frame( icon.texture.uvRectBySize( 160, 32, 15, 14 ) );

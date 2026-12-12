@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
+import com.shatteredpixel.shatteredpixeldungeon.debug.DebugTools;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
@@ -387,7 +388,13 @@ public enum Challenges implements Hero.Doom {
 		}
 	},
 
-	DEBUG( 99, 5, -9001 ),
+	// TCPD (T2.6)
+	DEBUG( 99, 5, -9001 ) {
+		@Override
+		public boolean enabled() {
+			return DebugTools.isDebugAvailable() && super.enabled();
+		}
+	},
 
 	//endregion
 

@@ -91,7 +91,7 @@ public class MagicMissile extends Emitter {
 	public static final int BLOOD_CONE      = 113;
 	public static final int POISON_CONE     = 114;
 
-	// TCPD (T2.3)
+	// TCPD (T2.4): kept below SPECK (1000) so they do not collide with upstream SPECK+offset
 	public static final int FOLIAGE_SPECIFIC = 200;
 	public static final int FOLIAGE_SNAKE    = 201;
 	public static final int SMOKE            = 202;
@@ -272,7 +272,7 @@ public class MagicMissile extends Emitter {
 				pour( PoisonParticle.MISSILE, 0.03f );
 				break;
 
-			// TCPD (T2.3)
+			// TCPD (T2.4)
 			case FOLIAGE_SPECIFIC:
 				size( 4 );
 				pour( LeafParticle.LEVEL_SPECIFIC, 0.01f );
@@ -315,15 +315,15 @@ public class MagicMissile extends Emitter {
 		return missile;
 	}
 
-	// TCPD (T2.3)
+	// TCPD (T2.4)
 	public static void boltFromCell( int type, int from, int to, float speed, Callback callback ) {
-		MagicMissile missile = (MagicMissile) CellEmitter.get( from ).parent.recycle( MagicMissile.class );
+		MagicMissile missile = ((MagicMissile) CellEmitter.get( from ).parent.recycle( MagicMissile.class ));
 		missile.reset( type, from, to, callback );
 		missile.setSpeed( speed );
 	}
 
 	public static void boltFromCell( int type, int from, int to, Callback callback ) {
-		MagicMissile missile = (MagicMissile) CellEmitter.get( from ).parent.recycle( MagicMissile.class );
+		MagicMissile missile = ((MagicMissile) CellEmitter.get( from ).parent.recycle( MagicMissile.class ));
 		missile.reset( type, from, to, callback );
 	}
 

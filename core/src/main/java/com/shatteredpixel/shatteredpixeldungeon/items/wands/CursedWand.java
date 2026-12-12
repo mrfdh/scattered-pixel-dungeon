@@ -752,15 +752,10 @@ public class CursedWand {
 
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			if (!positiveOnly && Dungeon.depth > 1 && Dungeon.interfloorTeleportAllowed() && user == Dungeon.hero) {
+			if (!positiveOnly && !Dungeon.isFirstLevel() && Dungeon.interfloorTeleportAllowed() && user == Dungeon.hero) {
 
-				//starting from 10 floors up (or floor 1), each floor has 1 more weight
-				float[] depths = new float[Dungeon.depth-1];
-				int start = Math.max(1, Dungeon.depth-10);
-				for (int i = start; i < Dungeon.depth; i++) {
-					depths[i-1] = i-start+1;
-				}
-				int depth = 1+Random.chances(depths);
+				//starting from 10 floors up (or the first floor), each floor has 1 more weight
+				int depth = Dungeon.levelPack.randomDepthAbove(Dungeon.depth, 10);
 
 				Level.beforeTransition();
 				InterlevelScene.mode = InterlevelScene.Mode.RETURN;
@@ -1229,7 +1224,7 @@ public class CursedWand {
 		@Override
 		public boolean valid(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			//can't happen on floors where chasms aren't allowed
-			if( Dungeon.bossLevel() || Dungeon.depth > 25 || Dungeon.branch != 0){
+			if( Dungeon.branch != 0 || !Dungeon.levelPack.pitFallAllowed(Dungeon.depth)){
 				return false;
 			}
 			return true;

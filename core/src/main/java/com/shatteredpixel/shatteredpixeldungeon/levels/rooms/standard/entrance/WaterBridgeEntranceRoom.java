@@ -59,7 +59,7 @@ public class WaterBridgeEntranceRoom extends WaterBridgeRoom {
 
 	@Override
 	public boolean canPlaceTrap(Point p) {
-		if (Dungeon.depth == 1) {
+		if (Dungeon.isFirstLevel()) {
 			return false;
 		} else {
 			return super.canPlaceTrap(p);
@@ -81,7 +81,7 @@ public class WaterBridgeEntranceRoom extends WaterBridgeRoom {
 		}
 
 		Painter.set( level, entrance, Terrain.ENTRANCE );
-		if (Dungeon.depth == 1){
+		if (Dungeon.isFirstLevel()){
 			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.SURFACE));
 		} else {
 			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
