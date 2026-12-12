@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
@@ -109,6 +110,10 @@ public class RecallInscription extends ClericSpell {
 	private float baseChargeUse(Hero hero) {
 		if (hero.buff(UsedItemTracker.class) != null){
 			Class<? extends Item> item = hero.buff(UsedItemTracker.class).item;
+			// TCPD (T5.2d): under LOBOTOMY the cost must not reveal which scroll was read
+			if (Challenges.LOBOTOMY.enabled() && Scroll.class.isAssignableFrom(item)){
+				return ExoticScroll.class.isAssignableFrom(item) ? 4 : 3;
+			}
 			if (ExoticScroll.class.isAssignableFrom(item)){
 				if (item == ScrollOfMetamorphosis.class || item == ScrollOfEnchantment.class){
 					return 8;
