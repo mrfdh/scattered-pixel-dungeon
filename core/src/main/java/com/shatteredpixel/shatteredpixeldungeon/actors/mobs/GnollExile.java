@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -157,7 +158,8 @@ public class GnollExile extends Gnoll {
 			}
 
 			if (fieldOfView[Dungeon.hero.pos] && Dungeon.level.heroFOV[pos]){
-				if (seenNotifyCooldown <= 0){
+				//AGNOSIA: these messages name the gnoll
+				if (seenNotifyCooldown <= 0 && !Challenges.AGNOSIA.enabled()){
 					GLog.p(Messages.get(GnollExile.class, "seen_passive"));
 				}
 				seenNotifyCooldown = 30;
@@ -167,7 +169,7 @@ public class GnollExile extends Gnoll {
 
 			if (enemyInFOV && justAlerted) {
 
-				if (Dungeon.level.heroFOV[pos]) {
+				if (Dungeon.level.heroFOV[pos] && !Challenges.AGNOSIA.enabled()) {
 					GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
 				}
 				return noticeEnemy();
@@ -198,7 +200,9 @@ public class GnollExile extends Gnoll {
 	private class Wandering extends Mob.Wandering {
 		@Override
 		protected boolean noticeEnemy() {
-			GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
+			if (!Challenges.AGNOSIA.enabled()) {
+				GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
+			}
 			return super.noticeEnemy();
 		}
 	}

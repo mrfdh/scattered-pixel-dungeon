@@ -464,7 +464,7 @@ public class VaultBossElemental extends Mob {
 
 	@Override
 	public HashSet<Property> properties() {
-		HashSet<Property> props = new HashSet<>(properties);
+		HashSet<Property> props = super.properties();
 		if (form == ElementalForm.FIRE){
 			props.add(Property.FIERY);
 		} else if (form == ElementalForm.FROST){

@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Revealing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Feint;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.debug.DebugTools;
@@ -770,6 +771,8 @@ public enum Challenges implements Hero.Doom {
 		for (Char mob : mobs) {
 			if ( !mob.isAlive()
 					|| mob instanceof NPC
+					//Feint's after image ignores damage, it must not soak up a share
+					|| mob instanceof Feint.AfterImage
 					|| mob.properties().contains( Char.Property.BOSS )
 					|| mob.properties().contains( Char.Property.OBJECT ) ) {
 				cloneSet.remove( mob );

@@ -78,6 +78,9 @@ public final class MobChallengeHooks {
 	private MobChallengeHooks() {
 	}
 
+	//set while BIOCHIP samples damageRoll() to describe a mob, damage rolls must not change anything then
+	static boolean samplingDamage = false;
+
 	/**
 	 * REVENGE / REVENGE_FURY: when a non-allied character dies from damage, buff nearby enemy mobs in its FOV.
 	 */
@@ -345,6 +348,17 @@ public final class MobChallengeHooks {
 	}
 
 	/**
+	 * AGNOSIA: the journal shows real sprites and descriptions, so it must show real names too.
+	 */
+	public static String journalName( Mob mob ) {
+		String name = mob.name();
+		if ( Challenges.AGNOSIA.enabled() && name.equals( formatName( mob, name ) ) ) {
+			return Messages.get( mob.getClass(), "name" );
+		}
+		return name;
+	}
+
+	/**
 	 * Whether a mob is eligible for Mirror of Rage and Rebirth/Ascension.
 	 */
 	public static boolean canAscend( Mob mob ) {
@@ -400,11 +414,13 @@ public final class MobChallengeHooks {
 			int dmg = 0;
 			int tries = 1000;
 			Random.pushGenerator();
+			samplingDamage = true;
 			try {
 				for (int i = 0; i < tries; i++) {
 					dmg += mob.damageRoll();
 				}
 			} finally {
+				samplingDamage = false;
 				Random.popGenerator();
 			}
 			if ( !hideDistinct ) {

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.SpiritHawk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
@@ -302,6 +303,18 @@ public enum Bestiary {
 		classConversions.put(MirrorWraith.class,                Wraith.class);
 	}
 
+	//AGNOSIA: a new entry or a higher kill count would reveal which mob was behind a disguise,
+	// so hostile mobs are not recorded. Bees are listed as neutral, but are fought as enemies.
+	private static boolean hiddenByAgnosia(Class<?> cls){
+		return Challenges.AGNOSIA.enabled()
+				&& (cls == Bee.class
+				|| REGIONAL.seen.containsKey(cls)
+				|| BOSSES.seen.containsKey(cls)
+				|| UNIVERSAL.seen.containsKey(cls)
+				|| RARE.seen.containsKey(cls)
+				|| QUEST.seen.containsKey(cls));
+	}
+
 	public static boolean isSeen(Class<?> cls){
 		for (Bestiary cat : values()) {
 			if (cat.seen.containsKey(cls)) {
@@ -314,6 +327,9 @@ public enum Bestiary {
 	public static void setSeen(Class<?> cls){
 		if (classConversions.containsKey(cls)){
 			cls = classConversions.get(cls);
+		}
+		if (hiddenByAgnosia(cls)){
+			return;
 		}
 		for (Bestiary cat : values()) {
 			if (cat.seen.containsKey(cls) && !cat.seen.get(cls)) {
@@ -346,6 +362,9 @@ public enum Bestiary {
 		}
 		if (classConversions.containsKey(cls)){
 			cls = classConversions.get(cls);
+		}
+		if (hiddenByAgnosia(cls)){
+			return;
 		}
 		for (Bestiary cat : values()) {
 			if (cat.encounterCount.containsKey(cls) && cat.encounterCount.get(cls) != Integer.MAX_VALUE){

@@ -927,7 +927,7 @@ public class WndJournal extends WndTabbed {
 
 				icon = new Image(sprite);
 				if (seen) {
-					title = Messages.titleCase(mob.name());
+					title = Messages.titleCase(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobChallengeHooks.journalName(mob));
 					desc = mob.description();
 					if (Bestiary.encounterCount(entityCls) > 1){
 						desc += "\n\n" + Messages.get(CatalogTab.class, "enemy_count", Bestiary.encounterCount(entityCls));

@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
@@ -86,7 +87,10 @@ public class RoomSeal extends Buff implements Hero.Doom {
 	}
 
 	public void lock(Char caller) {
-		if (Dungeon.bossLevel()) return;
+		//quest bosses are fought on floors that are not boss levels, their arenas must stay open too
+		if (Dungeon.bossLevel()
+				|| Char.hasProp(caller, Char.Property.BOSS)
+				|| BossHealthBar.isAssigned()) return;
 		cooldown = LIMIT;
 		if (cells.isEmpty()) {
 			PathFinder.buildDistanceMap(target.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null), ARENA_SIZE);

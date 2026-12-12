@@ -156,7 +156,8 @@ public class CrystalGuardian extends Mob{
 			HP = 1;
 
 			for (Buff b : buffs()){
-				if (!(b instanceof Doom || b instanceof Cripple)) {
+				//challenge buffs (AGNOSIA disguise, ARROWHEAD) last as long as the mob does
+				if (!(b instanceof Doom || b instanceof Cripple || b.challengeBuff)) {
 					b.detach();
 				}
 			}

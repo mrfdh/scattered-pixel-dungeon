@@ -69,10 +69,13 @@ public class Goo extends Mob {
 		int min = 1;
 		int max = (HP*2 <= HT) ? 12 : 8;
 		if (pumpedUp > 0) {
-			pumpedUp = 0;
-			if (enemy == Dungeon.hero) {
-				Statistics.qualifiedForBossChallengeBadge = false;
-				Statistics.bossScores[0] -= 100;
+			//BIOCHIP: examining Goo must not spend the pump up or cost score
+			if (!MobChallengeHooks.samplingDamage) {
+				pumpedUp = 0;
+				if (enemy == Dungeon.hero) {
+					Statistics.qualifiedForBossChallengeBadge = false;
+					Statistics.bossScores[0] -= 100;
+				}
 			}
 			return Random.NormalIntRange( min*3, max*3 );
 		} else {
