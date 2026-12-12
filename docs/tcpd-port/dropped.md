@@ -84,7 +84,7 @@ One bullet per item: what, why.
   - Replaced internal JDK `sun.net.www.protocol.file.FileURLConnection` with standard `URL.getProtocol()` (`"file"` / `"jar"`) for Java 11+ compatibility, lazy-loaded the class trie, and used `Class.forName(..., false, loader)` to avoid eager `<clinit>` side effects.
   - Fixed v4.0.3 APIs and mod bugs: `mob.pos` field instead of `mob.pos()`, `mob.pos != -1` (mod checked `!= 1`), `Boolean.parseBoolean` (mod used `Boolean.getBoolean`), `windows.WndTextInput` 7-arg constructor, and `Level.set(cell, Terrain.TRAP)` in `SET` (until T3.D trap terrain rework, `TODO(tcpd-port T3.D)`).
   - Added `TELEPORT`, `DEPTH`, `IDENTIFY`, and `HERO` commands on top of the mod's `HELP`/`GIVE`/`SPAWN`/`SET`/`AFFECT`/`SEED`/`INSPECT`.
-  - Level-pack `Marker` navigation in `DEPTH`/`DebugTools.changeDepth` deferred to T2.1 (`TODO(tcpd-port T2.1)`); champion title spawning in `SPAWN` deferred to T2.2 (`TODO(tcpd-port T2.2)`).
+  - Level-pack `Marker` navigation in `DEPTH`/`DebugTools.changeDepth` deferred to T2.1 (`TODO(tcpd-port T2.1)`); champion title spawning in `SPAWN` was added by T2.2 (`spawn Rat blazing citadel`).
 - **`Amulet.AC_DESCEND`:** Retargeted from v1.1.2 `InterlevelScene.Mode.DESCEND` (which NPEs without `curTransition` in v4.0.3) to `DebugTools.descend()` using `InterlevelScene.Mode.RETURN` (debug builds only), and added the missing `items.amulet.ac_descend=DESCEND` English string. The mod's `Amulet` upgradability / `AMULET_LEVEL_15` changes belong to T4.1 and are not touched here.
 - **`TriWand` debug actions:** Referenced in the `DEBUG` row of `inventory.md`, but `TriWand` is owned by T2.4; T2.4 can check `Challenges.DEBUG.enabled()` directly.
 
@@ -125,7 +125,7 @@ One bullet per item: what, why.
   - `AmuletScene`: fixed `onBackPressed()` to check `btnStay.isActive()` instead of `btnExit.isActive()` so players locked out of exiting by a surface dynasty can still stay and ascend.
   - `Rankings`: applied dynasty score multiplier before sorting `records` and guarded empty `records` in `Dynasty.length()`, `mostUsedClass()`, and `dynastyComparator` (fixing `lhs.records.get(0).hashCode()` vs `.gameID.hashCode()`).
   - `MarkovNameGen`: used `Locale.ROOT` in `toLowerCase` and skipped empty/invalid entries; fixed typos in `utils.namesgenerator.title_second`.
-- **`Cruel_Changes.java` placeholder icons & deleted Rook strings:** upstream v4 changelog tabs (`v4.X`–`v0.5-` + `Pixel_Dungeon_Changes`) remain intact; added `TCPD` tab at index 0 with a Scattered Pixel Dungeon v4.0.3 port entry plus the full credited TCPD mod history. Replaced deleted `Challenges` `rook`/`rook_desc` keys with literal text, and used temporary fallback icons with `TODO(tcpd-port T2.2/T2.3/T3.B/T4.1)` for mod sprites/buff icons/badges owned by parallel or later tasks.
+- **`Cruel_Changes.java` placeholder icons & deleted Rook strings:** upstream v4 changelog tabs (`v4.X`–`v0.5-` + `Pixel_Dungeon_Changes`) remain intact; added `TCPD` tab at index 0 with a Scattered Pixel Dungeon v4.0.3 port entry plus the full credited TCPD mod history. Replaced deleted `Challenges` `rook`/`rook_desc` keys with literal text, and used temporary fallback icons with `TODO(tcpd-port T2.3/T3.B/T4.1)` for mod sprites (the T2.2 keyed swarm aura is restored)/buff icons/badges owned by parallel or later tasks.
 - **`ui.changesbutton.*` strings in `ui.properties`:** dropped with the standalone `ui/ChangesButton.java` (v4's `TitleScene.ChangesButton` uses `scenes.titlescene$changesbutton.*`).
 
 
