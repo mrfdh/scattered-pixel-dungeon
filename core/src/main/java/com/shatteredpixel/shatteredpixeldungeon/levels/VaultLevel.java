@@ -574,6 +574,11 @@ public class VaultLevel extends CityLevel {
 	}
 
 	@Override
+	public int mobLimit() {
+		return 0;
+	}
+
+	@Override
 	protected void createMobs() {
 		//mob creation handled by individual rooms
 	}

@@ -110,6 +110,7 @@ public class TcpdLevelGen {
 
 	//how many mobs a room which places its own should have, given mob count challenges
 	public static int roomMobs( int base ){
+		if (Dungeon.level instanceof VaultLevel) return base;
 		float mult = Challenges.nMobsMultiplier();
 		if (mult == 1f) return base;
 		return (int)Math.max(base * Math.sqrt(mult), base + mult - 1);

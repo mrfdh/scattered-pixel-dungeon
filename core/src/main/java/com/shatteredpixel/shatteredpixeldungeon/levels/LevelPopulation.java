@@ -228,7 +228,7 @@ public final class LevelPopulation {
 
 	/** EXTERMINATION: the enemies added by the initial population must all be killed */
 	static void markExterminators( Level level, Set<Mob> presentBefore ) {
-		if (!Challenges.EXTERMINATION.enabled()) return;
+		if (!Challenges.EXTERMINATION.enabled() || level instanceof VaultLevel) return;
 		for (Mob mob : level.mobs) {
 			if (mob.alignment == Char.Alignment.ENEMY && !presentBefore.contains( mob )) {
 				Buff.affect( mob, Extermination.class );

@@ -176,6 +176,7 @@ public class MiningLevel extends CavesLevel {
 
 	@Override
 	public float respawnCooldown() {
+		if (Challenges.RESURRECTION.enabled()) return 1;
 		//normal enemies respawn much more slowly here
 		return 3*TIME_TO_RESPAWN;
 	}
