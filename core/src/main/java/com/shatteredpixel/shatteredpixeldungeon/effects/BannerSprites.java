@@ -33,6 +33,8 @@ public class BannerSprites {
 		TITLE_GLOW_LAND,
 		BOSS_SLAIN,
 		GAME_OVER,
+		// TCPD (T2.3)
+		LEVEL_CLEARED
 	}
 
 	public static Image get( Type type ) {
@@ -55,6 +57,10 @@ public class BannerSprites {
 				break;
 			case GAME_OVER:
 				icon.frame( icon.texture.uvRect( 128, 157, 256, 192 ) );
+				break;
+			// TCPD (T2.3)
+			case LEVEL_CLEARED:
+				icon.frame( icon.texture.uvRect( 128, 192, 256, 219 ) );
 				break;
 		}
 		return icon;

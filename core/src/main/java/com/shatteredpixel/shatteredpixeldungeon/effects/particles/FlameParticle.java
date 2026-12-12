@@ -30,13 +30,31 @@ public class FlameParticle extends PixelParticle.Shrinking {
 	public static final Emitter.Factory FACTORY = new Factory() {
 		@Override
 		public void emit( Emitter emitter, int index, float x, float y ) {
-			((FlameParticle)emitter.recycle( FlameParticle.class )).reset( x, y );
+			FlameParticle p = (FlameParticle)emitter.recycle( FlameParticle.class );
+			p.color( 0xEE7722 );
+			p.reset( x, y );
 		}
 		@Override
 		public boolean lightMode() {
 			return true;
 		}
 	};
+
+	// TCPD (T2.3)
+	public static Emitter.Factory FACTORY( final int color ) {
+		return new Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				FlameParticle p = (FlameParticle)emitter.recycle( FlameParticle.class );
+				p.color( color );
+				p.reset( x, y );
+			}
+			@Override
+			public boolean lightMode() {
+				return true;
+			}
+		};
+	}
 	
 	public FlameParticle() {
 		super();

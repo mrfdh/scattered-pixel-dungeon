@@ -38,6 +38,8 @@ public class Assets {
 		public static final String VISUAL_GRID          = "environment/visual_grid.png";
 		public static final String WALL_BLOCKING        = "environment/wall_blocking.png";
 		public static final String OCCLUSION_SHADOWS    = "environment/occlusion_shadows.png";
+		// TCPD (T2.3)
+		public static final String DANCE_FLOOR          = "environment/dance_floor.png";
 
 		public static final String TILES_SEWERS = "environment/tiles_sewers.png";
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
@@ -122,6 +124,8 @@ public class Assets {
 		public static final String THEME_1              = "music/theme_1.ogg";
 		public static final String THEME_2              = "music/theme_2.ogg";
 		public static final String THEME_FINALE         = "music/theme_finale.ogg";
+		// TCPD (T2.3)
+		public static final String PYROJOKE             = "music/pyrojoke.ogg";
 
 		public static final String SEWERS_1             = "music/sewers_1.ogg";
 		public static final String SEWERS_2             = "music/sewers_2.ogg";
@@ -268,6 +272,8 @@ public class Assets {
 
 	public static class Sprites {
 		public static final String ITEMS        = "sprites/items.png";
+		// TCPD (T2.3)
+		public static final String ITEMS_TCPD   = "sprites/items_tcpd.png";
 		public static final String ITEM_ICONS   = "sprites/item_icons.png";
 
 		public static final String WARRIOR  = "sprites/warrior.png";
@@ -347,5 +353,7 @@ public class Assets {
 		public static final String VAULT_TOKENS_DOOR= "sprites/vault_tokens_door.png";
 		public static final String VAULT_MIRROR     = "sprites/vault_mirror.png";
 		public static final String VAULT_BOSS_ELEMENTAL= "sprites/vault_boss_elemental.png";
+		// TCPD (T2.3)
+		public static final String BJ_KEEPER        = "sprites/blackjackkeeper.png";
 	}
 }

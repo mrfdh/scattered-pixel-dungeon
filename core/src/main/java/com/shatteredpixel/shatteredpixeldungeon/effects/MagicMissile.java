@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PoisonParticle
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.RainbowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
@@ -89,6 +90,11 @@ public class MagicMissile extends Emitter {
 	public static final int SPARK_CONE      = 112;
 	public static final int BLOOD_CONE      = 113;
 	public static final int POISON_CONE     = 114;
+
+	// TCPD (T2.3)
+	public static final int FOLIAGE_SPECIFIC = 200;
+	public static final int FOLIAGE_SNAKE    = 201;
+	public static final int SMOKE            = 202;
 
 	//use SPECK + the constant of the Speck you want. e.g. MagicMissile.SPECK + Speck.TOXIC
 	public static final int SPECK           = 1000;
@@ -265,6 +271,20 @@ public class MagicMissile extends Emitter {
 				size( 10 );
 				pour( PoisonParticle.MISSILE, 0.03f );
 				break;
+
+			// TCPD (T2.3)
+			case FOLIAGE_SPECIFIC:
+				size( 4 );
+				pour( LeafParticle.LEVEL_SPECIFIC, 0.01f );
+				break;
+			case FOLIAGE_SNAKE:
+				size( 8 );
+				pour( LeafParticle.LEVEL_SPECIFIC, 0.01f );
+				break;
+			case SMOKE:
+				size( 10 );
+				pour( SmokeParticle.FACTORY, 0.03f );
+				break;
 		}
 
 		revive();
@@ -293,6 +313,18 @@ public class MagicMissile extends Emitter {
 			missile.reset(type, sprite, to, callback);
 		}
 		return missile;
+	}
+
+	// TCPD (T2.3)
+	public static void boltFromCell( int type, int from, int to, float speed, Callback callback ) {
+		MagicMissile missile = (MagicMissile) CellEmitter.get( from ).parent.recycle( MagicMissile.class );
+		missile.reset( type, from, to, callback );
+		missile.setSpeed( speed );
+	}
+
+	public static void boltFromCell( int type, int from, int to, Callback callback ) {
+		MagicMissile missile = (MagicMissile) CellEmitter.get( from ).parent.recycle( MagicMissile.class );
+		missile.reset( type, from, to, callback );
 	}
 
 	@Override

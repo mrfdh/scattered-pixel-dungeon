@@ -41,16 +41,18 @@ public class SpellSprite extends Image {
 	public static final int HASTE       = 5;
 	public static final int VISION      = 6;
 	public static final int PURITY      = 7;
-	
-	private static final int SIZE	= 16;
-	
+	// TCPD (T2.3)
+	public static final int CLOCK       = 8;
+
+	public static final int SIZE	= 16;
+
 	private enum Phase {
 		FADE_IN, STATIC, FADE_OUT
 	}
-	
-	private static final float FADE_IN_TIME		= 0.2f;
-	private static final float STATIC_TIME		= 0.8f;
-	private static final float FADE_OUT_TIME	= 0.4f;
+
+	public static final float FADE_IN_TIME		= 0.2f;
+	public static final float STATIC_TIME		= 0.8f;
+	public static final float FADE_OUT_TIME	= 0.4f;
 	
 	private static TextureFilm film;
 	
@@ -66,11 +68,12 @@ public class SpellSprite extends Image {
 		super( Assets.Effects.SPELL_ICONS );
 		
 		if (film == null) {
-			film = new TextureFilm( texture, SIZE );
+			film = new TextureFilm( texture, SIZE, SIZE );
 		}
 	}
 	
 	public void reset( int index ) {
+		texture( Assets.Effects.SPELL_ICONS );
 		frame( film.get( index ) );
 		origin.set( width / 2, height / 2 );
 		

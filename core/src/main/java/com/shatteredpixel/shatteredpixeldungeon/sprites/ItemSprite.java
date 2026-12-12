@@ -74,6 +74,8 @@ public class ItemSprite extends MovieClip {
 	protected float shadowWidth     = 1f;
 	protected float shadowHeight    = 0.25f;
 	protected float shadowOffset    = 0.5f;
+	// TCPD (T2.3)
+	private String textureName = Assets.Sprites.ITEMS;
 	
 	public ItemSprite() {
 		this( ItemSpriteSheet.SOMETHING, null );
@@ -247,9 +249,15 @@ public class ItemSprite extends MovieClip {
 	}
 
 	public void frame( int image ){
-		frame( ItemSpriteSheet.film.get( image ));
+		// TCPD (T2.3)
+		String tex = ItemSpriteSheet.texture( image );
+		if ( !textureName.equals( tex ) ) {
+			texture( textureName = tex );
+		}
+		int idx = ItemSpriteSheet.frame( image );
+		frame( ItemSpriteSheet.film( image ).get( idx ) );
 
-		float height = ItemSpriteSheet.film.height( image );
+		float height = ItemSpriteSheet.film( image ).height( idx );
 		//adds extra raise to very short items, so they are visible
 		if (height < 8f){
 			perspectiveRaise =  (5 + 8 - height) / 16f;
