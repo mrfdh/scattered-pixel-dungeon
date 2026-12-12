@@ -375,6 +375,13 @@ public enum HeroClass {
 	}
 	
 	public boolean isUnlocked(){
+		//always unlocked in Scattered Pixel Dungeon, as in Too Cruel Pixel Dungeon
+		return true;
+	}
+
+	//upstream's unlock rules, kept for reference
+	@SuppressWarnings("unused")
+	private boolean upstreamUnlocked(){
 		//always unlock on debug builds
 		if (DeviceCompat.isDebug()) return true;
 

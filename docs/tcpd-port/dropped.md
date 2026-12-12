@@ -194,7 +194,7 @@ Gaps between the parallel Phase 2 branches, closed after the merge.
 - `pos()`/`mobs()`/`Marker`/visibility-only hunks: `Talent`, the armor abilities, `CellSelector`, `DangerIndicator`, `LootIndicator`, `QuickSlotButton`, `WndChooseAbility`, `WndChooseSubclass`, `WndHeroInfo`.
 - `DeathMarkTracker`/`EndureTracker` as `Damage`/`AttackAmplificationBuff`: a refactor only. Upstream `Char` still handles both; if T3.C switches to the generic loops it must convert them or keep the special cases.
 - `WndInfoCell`: belongs to the trap terrain rework (T3.D).
-- `HeroClass`: the mod unlocks every class from the start; upstream unlock rules are kept (needs a decision).
+- `HeroClass`: every class (Duelist and Cleric included) is unlocked from the start, as in the mod (user decision 2026-12-12). Upstream rules kept unused as `upstreamUnlocked()`.
 - `Hero.die`: the mod's removal of `Bones.leave()` (T3.E/T4.1).
 - `BuffIndicator`: constants and art were already added by T2.3.
 
