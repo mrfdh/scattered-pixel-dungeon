@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.LevelObject;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen;
@@ -182,6 +183,8 @@ public abstract class Level implements Bundlable {
 	public boolean locked = false;
 	
 	public HashSet<Mob> mobs;
+	// TCPD (T2.3)
+	public HashSet<LevelObject> objects;
 	public SparseArray<Heap> heaps;
 	public HashMap<Class<? extends Blob>,Blob> blobs;
 	public SparseArray<Plant> plants;
@@ -213,6 +216,8 @@ public abstract class Level implements Bundlable {
 	private static final String CUSTOM_TERRAIN= "customTerrain";
 	private static final String CUSTOM_WALLS= "customWalls";
 	private static final String MOBS		= "mobs";
+	// TCPD (T2.3)
+	private static final String OBJECTS		= "levelObjects";
 	private static final String BLOBS		= "blobs";
 	private static final String FEELING		= "feeling";
 
@@ -306,6 +311,8 @@ public abstract class Level implements Bundlable {
 			transitions = new ArrayList<>();
 
 			mobs = new HashSet<>();
+			// TCPD (T2.3)
+			objects = new HashSet<>();
 			heaps = new SparseArray<>();
 			blobs = new HashMap<>();
 			plants = new SparseArray<>();
@@ -380,6 +387,8 @@ public abstract class Level implements Bundlable {
 		setSize( bundle.getInt(WIDTH), bundle.getInt(HEIGHT));
 		
 		mobs = new HashSet<>();
+		// TCPD (T2.3)
+		objects = new HashSet<>();
 		heaps = new SparseArray<>();
 		blobs = new HashMap<>();
 		plants = new SparseArray<>();
@@ -444,6 +453,17 @@ public abstract class Level implements Bundlable {
 				mobs.add( mob );
 			}
 		}
+
+		// TCPD (T2.3)
+		if (bundle.contains( OBJECTS )) {
+			collection = bundle.getCollection( OBJECTS );
+			for (Bundlable o : collection) {
+				LevelObject obj = (LevelObject)o;
+				if (obj != null) {
+					objects.add( obj );
+				}
+			}
+		}
 		
 		collection = bundle.getCollection( BLOBS );
 		for (Bundlable b : collection) {
@@ -499,6 +519,8 @@ public abstract class Level implements Bundlable {
 		bundle.put( CUSTOM_TERRAIN, customTerrain);
 		bundle.put( CUSTOM_WALLS, customWalls );
 		bundle.put( MOBS, mobs );
+		// TCPD (T2.3)
+		bundle.put( OBJECTS, objects );
 		bundle.put( BLOBS, blobs.values() );
 		bundle.put( FEELING, feeling );
 		bundle.put( "mobs_to_spawn", mobsToSpawn.toArray(new Class[0]));
@@ -1095,6 +1117,45 @@ public abstract class Level implements Bundlable {
 	public void uproot( int pos ) {
 		plants.remove(pos);
 		GameScene.updateMap( pos );
+	}
+
+	// TCPD (T2.3)
+	public <T extends LevelObject> T setObject( T obj, int pos ) {
+		obj.pos = pos;
+		Actor.add( obj );
+		objects.add( obj );
+		return obj;
+	}
+
+	public void removeObject( LevelObject obj ) {
+		objects.remove( obj );
+		Actor.remove( obj );
+	}
+
+	public boolean hasCustomTerrain( int cell ) {
+		Point p = cellToPoint( cell );
+		for (CustomTilemap cust : customTiles) {
+			Point custPoint = new Point( p );
+			custPoint.x -= cust.tileX;
+			custPoint.y -= cust.tileY;
+			if (custPoint.x >= 0 && custPoint.y >= 0
+					&& custPoint.x < cust.tileW && custPoint.y < cust.tileH) {
+				if (cust.image( custPoint.x, custPoint.y ) != null) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public boolean removeWater( int cell ) {
+		int terr = map[cell];
+		if (terr != Terrain.WATER) return false;
+		if (hasCustomTerrain( cell )) return false;
+
+		set( cell, Terrain.EMPTY );
+		GameScene.updateMap( cell );
+		return true;
 	}
 
 	public Trap setTrap( Trap trap, int pos ){

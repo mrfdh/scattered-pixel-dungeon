@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
+import com.badlogic.gdx.utils.IntMap;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -34,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.ShieldHalo;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TorchHalo;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
@@ -48,6 +50,7 @@ import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.NoosaScript;
+import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.tweeners.AlphaTweener;
@@ -56,6 +59,7 @@ import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
+import com.watabou.utils.SparseArray;
 
 import java.nio.Buffer;
 import java.util.HashSet;
@@ -86,7 +90,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public boolean visibleOutOfFFOV = false;
 
 	public enum State {
-		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, GLOWING, AURA
+		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, GLOWING, AURA,
+		// TCPD (T2.3)
+		EXTERMINATING
 	}
 	
 	protected Animation idle;
@@ -106,7 +112,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected Emitter levitation;
 	protected Emitter healing;
 	protected Emitter hearts;
-	
+	// TCPD (T2.3)
+	protected Emitter exterminating;
+
 	protected IceBlock iceBlock;
 	protected DarkBlock darkBlock;
 	protected GlowBlock glowBlock;
@@ -114,6 +122,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected ShieldHalo shield;
 	protected AlphaTweener invisible;
 	protected Flare aura;
+	// TCPD (T2.3)
+	protected SparseArray<Emitter> tcpdEmitters = new SparseArray<>();
+	protected SparseArray<Flare> tcpdAuras = new SparseArray<>();
+	protected SparseArray<Visual> customVisuals = new SparseArray<>();
 	
 	protected EmoIcon emo;
 	protected CharHealthIndicator health;
@@ -464,6 +476,12 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					aura.show(this, 0);
 				}
 				break;
+			// TCPD (T2.3)
+			case EXTERMINATING:
+				if (exterminating != null) exterminating.killAndErase();
+				exterminating = emitter();
+				exterminating.pour(ElmoParticle.FACTORY, 0.12f);
+				break;
 		}
 	}
 
@@ -483,6 +501,63 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	public void clearAura(){
 		remove(State.AURA);
+	}
+
+	// TCPD (T2.3): keyed auras, emitters and custom visuals for TCPD buffs
+	public void aura( Class<?> cl, int color, float sizeMod, boolean light ) {
+		Flare f = tcpdAuras.get( cl.hashCode() );
+		if (f != null) {
+			f.killAndErase();
+		}
+		float size = Math.max( width(), height() );
+		size = Math.max( size + 4, 16 ) * sizeMod;
+		f = new Flare( 5, size );
+		f.angularSpeed = 90;
+		f.color( color, light );
+		f.visible = visible;
+		if (parent != null) {
+			f.show( this, 0 );
+		}
+		tcpdAuras.put( cl.hashCode(), f );
+	}
+
+	public void clearAura( Class<?> cl ) {
+		Flare f = tcpdAuras.get( cl.hashCode() );
+		if (f != null) {
+			f.killAndErase();
+			tcpdAuras.remove( cl.hashCode() );
+		}
+	}
+
+	public Emitter emit( Class<?> cl ) {
+		Emitter e = tcpdEmitters.get( cl.hashCode() );
+		if (e != null) {
+			e.killAndErase();
+		}
+		e = emitter();
+		tcpdEmitters.put( cl.hashCode(), e );
+		return e;
+	}
+
+	public void killEmitter( Class<?> cl ) {
+		Emitter e = tcpdEmitters.get( cl.hashCode() );
+		if (e != null) {
+			e.on = false;
+			e.autoKill = true;
+			tcpdEmitters.remove( cl.hashCode() );
+		}
+	}
+
+	public void bindCustomVisual( Class<?> cl, Visual visual ) {
+		customVisuals.put( cl.hashCode(), visual );
+		visual.center( center() );
+	}
+
+	public void unbindCustomVisual( Class<?> cl ) {
+		Visual visual = customVisuals.get( cl.hashCode() );
+		if (visual != null) {
+			customVisuals.remove( cl.hashCode() );
+		}
 	}
 
 	protected synchronized void processStateRemoval( State state ) {
@@ -568,6 +643,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					aura = null;
 				}
 				break;
+			// TCPD (T2.3)
+			case EXTERMINATING:
+				if (exterminating != null) {
+					exterminating.on = false;
+					exterminating = null;
+				}
+				break;
 		}
 	}
 	
@@ -629,6 +711,33 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 			aura.visible = visible;
 			aura.point(center());
+		}
+		// TCPD (T2.3)
+		if (exterminating != null) {
+			exterminating.visible = visible;
+		}
+		for (IntMap.Entry<Flare> entry : tcpdAuras) {
+			if (entry.value != null) {
+				if (entry.value.parent == null) {
+					entry.value.show(this, 0);
+				}
+				entry.value.visible = visible;
+				entry.value.point(center());
+			}
+		}
+		for (IntMap.Entry<Emitter> entry : tcpdEmitters) {
+			if (entry.value != null) {
+				entry.value.visible = visible;
+			}
+		}
+		for (IntMap.Entry<Visual> entry : customVisuals) {
+			if (entry.value != null) {
+				entry.value.visible = visible;
+				if (visible) {
+					entry.value.x = x + (width() - entry.value.width()) / 2f;
+					entry.value.y = y + height() - entry.value.height();
+				}
+			}
 		}
 		if (glowBlock != null){
 			glowBlock.visible =visible;
@@ -757,6 +866,22 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		for( State s : State.values()){
 			processStateRemoval(s);
 		}
+		// TCPD (T2.3)
+		for (IntMap.Entry<Flare> entry : tcpdAuras) {
+			if (entry.value != null) entry.value.killAndErase();
+		}
+		tcpdAuras.clear();
+		for (IntMap.Entry<Emitter> entry : tcpdEmitters) {
+			if (entry.value != null) {
+				entry.value.on = false;
+				entry.value.autoKill = true;
+			}
+		}
+		tcpdEmitters.clear();
+		for (IntMap.Entry<Visual> entry : customVisuals) {
+			if (entry.value != null) entry.value.killAndErase();
+		}
+		customVisuals.clear();
 		
 		if (health != null){
 			health.killAndErase();

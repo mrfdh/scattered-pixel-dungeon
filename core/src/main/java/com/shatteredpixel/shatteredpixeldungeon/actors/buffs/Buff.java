@@ -29,6 +29,7 @@ import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Reflection;
 
+import java.util.Arrays;
 import java.util.HashSet;
 
 public class Buff extends Actor {
@@ -51,6 +52,9 @@ public class Buff extends Actor {
 
 	//whether a buff should persist through revive effects or similar (e.g. transmogrify)
 	public boolean revivePersists = false;
+
+	// TCPD (T2.3): whether a buff is applied via challenge and can be safely applied to NPCs
+	public boolean challengeBuff = false;
 	
 	protected HashSet<Class> resistances = new HashSet<>();
 	
@@ -62,6 +66,17 @@ public class Buff extends Actor {
 	
 	public HashSet<Class> immunities() {
 		return new HashSet<>(immunities);
+	}
+
+	// TCPD (T2.3)
+	public boolean isInvulnerable( Class effect ) {
+		return false;
+	}
+
+	public void modifyProperties( HashSet<Char.Property> properties ) {
+	}
+
+	public void onDeathProc( Object src, boolean fakeDeath ) {
 	}
 	
 	public boolean attachTo( Char target ) {
@@ -203,6 +218,17 @@ public class Buff extends Actor {
 	public static void detach( Char target, Class<? extends Buff> cl ) {
 		for ( Buff b : target.buffs( cl )){
 			b.detach();
+		}
+	}
+
+	// TCPD (T2.3)
+	@SafeVarargs
+	public static void detachMany( Char target, Class<? extends Buff>... cl ) {
+		HashSet<Class<? extends Buff>> classes = new HashSet<>(Arrays.asList(cl));
+		for (Buff b : target.buffs()) {
+			if (classes.contains(b.getClass())) {
+				b.detach();
+			}
 		}
 	}
 
