@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.LevelPack;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
@@ -625,16 +626,26 @@ public class ScrollOfDebug extends Scroll {
 	}
 
 	private boolean handleDepth( String[] input ) {
-		// TODO(tcpd-port T2.1): accept LevelPack Marker destinations once level packs are ported.
+		LevelPack pack = Dungeon.levelPack;
 		if ( input.length <= 1 ) {
-			GLog.i( "Current depth: %d (branch %d). Usage: depth <1-26 | +N | -N> [branch]", Dungeon.depth, Dungeon.branch );
+			GLog.i( "Current depth: %d (branch %d). Usage: depth <depth | first | last | +N | -N> [branch]. "
+					+ "Floors in this level pack: %d-%d.", Dungeon.depth, Dungeon.branch,
+					pack.firstDepth(), pack.amuletDepth() );
 			return true;
 		}
 		try {
 			String arg = input[1];
 			int targetDepth;
-			if ( arg.startsWith( "+" ) || arg.startsWith( "-" ) ) {
-				targetDepth = Dungeon.depth + Integer.parseInt( arg );
+			if ( arg.equalsIgnoreCase( "first" ) ) {
+				targetDepth = pack.firstDepth();
+			} else if ( arg.equalsIgnoreCase( "last" ) || arg.equalsIgnoreCase( "amulet" ) ) {
+				targetDepth = pack.amuletDepth();
+			} else if ( arg.startsWith( "+" ) || arg.startsWith( "-" ) ) {
+				//relative moves follow the pack's order of floors
+				int steps = Integer.parseInt( arg );
+				targetDepth = Dungeon.depth;
+				for ( ; steps > 0 && pack.marker( targetDepth ) != null; steps-- ) targetDepth = pack.nextDepth( targetDepth );
+				for ( ; steps < 0 && pack.marker( targetDepth ) != null; steps++ ) targetDepth = pack.prevDepth( targetDepth );
 			} else {
 				targetDepth = Integer.parseInt( arg );
 			}

@@ -40,7 +40,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
+import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.LevelPack;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -54,9 +56,6 @@ import java.util.ArrayList;
  * Shared helpers for debug-only tooling (gated on {@link DeviceCompat#isDebug()}).
  */
 public final class DebugTools {
-
-	public static final int MIN_DEPTH = 1;
-	public static final int MAX_DEPTH = 26;
 
 	private DebugTools() {
 	}
@@ -89,36 +88,40 @@ public final class DebugTools {
 	}
 
 	/**
-	 * Descends one floor on the main branch using upstream's {@link InterlevelScene.Mode#RETURN} flow.
+	 * Descends one floor on the main branch of the current level pack, using upstream's
+	 * {@link InterlevelScene.Mode#RETURN} flow. From a quest branch, returns to the same depth on the main branch.
 	 */
 	public static boolean descend() {
 		if ( !isDebugAvailable() ) return false;
 
-		if ( Dungeon.branch == 0 && Dungeon.depth >= MAX_DEPTH ) {
-			GLog.w( "Already at max depth (%d).", MAX_DEPTH );
-			return false;
+		if ( Dungeon.branch != 0 ) {
+			return changeDepth( Dungeon.depth, 0 );
 		}
 
-		int nextDepth = Dungeon.branch == 0 ? Dungeon.depth + 1 : Dungeon.depth;
+		int nextDepth = Dungeon.levelPack.nextDepth( Dungeon.depth );
+		if ( Dungeon.levelPack.marker( nextDepth ) == null ) {
+			GLog.w( "Already at the last floor (%d).", Dungeon.depth );
+			return false;
+		}
 		return changeDepth( nextDepth, 0 );
 	}
 
 	/**
-	 * Changes to the given depth and branch within upstream v4.0.3 bounds.
-	 * Valid destinations: branch 0 depths 1-26; branch 1 depths 11-14 (mining) or 16-19 (vault).
+	 * Changes to the given depth and branch. Branch 0 accepts every floor of the current
+	 * {@link LevelPack}; other branches accept the quest sub-floors the pack defines
+	 * (default pack: mining 11-14 on branch 1, vault 16-19 on branch 1).
 	 */
 	public static boolean changeDepth( int depth, int branch ) {
 		if ( !isDebugAvailable() || Dungeon.hero == null || Dungeon.level == null ) {
 			return false;
 		}
 
+		LevelPack pack = Dungeon.levelPack;
 		boolean valid;
 		if ( branch == 0 ) {
-			valid = depth >= MIN_DEPTH && depth <= MAX_DEPTH;
-		} else if ( branch == 1 ) {
-			valid = (depth >= 11 && depth <= 14) || (depth >= 16 && depth <= 19);
+			valid = pack.marker( depth ) != null;
 		} else {
-			valid = false;
+			valid = pack.marker( depth ) != null && pack.levelClass( depth, branch ) != DeadEndLevel.class;
 		}
 
 		if ( !valid ) {
@@ -126,7 +129,6 @@ public final class DebugTools {
 			return false;
 		}
 
-		// TODO(tcpd-port T2.1): route debug depth navigation through LevelPack once level packs are ported.
 		Level.beforeTransition();
 		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
 		InterlevelScene.returnDepth = depth;
