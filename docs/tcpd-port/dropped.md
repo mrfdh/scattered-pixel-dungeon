@@ -54,3 +54,24 @@ One bullet per item: what, why.
 - The ranking view is a tab (v4 has a challenge tab in `WndRanking`, the mod had a button into the window): the tab now shows the difficulty, bar and all enabled challenges/modifiers (tap for the description) instead of the 9 upstream checkboxes.
 - `SPD-classes` `GameSettings.getBundlable`: returns the default for a missing/empty key instead of throwing and reporting a JSON exception (first run reported `JSONException: Missing value` every time the challenge selection was read).
 - The score line in the window ("x%.2f score") shows the difficulty value, which is what the mod's score multiplier was. `Rankings` still uses upstream's formula until T4.2 wires `Difficulty` in (D7).
+
+## T2.5 (meta UI: dynasties, title, changelog, fast animations)
+
+- **Title screen layout (`dashboard.png`, `ui/ChangesButton.java`, `ui/PrefsButton.java`):** dropped the mod's restored classic 4-button dashboard (`dashboard.png`, standalone `ChangesButton`/`PrefsButton`). Kept upstream v4.0.3's 8-button `TitleScene` layout (with `TitleBackground`, insets, fade toggle, Journal, Settings, Changes, About) and replaced the disabled `News` button slot with `Dynasties` (`Icons.CHALLENGE_HELL`), keeping both landscape and portrait layouts symmetric.
+- **Title/banner art (`assets/interfaces/banners.png`):** dropped. Upstream v4.0.3 doubled the sheet to 512×256 with landscape/portrait variants, and the mod's sheet carries "Too Cruel" branding; kept upstream's banner for now — **needs new "Scattered Pixel Dungeon" banner art**.
+- **Themed UI textures (`boss_hp.png`, `status_pane.png`, `exp_bar.png`, `chrome.png`, `menu_button.png`, `effects/fireball.png`, `ui/Archs.java`):** dropped.
+  - `boss_hp.png` changed from 64×32 to 128×64 in v4.0.3; `status_pane.png` changed from 128×64 to 128×128 with `exp_bar.png` merged into it; `effects/fireball.png` was split into `fireball-short.png`/`fireball-tall.png` (D5).
+  - `chrome.png` in the mod lacks v4.0.3's `TOAST_TR_HEAVY` (29,9,9×9) and `BLANK` regions; `WndDynastyInfo` uses `Chrome.Type.TOAST_TR` instead of the mod's `OUTLINE_THIN`.
+  - `menu_button.png` was updated in v4.0.3 and the mod's red recolor only matched the mod's red `status_pane.png`/`boss_hp.png`.
+  - `Archs.java` is unused in v4.0.3 (replaced by `TitleBackground` on all menu scenes, including `DynastiesScene`).
+- **`utils/Screenshot.java`:** dropped as dead code (zero callers in `tcpd/master`, per PLAN §1a).
+- **No-op / out-of-scope T2.5 rows:** `WelcomeScene.java` (mod diff was an unused `Dungeon` import only), `ExitButton.java` (mechanical `onClick` visibility change not needed), `PixelScene.java` (`InterlevelScene.lastRegion` `Chapter.EMPTY` belongs to T2.1), `v0_7_X_Changes.java` (`BadgeBanner` icon tweak only needed for the mod's modified badge sheet).
+- **`Hero.win()` not added to `Hero.java`:** in v4.0.3 `SewerLevel.activateTransition` already calls `Dungeon.win(Amulet.class)` and `Dungeon.deleteGame(...)` before entering `SurfaceScene`, while `AmuletScene` does so on `btnExit`. Both scenes now call `WndDynastyStart.showOrRankings(boolean surface)` instead of duplicating `Dungeon.win()` or modifying `Hero.java`.
+- **Dynasty bug fixes while porting:**
+  - `WndDynastyStart`: fixed missing `return` when `!cur.win`, preserved existing dynasty name on subsequent wins (mod regenerated `current.name` every run), and added `onBackPressed()` handling so closing the dialog cannot leave `AmuletScene`/`SurfaceScene` stuck.
+  - `AmuletScene`: fixed `onBackPressed()` to check `btnStay.isActive()` instead of `btnExit.isActive()` so players locked out of exiting by a surface dynasty can still stay and ascend.
+  - `Rankings`: applied dynasty score multiplier before sorting `records` and guarded empty `records` in `Dynasty.length()`, `mostUsedClass()`, and `dynastyComparator` (fixing `lhs.records.get(0).hashCode()` vs `.gameID.hashCode()`).
+  - `MarkovNameGen`: used `Locale.ROOT` in `toLowerCase` and skipped empty/invalid entries; fixed typos in `utils.namesgenerator.title_second`.
+- **`Cruel_Changes.java` placeholder icons & deleted Rook strings:** upstream v4 changelog tabs (`v4.X`–`v0.5-` + `Pixel_Dungeon_Changes`) remain intact; added `TCPD` tab at index 0 with a Scattered Pixel Dungeon v4.0.3 port entry plus the full credited TCPD mod history. Replaced deleted `Challenges` `rook`/`rook_desc` keys with literal text, and used temporary fallback icons with `TODO(tcpd-port T2.2/T2.3/T3.B/T4.1)` for mod sprites/buff icons/badges owned by parallel or later tasks.
+- **`ui.changesbutton.*` strings in `ui.properties`:** dropped with the standalone `ui/ChangesButton.java` (v4's `TitleScene.ChangesButton` uses `scenes.titlescene$changesbutton.*`).
+

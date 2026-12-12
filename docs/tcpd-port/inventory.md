@@ -1037,16 +1037,18 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T2.5 — Meta UI (Dynasties, Title, Changelog) (10 files)
 
-- `core/src/main/assets/interfaces/dashboard.png`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/DynastiesScene.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/ChangesButton.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/PrefsButton.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/Cruel_Changes.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/MarkovNameGen.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/NamesGenerator.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/Screenshot.java` _(DEAD CODE — never called anywhere in `tcpd/master`; drop)_
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyInfo.java`
-- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyStart.java`
+**T2.5 done** (2026-12-12): ported `DynastiesScene`, `WndDynastyInfo`, `WndDynastyStart`, `NamesGenerator`, `MarkovNameGen`, `Cruel_Changes`, `Rankings.Dynasty` persistence, `Modifiers.getDynasty()`, `TitleScene` Dynasties entry, `ChangesScene` TCPD tab + `ChangeButton` Item constructors, `AboutScene` TCPD/port credits, `AmuletScene`/`SurfaceScene` surface-return lock, and the Fast Animations (`Skip Animations`) setting + disabled news/updates defaults. Dropped items (`dashboard.png`, `ChangesButton`, `PrefsButton`, `Screenshot`, incompatible theme textures, `Archs`, no-op diffs) and placeholder icon TODOs in `Cruel_Changes` are logged under `## T2.5` in `dropped.md`.
+
+- `core/src/main/assets/interfaces/dashboard.png` _(dropped — kept v4 `TitleScene` layout)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/DynastiesScene.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/ChangesButton.java` _(dropped — v4 `TitleScene.ChangesButton` kept)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/PrefsButton.java` _(dropped — v4 `TitleScene.SettingsButton` kept)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/changelist/Cruel_Changes.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/MarkovNameGen.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/NamesGenerator.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/utils/Screenshot.java` _(DEAD CODE — never called anywhere in `tcpd/master`; dropped)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyInfo.java` _(ported)_
+- `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyStart.java` _(ported)_
 
 ### T2.6 — Debug tooling (2 files)
 
