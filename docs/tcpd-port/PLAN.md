@@ -1,6 +1,6 @@
 # Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
 
-Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) not started; optional.
+Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) not started; optional — profiling for huge mob counts not yet measured, decide before Wave B. Phase 3 Wave A (T3.A–T3.C) in progress 2026-12-12.
 
 ## 1. Facts this plan is built on
 
