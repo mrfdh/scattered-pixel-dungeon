@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -114,6 +115,7 @@ public class EbonyMimic extends Mimic {
 				if (!(i instanceof Artifact) && i.level() == 0){
 					i.upgrade();
 				}
+				Challenges.enforceCursed(i, true, true);
 			}
 		}
 	}

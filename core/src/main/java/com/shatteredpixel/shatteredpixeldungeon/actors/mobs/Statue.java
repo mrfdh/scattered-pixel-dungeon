@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -166,6 +167,7 @@ public class Statue extends Mob {
 		//silently duplicated in this case, so don't drop original weapon
 		if (buff(Corrupting.CorruptingTracker.class) == null && buff(NoReward.class) == null) { // TCPD (T2.3): NoReward
 			weapon.identify(false);
+			Challenges.enforceCursed(weapon, true, true);
 			Dungeon.level.drop(weapon, pos).sprite.drop();
 		}
 		super.die( cause );

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -350,6 +351,7 @@ public class Imp extends NPC {
 
 				for (Item i : rewardOptions){
 					i.cursed = false;
+					Challenges.enforceCursed(i, true, false);
 				}
 			}
 

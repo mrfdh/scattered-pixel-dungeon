@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -138,6 +139,7 @@ public class PoolRoom extends SpecialRoom {
 		if (Random.Int(3) == 0){
 			prize.upgrade();
 		}
+		Challenges.enforceCursed(prize, false, true);
 
 		return prize;
 	}

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -179,6 +180,7 @@ public class CrystalMimic extends Mimic {
 		for (Item i : items){
 			i.cursed = false;
 			i.cursedKnown = true;
+			Challenges.enforceCursed(i, false, false);
 		}
 	}
 
