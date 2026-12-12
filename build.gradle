@@ -11,12 +11,12 @@ buildscript {
 allprojects {
 
     ext {
-        appName = 'Shattered Pixel Dungeon'
-        appPackageName = 'com.shatteredpixel.shatteredpixeldungeon'
+        appName = 'Scattered Pixel Dungeon'
+        appPackageName = 'io.mrfdh.scatteredpixeldungeon'
 
-        //Full releases gets +2 on version code, needed for an F-Droid quirk
+        //Kept at upstream v4.0.3's value; it is only ever compared against our own releases.
         appVersionCode = 932
-        appVersionName = '4.0.3'
+        appVersionName = '2.0.0-port.1'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
