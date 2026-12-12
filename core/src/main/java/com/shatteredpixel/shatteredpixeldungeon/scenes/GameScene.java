@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.DanceFloor;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -772,6 +773,13 @@ public class GameScene extends PixelScene {
 
 		if (!invVisible) toggleInvPane();
 		fadeIn();
+
+		//Mod: dance floor tiles from any previous scene are gone
+		DanceFloor dance = (DanceFloor) Dungeon.level.blobs.get(DanceFloor.class);
+		if (dance != null) {
+			dance.resetFov();
+			dance.updateFov();
+		}
 
 		//re-show WndResurrect if needed
 		if (!Dungeon.hero.isAlive()){

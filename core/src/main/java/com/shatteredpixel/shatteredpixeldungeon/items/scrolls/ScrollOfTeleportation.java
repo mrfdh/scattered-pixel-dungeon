@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -142,7 +143,8 @@ public class ScrollOfTeleportation extends Scroll {
 	public static boolean teleportPreferringUnseen( Hero hero ){
 
 		//in locked levels, we must do a pathfind check, so just default to non-regular level logic
-		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.level.locked){
+		//Mod: Linear floors only allow teleporting to places which can already be walked to
+		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.level.locked || Challenges.LINEAR.enabled()){
 			return teleportInNonRegularLevel( hero, true );
 		}
 		

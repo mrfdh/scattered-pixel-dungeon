@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.watabou.utils.Point;
@@ -90,12 +91,12 @@ public abstract class StandardRoom extends Room {
 	}
 	
 	@Override
-	public int minWidth() { return sizeCat.minDim; }
-	public int maxWidth() { return sizeCat.maxDim; }
+	public int minWidth() { return (int)(sizeCat.minDim * TcpdLevelGen.roomSizeMult()); }
+	public int maxWidth() { return (int)(sizeCat.maxDim * TcpdLevelGen.roomSizeMult()); }
 	
 	@Override
-	public int minHeight() { return sizeCat.minDim; }
-	public int maxHeight() { return sizeCat.maxDim; }
+	public int minHeight() { return (int)(sizeCat.minDim * TcpdLevelGen.roomSizeMult()); }
+	public int maxHeight() { return (int)(sizeCat.maxDim * TcpdLevelGen.roomSizeMult()); }
 
 	//larger standard rooms generally count as multiple rooms for various counting/weighting purposes
 	//but there can be exceptions

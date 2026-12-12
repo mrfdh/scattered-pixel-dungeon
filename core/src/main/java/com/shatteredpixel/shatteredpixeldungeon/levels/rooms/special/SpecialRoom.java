@@ -155,6 +155,11 @@ public abstract class SpecialRoom extends Room {
 		if (pitNeededDepth == depth) pitNeededDepth = -1;
 	}
 	
+	//Mod: a floor which has to hold a pit room can't have its special rooms reduced to zero
+	public static int minSpecialRooms(){
+		return Dungeon.depth == pitNeededDepth ? 1 : 0;
+	}
+	
 	public static SpecialRoom createRoom(){
 		if (Dungeon.depth == pitNeededDepth){
 			pitNeededDepth = -1;
@@ -170,6 +175,13 @@ public abstract class SpecialRoom extends Room {
 		} else {
 			
 			if (!Dungeon.levelPack.pitFallAllowed(Dungeon.depth) || Dungeon.bossLevel(Dungeon.levelPack.pitFallTarget(Dungeon.depth))){
+				floorSpecials.remove(WeakFloorRoom.class);
+			}
+
+			//Mod: challenges can ask for more special rooms than there are types
+			if (floorSpecials.isEmpty()){
+				floorSpecials.addAll(runSpecials);
+				floorSpecials.remove(PitRoom.class);
 				floorSpecials.remove(WeakFloorRoom.class);
 			}
 

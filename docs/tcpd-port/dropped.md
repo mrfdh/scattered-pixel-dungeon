@@ -264,3 +264,42 @@ Gaps between the parallel Phase 2 branches, closed after the merge.
   - `MobChallengeHooks.buildInfo` overrides subclass `description()` under `AGNOSIA` (preventing `Statue`/`Goo`/`MirrorWraith` info leaks) and wraps `BIOCHIP`'s 1000-roll average in `Random.pushGenerator()`/`popGenerator()` so inspecting mobs does not advance gameplay RNG.
   - `Challenges.distributeDamage` guards `amount <= 0`, dead/`OBJECT` mobs, and empty post-filter target sets (preventing divide-by-zero); `Mob.destroy()` null-checks `Dungeon.hero.buff(Legion.class)` under `MANIFESTING_MYRIADS`; `ScrollOfLullaby` calls `identify()` and `readAnimation()` when blocked by `INSOMNIA` instead of consuming 0 turns.
   - `Statue.die()` / `ArmoredStatue.die()` check `NoReward` & `CorruptingTracker` before `super.die()` and drop equipment only `if (!isAlive())` afterwards, preventing duplicate weapon/armor drops on `TUMBLER`.
+
+## T3.D (level generation, traps and painters)
+
+### Trap terrain rework: replaced by overlay traps
+
+The mod removes `Terrain.TRAP`/`SECRET_TRAP`/`INACTIVE_TRAP` so that traps can sit on any tile. v4.0.3 reads those terrains in far more places (vault and mine quests, both reworked boss fights, tile sheets, journal, pathing), so the port **keeps them**. A trap on an ordinary floor tile behaves as upstream. A trap on any other tile is an *overlay trap* (`Trap.overlay`, rules in `levels/traps/TrapTerrain`): the terrain is left alone and the trap supplies its own avoid/secret flags.
+
+- Not needed as a result: the `Terrain` constants (`TECHNICAL`, `TECHNICAL_2`, `NO_PAINT`), the hunks that used them (`CavesBossLevel`, `PrisonBossLevel`, `BlacksmithRoom`, `BurnedRoom`, `TrapsRoom`, `SecretHoardRoom`, `SecretSummoningRoom`), `DungeonTileSheet`, and `WndInfoCell` (hand-off from T3.B/T3.C).
+- Only visible traps are drawn over other tiles; a hidden overlay trap looks like the tile under it.
+
+### Changed against the mod
+
+- **LINEAR:** a new `builders/SpiralBuilder` replaces the mod's rewrite of `LineBuilder`, which upstream also uses for the last shop floor. `LastShopLevel.setRevolutions(0)` is therefore not ported.
+- **Size and room challenges** only apply on branch 0 (`TcpdLevelGen.applies()`); the mine and vault floors keep upstream layouts.
+- **Very large levels:** levels are capped at 16383 cells (the renderer uses 16-bit quad indices); oversize or unbuildable layouts drop standard rooms and retry. Room painting failures are retried up to 20 times. The amulet floor is capped at 1023 rows (mod: 4096).
+- **`RitualSiteRoom`** stays 10x10 (it has a fixed-size internal array, which hung generation). `CellBlockRoom`/`StatuesRoom` use at most 3 rows and columns when room size is scaled.
+- **CHAOTIC_CONSTRUCTION / DUPLICATOR:** `GnollRockfallTrap` and vault floor traps are exempt (scripted encounters). Duplicated traps are placed visible and active.
+- **Extra room mobs** (piranhas, statues) beyond the vanilla count carry `NoReward`.
+- **`DistortionTrap`:** scaled mob count is limited to free adjacent cells; the mod's multi-turn spawner is not ported.
+- **First-floor checks** (secret rooms, mimics, hidden door chance, sewer trap list) use `Dungeon.isFirstLevel()`. The tutorial hidden doors keep upstream's `depth == 1/2` (the mod commented the floor 2 one out).
+
+### Not ported
+
+- The debug `FlockTrap` override, the `GatewayTrap` `Terrain.PIT` handling, `TrapTrigger` (T2.3's `Trapping` has its own), and the refactor of the dart, grim and guardian traps onto `TargetingTrap`/`MobSummonTrap`.
+- `ShopRoom`'s `MerchantsBeacon` (deleted upstream). `StoneOfDisarming` (deleted upstream, D5). `MassGraveRoom` retarget: mechanical only.
+- `LastShopLevel` / boss level removal of `Bones` drops: bones belong to T4.1.
+- `pos()`/`mobs()`/`Marker`/`scalingFactor()` hunks in `features/**`, `painters/**`, rooms and boss levels.
+- `ChampionEnemy` summoning through `SummoningTrap.summonMobs` (optional; works directly).
+
+### Hand-offs
+
+- **Integration:** `RegularLevel.randomDropCell` conflicts with T3.E; both sides are the same condition in a different order.
+- **T3.F:** `RegularLevel` (GRINDING special room count), `TcpdLevelGen.addExtraSupplies` (GRINDING) and `RegularPainter` (SLIDING water) already hold the generation side. `SECOND_TRY` is not touched.
+
+### Gaps for Phase 5
+
+- Compile and headless generation only: trap triggering, overlay trap drawing, Dance Floor, Countdown and LINEAR teleport limits are not play-tested.
+- Custom tilemaps in enlarged rooms and the lengthened amulet floor are not checked visually.
+- Upstream-new special and quest rooms were not audited for scaled loot or enemies.

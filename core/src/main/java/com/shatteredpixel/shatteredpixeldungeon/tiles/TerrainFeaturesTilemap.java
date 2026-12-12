@@ -54,12 +54,10 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 	}
 
 	protected int getTileVisual(int pos, int tile, boolean flat){
-		if (traps.get(pos) != null){
+		//Mod: hidden traps don't hide the features of the terrain they may sit on
+		if (traps.get(pos) != null && traps.get(pos).visible){
 			Trap trap = traps.get(pos);
-			if (!trap.visible)
-				return -1;
-			else
-				return (trap.active ? trap.color : Trap.BLACK) + (trap.shape * 16);
+			return (trap.active ? trap.color : Trap.BLACK) + (trap.shape * 16);
 		}
 
 		if (plants.get(pos) != null){

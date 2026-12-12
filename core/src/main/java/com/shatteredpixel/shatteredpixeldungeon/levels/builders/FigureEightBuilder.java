@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.builders;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.ConnectionRoom;
 import com.watabou.utils.PointF;
@@ -93,10 +95,17 @@ public class FigureEightBuilder extends RegularBuilder {
 				mainPathRooms.add(multiConnections.remove(0));
 			}
 		}
+		//Mod: possible when a floor has been shrunk to very few rooms
+		if (landmarkRoom == null) return null;
+
 		mainPathRooms.remove(landmarkRoom);
 		multiConnections.remove(landmarkRoom);
 		
 		float startAngle = Random.Float(0, 360);
+		//Mod: line big floors up with the map edges, so they stay smaller
+		if (TcpdLevelGen.applies() && Challenges.BIGGER_LEVELS.enabled()){
+			startAngle = Random.Int(4) * 90;
+		}
 
 		int roomsOnFirstLoop = mainPathRooms.size()/2;
 		if (mainPathRooms.size() % 2 == 1) roomsOnFirstLoop += Random.Int(2);

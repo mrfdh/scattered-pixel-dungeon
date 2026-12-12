@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -55,6 +56,11 @@ public class StatuesRoom extends StandardRoom {
 
 		int rows = (width() + 1)/6;
 		int cols = (height() + 1)/6;
+		//Mod: the layout below overflows beyond 3 rows, which only enlarged rooms can reach
+		if (TcpdLevelGen.roomSizeMult() != 1){
+			rows = Math.min(rows, 3);
+			cols = Math.min(cols, 3);
+		}
 
 		int w = (width() - 4 - (rows-1))/rows;
 		int h = (height() - 4 - (cols-1))/cols;

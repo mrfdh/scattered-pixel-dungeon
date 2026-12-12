@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.builders;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.ConnectionRoom;
 import com.watabou.utils.PointF;
@@ -82,6 +84,10 @@ public class LoopBuilder extends RegularBuilder {
 		entrance.setPos(0, 0);
 		
 		float startAngle = Random.Float(0, 360);
+		//Mod: line big floors up with the map edges, so they stay smaller
+		if (TcpdLevelGen.applies() && Challenges.BIGGER_LEVELS.enabled()){
+			startAngle = Random.Int(4) * 90;
+		}
 
 		mainPathRooms.add(0, entrance);
 		if (exit != null) mainPathRooms.add((mainPathRooms.size()+1)/2, exit);

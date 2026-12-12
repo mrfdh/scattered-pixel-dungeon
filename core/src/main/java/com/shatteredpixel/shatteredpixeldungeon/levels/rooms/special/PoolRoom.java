@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import java.util.HashSet;
+import java.util.ArrayList;
+import com.watabou.utils.Point;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
@@ -91,12 +95,31 @@ public class PoolRoom extends SpecialRoom {
 		
 		level.addItemToSpawn( new PotionOfInvisibility() );
 		
-		for (int i=0; i < NPIRANHAS; i++) {
+		//Mod: mob count challenges
+		int nFish = TcpdLevelGen.roomMobs(NPIRANHAS);
+		for (int i=0; i < Math.min(nFish, NPIRANHAS); i++) {
 			Piranha piranha = Piranha.random();
 			do {
 				piranha.pos = level.pointToCell(random());
 			} while (level.map[piranha.pos] != Terrain.WATER|| level.findMob( piranha.pos ) != null);
 			level.mobs.add( piranha );
+		}
+		if (nFish > NPIRANHAS){
+			ArrayList<Point> cells = new ArrayList<>();
+			//keep the way from the door to the chest clear
+			HashSet<Integer> path = new HashSet<>();
+			int steps = Math.max(Math.abs(x - door.x), Math.abs(y - door.y));
+			for (int i = 0; i <= steps; i++){
+				path.add(level.pointToCell(new Point(
+						door.x + Math.round((x - door.x) * i / (float)steps),
+						door.y + Math.round((y - door.y) * i / (float)steps))));
+			}
+			for (Point p : getPoints()){
+				int cell = level.pointToCell(p);
+				if (level.map[cell] == Terrain.WATER && !path.contains(cell)) cells.add(p);
+			}
+			Random.shuffle(cells);
+			TcpdLevelGen.addRoomMobs(level, cells, nFish - NPIRANHAS, 0, Piranha::random);
 		}
 	}
 	

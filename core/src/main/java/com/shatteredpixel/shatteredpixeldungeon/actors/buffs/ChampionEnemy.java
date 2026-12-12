@@ -761,7 +761,6 @@ public abstract class ChampionEnemy extends Buff implements DamageAmplificationB
 
 		}
 
-		//TODO(tcpd-port T3.D): optionally delegate to SummoningTrap.summonMobs once T3.D reworks SummoningTrap
 		protected static int summonGuards( int center, int amount, int maxDistance ) {
 			if ( amount <= 0 || Dungeon.level == null ) return 0;
 

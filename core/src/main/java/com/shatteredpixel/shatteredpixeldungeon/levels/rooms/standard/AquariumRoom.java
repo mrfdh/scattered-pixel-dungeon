@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard;
 
+import java.util.ArrayList;
+import com.watabou.utils.Random;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -64,12 +67,23 @@ public class AquariumRoom extends StandardRoom {
 		int minDim = Math.min(width(), height());
 		int numFish = (minDim - 4)/3; //1-3 fish, depending on room size
 		
-		for (int i=0; i < numFish; i++) {
+		//Mod: mob count challenges
+		int scaledFish = TcpdLevelGen.roomMobs(numFish);
+		for (int i=0; i < Math.min(numFish, scaledFish); i++) {
 			Piranha piranha = Piranha.random();
 			do {
 				piranha.pos = level.pointToCell(random(3));
 			} while (level.map[piranha.pos] != Terrain.WATER|| level.findMob( piranha.pos ) != null);
 			level.mobs.add( piranha );
+		}
+		if (scaledFish > numFish){
+			ArrayList<Point> cells = new ArrayList<>();
+			for (Point p : getPoints()){
+				if (level.map[level.pointToCell(p)] == Terrain.WATER) cells.add(p);
+			}
+			Random.shuffle(cells);
+			//at most 3 of the fish give rewards
+			TcpdLevelGen.addRoomMobs(level, cells, scaledFish - numFish, 3 - numFish, Piranha::random);
 		}
 		
 		for (Door door : connected.values()) {

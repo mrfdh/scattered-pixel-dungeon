@@ -148,6 +148,14 @@ public class GatewayTrap extends Trap {
 
 	}
 
+	//Mod: duplicated gateways pick their own destination
+	@Override
+	protected Trap copy() {
+		GatewayTrap t = (GatewayTrap) super.copy();
+		if (t != null) t.telePos = -1;
+		return t;
+	}
+
 	private static final String TELE_POS = "tele_pos";
 
 	@Override

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.traps;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -51,6 +52,14 @@ public class SummoningTrap extends Trap {
 			if (Random.Int( 2 ) == 0) {
 				nMobs++;
 			}
+		}
+
+		//Mod: mob count challenges, excess mobs keep arriving over the following turns
+		float multiplier = Challenges.nMobsMultiplier();
+		if (multiplier != 1){
+			nMobs = Math.max(1, Math.round(nMobs * multiplier));
+			MobSummonTrap.summonMobs(pos, nMobs, 1, Integer.MAX_VALUE, DELAY, null);
+			return;
 		}
 
 		ArrayList<Integer> candidates = new ArrayList<>();
