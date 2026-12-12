@@ -746,6 +746,7 @@ public enum Challenges implements Hero.Doom {
 		SpiritBow bow = hero.belongings.getItem( SpiritBow.class );
 		if ( bow != null ) {
 			bow.enchant();
+			bow.activate( hero ); // it is never equipped, so enchant() does not do this
 		}
 	}
 
