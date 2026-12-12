@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.quest;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -64,13 +65,52 @@ public class Pickaxe extends MeleeWeapon {
 	}
 
 	@Override
+	public String defaultAction() {
+		if (Challenges.CHAOS_WIZARD.enabled()){
+			return null;
+		}
+		return super.defaultAction();
+	}
+
+	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if (Dungeon.level instanceof MiningLevel){
 			actions.remove(AC_DROP);
 			actions.remove(AC_THROW);
 		}
+		if (Challenges.CHAOS_WIZARD.enabled()){
+			actions.remove(AC_EQUIP);
+			actions.remove(AC_ABILITY);
+		}
 		return actions;
+	}
+
+	@Override
+	public void execute( Hero hero, String action ) {
+		if (Challenges.CHAOS_WIZARD.enabled() && (action.equals(AC_EQUIP) || action.equals(AC_ABILITY))){
+			GLog.w(Messages.get(this, "chaos_wizard_no_equip"));
+			return;
+		}
+		super.execute(hero, action);
+	}
+
+	@Override
+	public boolean doEquip( Hero hero ) {
+		if (Challenges.CHAOS_WIZARD.enabled()){
+			GLog.w(Messages.get(this, "chaos_wizard_no_equip"));
+			return false;
+		}
+		return super.doEquip(hero);
+	}
+
+	@Override
+	public boolean equipSecondary( Hero hero ) {
+		if (Challenges.CHAOS_WIZARD.enabled()){
+			GLog.w(Messages.get(this, "chaos_wizard_no_equip"));
+			return false;
+		}
+		return super.equipSecondary(hero);
 	}
 
 	@Override

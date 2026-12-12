@@ -44,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SmallRation;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
@@ -272,7 +273,7 @@ public enum Challenges implements Hero.Doom {
 	CHAOS_WIZARD( 80, 5, -4f ) {
 		@Override
 		protected boolean _isItemBlocked( Item item ) {
-			return item instanceof KindOfWeapon || item instanceof RingOfForce;
+			return (item instanceof KindOfWeapon && !(item instanceof Pickaxe)) || item instanceof RingOfForce;
 		}
 	},
 	GRINDING( 81, 5, -50f ),
@@ -706,7 +707,7 @@ public enum Challenges implements Hero.Doom {
 
 	// TCPD (T3.F): CHAOS_WIZARD helper for minimal 1-line hook in Item.collect
 	public static boolean isChaosWizardWeapon( Item item ) {
-		return CHAOS_WIZARD.enabled() && (item instanceof KindOfWeapon || item instanceof RingOfForce);
+		return CHAOS_WIZARD.enabled() && ((item instanceof KindOfWeapon && !(item instanceof Pickaxe)) || item instanceof RingOfForce);
 	}
 
 	public static boolean collectChaosWizardReplacement( Item item, Bag container ) {

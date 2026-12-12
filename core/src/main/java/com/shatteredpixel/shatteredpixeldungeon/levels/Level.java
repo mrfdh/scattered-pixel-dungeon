@@ -290,7 +290,6 @@ public abstract class Level implements Bundlable {
 					case 4:
 						feeling = Feeling.LARGE;
 						addItemToSpawn(Generator.random(Generator.Category.FOOD));
-			LevelPopulation.addSecondTryItems(this); // TCPD (T3.F)
 						break;
 					case 5:
 						feeling = Feeling.TRAPS;

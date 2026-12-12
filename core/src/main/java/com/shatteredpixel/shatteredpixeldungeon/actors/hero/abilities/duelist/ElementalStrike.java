@@ -187,8 +187,11 @@ public class ElementalStrike extends ArmorAbility {
 			enchantment = ((MeleeWeapon) w).enchantment;
 		}
 		Class<?extends Weapon.Enchantment> enchCls = null;
-		if (enchantment != null){
+		// TCPD (T5.2b): challenged curses have no per-curse effect; fall back to generic strike
+		if (enchantment != null && effectTypes.containsKey(enchantment.getClass())){
 			enchCls = enchantment.getClass();
+		} else {
+			enchantment = null;
 		}
 
 		//cast to cells at the tip, rather than all cells, better performance.
@@ -657,7 +660,13 @@ public class ElementalStrike extends ArmorAbility {
 		if (Game.scene() instanceof GameScene){
 			KindOfWeapon w = Dungeon.hero.belongings.weapon();
 			if (w instanceof MeleeWeapon && ((MeleeWeapon) w).enchantment != null){
-				desc += "\n\n" + Messages.get(((MeleeWeapon) w).enchantment, "elestrike_desc");
+				Weapon.Enchantment ench = ((MeleeWeapon) w).enchantment;
+				if (effectTypes.containsKey(ench.getClass())){
+					String enchDesc = Messages.get(ench, "elestrike_desc");
+					desc += "\n\n" + (enchDesc.equals(Messages.NO_TEXT_FOUND) ? Messages.get(this, "generic_desc") : enchDesc);
+				} else {
+					desc += "\n\n" + Messages.get(this, ench.curse() ? "cursed_desc" : "generic_desc");
+				}
 			} else {
 				desc += "\n\n" + Messages.get(this, "generic_desc");
 			}
