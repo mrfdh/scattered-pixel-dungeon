@@ -428,3 +428,19 @@ The mod never saw the Cleric, so these are new rules, not ports.
 
 - **`Possessed` vs manual weapon abilities & `Smite` (a-F22, Option A):** kept `Possessed.proc()` zeroing manual Duelist weapon abilities and Paladin `Smite` and imposing the 5-turn weapon `Delay`, matching original `tcpd/master` intent (where manual Gladiator `Combo` and `SpiritBow` shots were also zeroed and delayed). Updated `Possessed.heroAct()` to also wake targets and trigger autonomous attacks for Champion's `secondWep` (sharing `Delay`/`Ready` so instant weapon swapping cannot bypass the 5-turn ban) and guarded `getPossessed()` for Cleric `BodyForm`.
 - **`BetterWayward` vs Sniper's damage-augmented `sniperSpecial` (a-F04):** preserved `tcpd/master` behaviour where `SpiritBow.SpiritArrow` with `sniperSpecial && augment == DAMAGE` keeps its guaranteed hit, while restoring `Hero.attackSkill() == 0` for all other `BetterWayward` attacks (fixing upstream v3.2's `Math.max(1, ...)` clamp, Duelist weapon abilities, `Flail` spin, `Crossbow` charged shot and darts, Cleric `Smite`, `ElementalStrike`, `BrawlersStance`, Empowered `Flurry`, and `BodyForm`).
+
+## T5.2f (challenges vs upstream-new mobs and bosses, AGNOSIA bestiary)
+
+### Choices made
+- **`ROOM_LOCK` on quest floors:** no new arena while a boss is the one engaging, or while a boss health bar is up (Crystal Spire, Gnoll Geomancer, vault Elemental). This also covers the sappers and guardians of those fights. A seal placed just before still runs out after its 5 turns.
+- **`SHARED_PAIN`:** phantom piranhas take their share without halving it or teleporting. Feint's after image takes no share.
+- **`MIRROR_OF_RAGE`:** cleansing a tormented spirit spawns no Mirror Wraith.
+- **`AGNOSIA` bestiary (user decision 3):** nothing in the regional, boss, universal, rare or quest tabs is recorded, plus Bees. Allies, other NPCs, traps and plants are recorded as usual. This includes the magic sentry and vault hazards.
+- **`AGNOSIA` bestiary titles:** entries from earlier runs show their real name, matching their real sprite and description (one-line hook in `WndJournal`).
+- **`AGNOSIA` gnoll exile:** its two sighting messages are not logged.
+
+### Left as is
+- **`TUMBLER` vs `GnollSapper` (T5.1b F-15):** false positive. `GnollSapper.die()` calls `losePartner()` after `super.die()` returns, so a tumbled sapper stops shielding its partner.
+- **`TUMBLER` on the vault floor (T5.1b F-15):** false positive. Random teleports only pick standard rooms other than the entrance, never the final room or the inner token area.
+- **`SHARED_PAIN` vs `GnollExile` (T5.1b F-23):** false positive. The exile is not `NEUTRAL`, and shared damage only aggroes it if the hero is already in its view, like any other damage.
+- **`BIOCHIP` vs hidden mimics (T5.1b F-30):** inspecting one still shows its stats, as with mimics in the mod.
