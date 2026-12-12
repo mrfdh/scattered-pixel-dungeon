@@ -78,8 +78,9 @@ public class WndTitledMessage extends Window {
 			float top = titlebar.bottom() + GAP;
 			ScrollPane scroll = new ScrollPane(content);
 			add(scroll);
-			scroll.setRect(0, top, width, maxHeight - top);
+			//the window has to be in its final place before the scroll pane is laid out
 			resize( width, maxHeight );
+			scroll.setRect(0, top, width, maxHeight - top);
 			return;
 		}
 
