@@ -134,6 +134,11 @@ public abstract class Mob extends Char {
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
 	protected Char enemy;
+
+	// TCPD (T2.3)
+	public int enemyPos() {
+		return enemy != null ? enemy.pos : -1;
+	}
 	protected int enemyID = -1; //used for save/restore
 	protected boolean enemySeen;
 	protected boolean alerted = false;
