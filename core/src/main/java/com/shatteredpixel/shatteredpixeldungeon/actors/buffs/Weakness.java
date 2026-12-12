@@ -23,7 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
-public class Weakness extends FlavourBuff {
+public class Weakness extends FlavourBuff implements AttackAmplificationBuff {
 
 	public static final float DURATION = 20f;
 
@@ -40,5 +40,10 @@ public class Weakness extends FlavourBuff {
 	@Override
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+	}
+
+	@Override
+	public float damageFactor(float dmg) {
+		return dmg * 0.67f;
 	}
 }

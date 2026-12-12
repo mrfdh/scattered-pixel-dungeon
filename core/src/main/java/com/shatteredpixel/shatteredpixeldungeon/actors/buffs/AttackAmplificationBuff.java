@@ -40,7 +40,7 @@ public interface AttackAmplificationBuff {
 		}
 	}
 
-	static int damageFactor(int damage, Collection<Buff> buffs) {
+	static float damageFactor(float damage, Collection<Buff> buffs) {
 		List<AttackAmplificationBuff> set = new ArrayList<>();
 		for (Buff buff : buffs) {
 			if (buff instanceof AttackAmplificationBuff) {
@@ -52,7 +52,11 @@ public interface AttackAmplificationBuff {
 		for (AttackAmplificationBuff value : set) {
 			dmg = value.damageFactor(dmg);
 		}
-		return (int) dmg;
+		return dmg;
+	}
+
+	static int damageFactor(int damage, Collection<Buff> buffs) {
+		return Math.round(damageFactor((float) damage, buffs));
 	}
 
 	static String damageFormula(Collection<Buff> buffs) {

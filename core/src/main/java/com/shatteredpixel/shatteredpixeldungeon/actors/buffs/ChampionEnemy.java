@@ -69,10 +69,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 
-//The amplification interfaces are the mod's generic hooks. Char still calls meleeDamageFactor() and damageTakenFactor()
-// on ChampionEnemy buffs directly (T2.2), so the interface methods below must NOT also be summed by a generic
-// Char/Mob loop until T3.C replaces those direct loops (TODO(tcpd-port T3.C): drop the direct ChampionEnemy loops
-// in Char.attack/damage/incomingDOT when adding the generic AttackAmplificationBuff/DamageAmplificationBuff loops).
 public abstract class ChampionEnemy extends Buff implements DamageAmplificationBuff, AttackAmplificationBuff {
 
 	public static final int KILLS_TO_ELITE = 3;

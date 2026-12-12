@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blizzard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ConfusionGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
@@ -39,6 +40,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+
+import java.util.HashSet;
 
 public class BlobImmunity extends FlavourBuff {
 	
@@ -79,6 +82,11 @@ public class BlobImmunity extends FlavourBuff {
 		immunities.add(Tengu.FireAbility.FireBlob.class);
 
 		immunities.add(VaultFlameTraps.class);
+	}
+
+	@Override
+	public void modifyProperties(HashSet<Char.Property> properties) {
+		properties.add(Char.Property.BLOB_IMMUNE);
 	}
 
 }

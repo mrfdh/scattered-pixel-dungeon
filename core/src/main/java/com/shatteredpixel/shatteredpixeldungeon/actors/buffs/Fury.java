@@ -23,7 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
-public class Fury extends Buff {
+public class Fury extends Buff implements AttackAmplificationBuff {
 	
 	public static float LEVEL	= 0.5f;
 
@@ -46,5 +46,10 @@ public class Fury extends Buff {
 	@Override
 	public int icon() {
 		return BuffIndicator.FURY;
+	}
+
+	@Override
+	public float damageFactor(float dmg) {
+		return dmg * 1.5f;
 	}
 }

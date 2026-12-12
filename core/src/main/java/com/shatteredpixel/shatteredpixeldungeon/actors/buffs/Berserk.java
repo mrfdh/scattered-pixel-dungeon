@@ -44,7 +44,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
 
-public class Berserk extends ShieldBuff implements ActionIndicator.Action {
+public class Berserk extends ShieldBuff implements ActionIndicator.Action, AttackAmplificationBuff {
 
 	{
 		type = buffType.POSITIVE;
@@ -169,6 +169,7 @@ public class Berserk extends ShieldBuff implements ActionIndicator.Action {
 		return chance + ((Math.min(1f, power) * 0.15f) * ((Hero) target).pointsInTalent(Talent.ENRAGED_CATALYST));
 	}
 
+	@Override
 	public float damageFactor(float dmg){
 		return dmg * Math.min(1.5f, 1f + (power / 2f));
 	}
