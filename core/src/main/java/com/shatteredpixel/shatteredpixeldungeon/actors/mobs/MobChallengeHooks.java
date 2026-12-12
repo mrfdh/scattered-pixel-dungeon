@@ -348,6 +348,17 @@ public final class MobChallengeHooks {
 	}
 
 	/**
+	 * AGNOSIA: the journal shows real sprites and descriptions, so it must show real names too.
+	 */
+	public static String journalName( Mob mob ) {
+		String name = mob.name();
+		if ( Challenges.AGNOSIA.enabled() && name.equals( formatName( mob, name ) ) ) {
+			return Messages.get( mob.getClass(), "name" );
+		}
+		return name;
+	}
+
+	/**
 	 * Whether a mob is eligible for Mirror of Rage and Rebirth/Ascension.
 	 */
 	public static boolean canAscend( Mob mob ) {
