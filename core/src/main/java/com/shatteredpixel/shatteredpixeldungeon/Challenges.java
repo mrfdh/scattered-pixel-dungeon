@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
@@ -77,8 +78,12 @@ public enum Challenges implements Hero.Doom {
 	/**
 	 * 90 - {@link com.shatteredpixel.shatteredpixeldungeon.Challenges#BIOCHIP}
 	 */
-	//TODO(tcpd-port T2.2): description() should append ChampionEnemy.description( NormalChampionsDeck ), once champion decks are ported
-	CHAMPION_ENEMIES( "champion_enemies", 19, 1, 2f, reqs( 90 ) ),
+	CHAMPION_ENEMIES( "champion_enemies", 19, 1, 2f, reqs( 90 ) ) {
+		@Override
+		public String description() {
+			return super.description() + "\n" + ChampionEnemy.description( ChampionEnemy.EXTRA_NORMAL_CHAMPIONS );
+		}
+	},
 	STRONGER_BOSSES( "stronger_bosses", 56, 1, 2f ),
 	FORBIDDEN_RUNES( "no_scrolls", 6, 1, 1.5f ),
 	AMNESIA( 7, 1, 1.5f ),
@@ -160,8 +165,12 @@ public enum Challenges implements Hero.Doom {
 	RESURRECTION( 93, 2, 4f, REPOPULATION ),
 	REBIRTH( 30, 2, 4f ),
 	CHAOTIC_CONSTRUCTION( 64, 2, 2f, INDIFFERENT_DESIGN ),
-	//TODO(tcpd-port T2.2): description() should append ChampionEnemy.description( EliteChampionsDeck ), once champion decks are ported
-	ELITE_CHAMPIONS( 33, 2, 4f, CHAMPION_ENEMIES ),
+	ELITE_CHAMPIONS( 33, 2, 4f, CHAMPION_ENEMIES ) {
+		@Override
+		public String description() {
+			return super.description() + "\n" + ChampionEnemy.description( new ChampionEnemy.EliteChampionsDeck().values );
+		}
+	},
 	STACKING_SPAWN( 57, 2, 2f, STACKING ),
 	STACKING_CHAMPIONS( 60, 2, 2f, STACKING, CHAMPION_ENEMIES ),
 	LEGION( 28, 2, 4f ),

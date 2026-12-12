@@ -37,7 +37,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Swarm extends Mob {
+public class Swarm extends Mob implements ISwarm {
 
 	{
 		spriteClass = SwarmSprite.class;
@@ -53,8 +53,6 @@ public class Swarm extends Mob {
 		loot = PotionOfHealing.class;
 		lootChance = 0.1667f; //by default, see lootChance()
 	}
-	
-	private static final float SPLIT_DELAY	= 1f;
 	
 	int generation	= 0;
 	
@@ -125,21 +123,17 @@ public class Swarm extends Mob {
 	}
 	
 	private Swarm split() {
-		Swarm clone = new Swarm();
-		clone.generation = generation + 1;
-		clone.EXP = 0;
-		if (buff( Burning.class ) != null) {
-			Buff.affect( clone, Burning.class ).reignite( clone );
-		}
-		if (buff( Poison.class ) != null) {
-			Buff.affect( clone, Poison.class ).set(3);
-		}
-		for (Buff b : buffs()){
-			if (b.revivePersists) {
-				Buff.affect(clone, b.getClass());
-			}
-		}
-		return clone;
+		return ISwarm.split( this, new Swarm() );
+	}
+
+	@Override
+	public int generation() {
+		return generation;
+	}
+
+	@Override
+	public void setGeneration( int generation ) {
+		this.generation = generation;
 	}
 
 	@Override
