@@ -550,12 +550,12 @@ public class Item implements Bundlable {
 	
 	public String info() {
 
-		if (Dungeon.hero != null) {
+		if (Dungeon.hero != null && !Challenges.AMNESIA.enabled()) {
 			Notes.CustomRecord note = Notes.findCustomRecord(customNoteID);
 			if (note != null) {
 				//we swap underscore(0x5F) with low macron(0x2CD) here to avoid highlighting in the item window
 				return Messages.get(this, "custom_note", note.title().replace('_', 'ˍ')) + "\n\n" + desc();
-			} else {
+			} else if (!Catalog.isLobotomyHidden(getClass())) {
 				note = Notes.findCustomRecord(getClass());
 				if (note != null) {
 					//we swap underscore(0x5F) with low macron(0x2CD) here to avoid highlighting in the item window

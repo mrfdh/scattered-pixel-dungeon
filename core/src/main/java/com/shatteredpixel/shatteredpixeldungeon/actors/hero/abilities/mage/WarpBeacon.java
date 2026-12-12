@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -83,10 +84,13 @@ public class WarpBeacon extends ArmorAbility {
 		if (hero.buff(WarpBeaconTracker.class) != null){
 			final WarpBeaconTracker tracker = hero.buff(WarpBeaconTracker.class);
 
+			String windowDesc = Messages.get(WarpBeacon.class, "window_desc", tracker.depth);
+			if (Dungeon.levelPack != null) windowDesc = Dungeon.levelPack.relabel(windowDesc, tracker.depth);
+
 			GameScene.show( new WndOptions(
 					new Image(hero.sprite),
 					Messages.titleCase(name()),
-					Messages.get(WarpBeacon.class, "window_desc", tracker.depth),
+					windowDesc,
 					Messages.get(WarpBeacon.class, "window_tele"),
 					Messages.get(WarpBeacon.class, "window_clear"),
 					Messages.get(WarpBeacon.class, "window_cancel")){
@@ -198,6 +202,11 @@ public class WarpBeacon extends ArmorAbility {
 
 		} else {
 			if (!Dungeon.level.mapped[target] && !Dungeon.level.visited[target]){
+				return;
+			}
+			// TCPD (T5.2g): LINEAR forbids placing a remote beacon in unexplored places
+			if (Challenges.LINEAR.enabled() && !Dungeon.level.visited[target]){
+				GLog.w( Messages.get(WarpBeacon.class, "invalid_beacon") );
 				return;
 			}
 

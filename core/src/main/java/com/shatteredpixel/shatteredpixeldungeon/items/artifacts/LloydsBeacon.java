@@ -301,7 +301,9 @@ public class LloydsBeacon extends Artifact {
 	public String desc() {
 		String desc = super.desc();
 		if (returnDepth != -1){
-			desc += "\n\n" + Messages.get(this, "desc_set", returnDepth);
+			String setDesc = Messages.get(this, "desc_set", returnDepth);
+			if (Dungeon.levelPack != null) setDesc = Dungeon.levelPack.relabel(setDesc, returnDepth);
+			desc += "\n\n" + setDesc;
 		}
 		return desc;
 	}

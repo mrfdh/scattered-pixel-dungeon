@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -31,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -171,6 +173,9 @@ public class CustomNoteButton extends IconButton {
 
 		@Override
 		public boolean itemSelectable(Item item) {
+			if (Catalog.isLobotomyHidden(item.getClass())){
+				return false;
+			}
 			if (item instanceof EquipableItem){
 				if (item instanceof Ring && Notes.findCustomRecord(item.getClass()) != null){
 					return false;
@@ -213,11 +218,13 @@ public class CustomNoteButton extends IconButton {
 			int left = 0;
 
 			ArrayList<Item> items = new ArrayList<>();
-			for (Class<?> potionCls : Generator.Category.POTION.classes) {
-				items.add((Item) Reflection.newInstance(potionCls));
-			}
-			for (Class<?> potionCls : Generator.Category.SCROLL.classes) {
-				items.add((Item) Reflection.newInstance(potionCls));
+			if (!Challenges.LOBOTOMY.enabled()) {
+				for (Class<?> potionCls : Generator.Category.POTION.classes) {
+					items.add((Item) Reflection.newInstance(potionCls));
+				}
+				for (Class<?> potionCls : Generator.Category.SCROLL.classes) {
+					items.add((Item) Reflection.newInstance(potionCls));
+				}
 			}
 			for (Class<?> potionCls : Generator.Category.RING.classes) {
 				items.add((Item) Reflection.newInstance(potionCls));

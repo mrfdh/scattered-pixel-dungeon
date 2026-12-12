@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -37,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
@@ -76,6 +78,8 @@ public class InventoryPane extends Component {
 	private BitmapText goldTxt;
 	private Image energy;
 	private BitmapText energyTxt;
+	private ItemSprite token;
+	private BitmapText tokenTxt;
 	private RenderedTextBlock promptTxt;
 
 	private ArrayList<BagButton> bags;
@@ -171,6 +175,14 @@ public class InventoryPane extends Component {
 		energyTxt.hardlight(0x44CCFF);
 		add(energyTxt);
 
+		// TCPD (T5.2g): blackjack tokens
+		token = new ItemSprite(ItemSpriteSheet.POKER_TOKEN, null);
+		token.scale.set(0.6f);
+		add(token);
+		tokenTxt = new BitmapText(PixelScene.pixelFont);
+		tokenTxt.hardlight(Window.TITLE_COLOR);
+		add(tokenTxt);
+
 		promptTxt = PixelScene.renderTextBlock(6);
 		promptTxt.hardlight(Window.TITLE_COLOR);
 		add(promptTxt);
@@ -232,12 +244,24 @@ public class InventoryPane extends Component {
 		gold.x = goldTxt.x + goldTxt.width() + 1;
 		gold.y = goldTxt.y;
 
-		energyTxt.x = gold.x + gold.width() + 2;
-		energyTxt.y = y+5.5f;
-		PixelScene.align(energyTxt);
+		float right = gold.x + gold.width();
+		if (energy.visible) {
+			energyTxt.x = right + 2;
+			energyTxt.y = y+5.5f;
+			PixelScene.align(energyTxt);
 
-		energy.x = energyTxt.x + energyTxt.width() + 1;
-		energy.y = energyTxt.y;
+			energy.x = energyTxt.x + energyTxt.width() + 1;
+			energy.y = energyTxt.y;
+			right = energy.x + energy.width();
+		}
+
+		tokenTxt.x = right + 2;
+		tokenTxt.y = y+5.5f;
+		PixelScene.align(tokenTxt);
+
+		token.x = tokenTxt.x + tokenTxt.width() + 1;
+		token.y = tokenTxt.y + (gold.height() - token.height()) / 2f;
+		PixelScene.align(token);
 
 		for (BagButton b : bags){
 			b.setRect(left, y + 14, SLOT_WIDTH, 14);
@@ -272,6 +296,8 @@ public class InventoryPane extends Component {
 		goldTxt.alpha(value);
 		energy.alpha(value);
 		energyTxt.alpha(value);
+		token.alpha(value);
+		tokenTxt.alpha(value);
 
 		for (BagButton bag : bags){
 			bag.alpha( value );
@@ -338,12 +364,17 @@ public class InventoryPane extends Component {
 			energyTxt.text(Integer.toString(Dungeon.energy));
 			energyTxt.measure();
 			energyTxt.visible = energy.visible = Dungeon.energy > 0;
+
+			tokenTxt.text(Integer.toString(Dungeon.tokens));
+			tokenTxt.measure();
+			tokenTxt.visible = token.visible = Challenges.BLACKJACK.enabled();
 		} else {
 			promptTxt.text(selector.textPrompt());
 			promptTxt.visible = true;
 
 			goldTxt.visible = gold.visible = false;
 			energyTxt.visible = energy.visible = false;
+			tokenTxt.visible = token.visible = false;
 		}
 
 		ArrayList<Bag> inventBags = stuff.getBags();
@@ -376,6 +407,8 @@ public class InventoryPane extends Component {
 		gold.alpha( lastEnabled ? 1f : 0.3f );
 		energyTxt.alpha( lastEnabled ? 1f : 0.3f );
 		energy.alpha( lastEnabled ? 1f : 0.3f );
+		tokenTxt.alpha( lastEnabled ? 1f : 0.3f );
+		token.alpha( lastEnabled ? 1f : 0.3f );
 
 		layout();
 	}
@@ -470,6 +503,8 @@ public class InventoryPane extends Component {
 			gold.alpha( lastEnabled ? 1f : 0.3f );
 			energyTxt.alpha( lastEnabled ? 1f : 0.3f );
 			energy.alpha( lastEnabled ? 1f : 0.3f );
+			tokenTxt.alpha( lastEnabled ? 1f : 0.3f );
+			token.alpha( lastEnabled ? 1f : 0.3f );
 		}
 
 	}

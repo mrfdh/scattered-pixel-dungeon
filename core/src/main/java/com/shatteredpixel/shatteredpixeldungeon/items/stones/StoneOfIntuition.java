@@ -60,6 +60,8 @@ public class StoneOfIntuition extends InventoryStone {
 	protected boolean usableOnItem(Item item) {
 		if (item instanceof Ring){
 			return !((Ring) item).isKnown();
+		} else if (Challenges.LOBOTOMY.enabled()){
+			return false;
 		} else if (item instanceof Potion){
 			return !((Potion) item).isKnown();
 		} else if (item instanceof Scroll){

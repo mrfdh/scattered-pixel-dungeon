@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
@@ -60,6 +61,7 @@ public class JournalScene extends PixelScene {
 		super.create();
 
 		Dungeon.hero = null;
+		Dungeon.modifiers = new Modifiers(); // TCPD (T5.2g): clear last run's challenges in title journal
 		Badges.loadGlobal();
 		Journal.loadGlobal();
 
