@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.DefaultLevelPack;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
@@ -663,8 +664,6 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.depth = curTransition.destDepth;
 			Dungeon.branch = curTransition.destBranch;
 
-			//TODO(tcpd-port T3.E) EXTERMINATION: the mod sent the hero back up here while exterminators were alive
-
 			if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 				level = Dungeon.loadLevel( GamesInProgress.curSlot );
 			} else {
@@ -687,7 +686,10 @@ public class InterlevelScene extends PixelScene {
 		Dungeon.saveAll();
 
 		Level level;
-		Dungeon.depth = Dungeon.branch == 0 ? Dungeon.levelPack.pitFallTarget(Dungeon.depth) : Dungeon.depth+1;
+		//EXTERMINATION: a chasm is no way around the seal, the hero lands on the same floor again
+		if (Challenges.checkExterminators() == 0) {
+			Dungeon.depth = Dungeon.branch == 0 ? Dungeon.levelPack.pitFallTarget(Dungeon.depth) : Dungeon.depth+1;
+		}
 		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
 		} else {

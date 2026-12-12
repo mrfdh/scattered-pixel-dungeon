@@ -118,6 +118,7 @@ public class TcpdHero {
 
 	/**
 	 * LEGION: the level is sealed for a while after each wave. Falling into a pit still works.
+	 * EXTERMINATION: the regular exit is sealed. Falling is handled by InterlevelScene.
 	 *
 	 * @return true if the hero can't use this transition at the moment, after telling the player
 	 */
@@ -125,7 +126,22 @@ public class TcpdHero {
 		//leaving the dungeon is never blocked
 		if (transition.type == LevelTransition.Type.SURFACE) return false;
 
-		//TODO(tcpd-port T3.E) EXTERMINATION also seals the regular exit while exterminators are alive
+		//EXTERMINATION: no going further down until the floor's targets are dead
+		if (transition.type == LevelTransition.Type.REGULAR_EXIT) {
+			final int targets = Challenges.checkExterminators( true );
+			if (targets > 0) {
+				Game.runOnRenderThread( new Callback() {
+					@Override
+					public void call() {
+						GameScene.show( new WndMessage( targets > 1
+								? Messages.get( Challenges.class, "extermination_lock", targets )
+								: Messages.get( Challenges.class, "extermination_lock_last" ) ) );
+					}
+				} );
+				return true;
+			}
+		}
+
 		Legion legion = hero.buff( Legion.class );
 		if (legion != null && legion.sealTime() > 0) {
 			final int turns = (int)Math.ceil( legion.sealTime() );
