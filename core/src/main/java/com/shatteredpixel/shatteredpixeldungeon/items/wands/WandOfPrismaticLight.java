@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amnesia;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -135,6 +136,7 @@ public class WandOfPrismaticLight extends DamageWand {
 		if (noticed)
 			Sample.INSTANCE.play( Assets.Sounds.SECRET );
 
+		Amnesia.holdOff(curUser, Actor.TICK); // TCPD (T3.B)
 		GameScene.updateFog();
 	}
 

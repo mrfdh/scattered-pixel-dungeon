@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.Random;
 
@@ -55,6 +56,12 @@ public class Amnesia extends Buff {
 
 		spend(TICK);
 		return true;
+	}
+
+	//map-revealing items call this so that what they show isn't forgotten right away
+	public static void holdOff( Char ch, float time ) {
+		Amnesia amnesia = ch.buff( Amnesia.class );
+		if (amnesia != null) amnesia.postpone( time );
 	}
 
 	//called after the hero's sight is updated: only what is seen right now (and adjacent) stays remembered
