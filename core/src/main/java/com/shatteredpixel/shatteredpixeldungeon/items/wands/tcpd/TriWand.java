@@ -216,6 +216,11 @@ public abstract class TriWand extends Wand {
 						.append( "_: " ).append( wandEffect.augmentDesc() );
 			}
 		}
+		if ( Challenges.DEBUG.enabled() ) {
+			sb.append( "\n" );
+			sb.append( "\nFloating effect chances: " ).append( fixedChances ? "OFF" : "ON" );
+			sb.append( "\nNeutral effect pity: " ).append( noNeutralPity ? "OFF" : "ON" );
+		}
 		return sb.toString();
 	}
 
