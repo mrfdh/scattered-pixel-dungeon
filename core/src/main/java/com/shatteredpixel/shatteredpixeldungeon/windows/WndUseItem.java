@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventoryPane;
@@ -52,6 +53,7 @@ public class WndUseItem extends WndInfoItem {
 			y += GAP;
 			ArrayList<RedButton> buttons = new ArrayList<>();
 			for (final String action : item.actions(Dungeon.hero)) {
+				if (Challenges.isActionBanned(item, action)) continue;
 
 				RedButton btn = new RedButton(item.actionName(action, Dungeon.hero), 8) {
 					@Override

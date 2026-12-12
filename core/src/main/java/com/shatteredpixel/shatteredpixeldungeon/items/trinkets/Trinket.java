@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
@@ -70,6 +71,14 @@ public abstract class Trinket extends Item {
 
 	public int energyVal() {
 		return 5;
+	}
+
+	@Override
+	public Item random() {
+		if (Challenges.CURSED.enabled()) {
+			cursed = true;
+		}
+		return this;
 	}
 
 	@Override

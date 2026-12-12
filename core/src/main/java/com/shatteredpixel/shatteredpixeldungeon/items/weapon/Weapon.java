@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -473,7 +474,7 @@ abstract public class Weapon extends KindOfWeapon {
 			//30% chance to be cursed
 			//10% chance to be enchanted
 			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
+			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier() || Challenges.CURSED.enabled()) {
 				enchant(Enchantment.randomCurse());
 				cursed = true;
 			} else if (effectRoll >= 1f - (0.1f * ParchmentScrap.enchantChanceMultiplier())){
@@ -506,6 +507,7 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public Weapon enchant( Enchantment ench ) {
+		if (Challenges.CURSE_ENCHANT.enabled() && (ench == null || !ench.curse())) ench = Enchantment.randomCurse();
 		if (ench == null || !ench.curse()) curseInfusionBonus = false;
 		// TCPD (T2.3)
 		boolean equipped = Dungeon.hero != null && isEquipped( Dungeon.hero );
@@ -776,9 +778,10 @@ abstract public class Weapon extends KindOfWeapon {
 			return randomCurse(Arrays.asList(toIgnore));
 		}
 
-		// TCPD (T2.3)
+		// TCPD (T2.3/T3.A)
 		public static Enchantment randomCurse( Collection<Class<? extends Enchantment>> toIgnore ){
-			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(curses));
+			Class<?>[] arr = Challenges.CURSE_ENCHANT.enabled() ? betterCurses : curses;
+			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(arr));
 			enchants.removeAll(toIgnore);
 			if (enchants.isEmpty()) {
 				return random();

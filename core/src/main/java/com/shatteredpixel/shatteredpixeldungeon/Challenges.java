@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SmallRation;
@@ -46,6 +47,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnc
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMysticalEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.InventoryStone;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -619,6 +622,34 @@ public enum Challenges implements Hero.Doom {
 			}
 		}
 		return false;
+	}
+
+	// TCPD (T3.A): CURSED & CURSE_ENCHANT helpers for minimal 1-line hooks in non-item files
+	public static void enforceCursed( Item item, boolean cursedKnown, boolean forceCurseEnchant ) {
+		if ( !CURSED.enabled() || item == null ) return;
+		item.cursed = true;
+		item.cursedKnown = cursedKnown;
+		if ( forceCurseEnchant ) {
+			if ( item instanceof Weapon && !((Weapon) item).hasCurseEnchant() ) {
+				((Weapon) item).enchant( Weapon.Enchantment.randomCurse() );
+			} else if ( item instanceof Armor && !((Armor) item).hasCurseGlyph() ) {
+				((Armor) item).inscribe( Armor.Glyph.randomCurse() );
+			}
+		}
+	}
+
+	public static void applyCurseEnchantStart( Hero hero ) {
+		if ( !CURSE_ENCHANT.enabled() || hero == null ) return;
+		if ( hero.belongings.weapon instanceof Weapon ) {
+			((Weapon) hero.belongings.weapon).enchant();
+		}
+		if ( hero.belongings.armor != null ) {
+			hero.belongings.armor.inscribe();
+		}
+		SpiritBow bow = hero.belongings.getItem( SpiritBow.class );
+		if ( bow != null ) {
+			bow.enchant();
+		}
 	}
 
 	public static double secondsPerTurn() {
