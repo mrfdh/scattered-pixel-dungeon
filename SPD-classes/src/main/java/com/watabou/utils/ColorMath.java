@@ -48,6 +48,13 @@ public class ColorMath {
 		return (r << 16) + (g << 8) + b;
 	}
 	
+	public static int multiply( int color, float multiplier ) {
+		int r = Math.round( ((color >> 16) & 0xFF) * multiplier );
+		int g = Math.round( ((color >> 8) & 0xFF) * multiplier );
+		int b = Math.round( (color & 0xFF) * multiplier );
+		return (r << 16) + (g << 8) + b;
+	}
+
 	public static int interpolate( float p,  int... colors ) {
 		if (p <= 0) {
 			return colors[0];

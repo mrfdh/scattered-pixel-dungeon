@@ -532,6 +532,26 @@ public class Bundle {
 		}
 	}
 
+	public static Bundle from( String string ) throws IOException {
+		try {
+			Object json = new JSONTokener( string ).nextValue();
+
+			//if the data is an array, put it in a fresh object with the default key
+			if (json instanceof JSONArray){
+				json = new JSONObject().put( DEFAULT_KEY, json );
+			}
+
+			if (!(json instanceof JSONObject)){
+				throw new JSONException("Malformed JSON Object: " + string);
+			}
+
+			return new Bundle( (JSONObject) json );
+		} catch (JSONException e) {
+			Game.reportException(e);
+			throw new IOException();
+		}
+	}
+
 	public static boolean write( Bundle bundle, OutputStream stream ){
 		return write(bundle, stream, compressByDefault);
 	}

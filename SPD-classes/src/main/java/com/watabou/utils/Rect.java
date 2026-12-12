@@ -23,12 +23,16 @@ package com.watabou.utils;
 
 import java.util.ArrayList;
 
-public class Rect {
+public class Rect implements Bundlable {
 
 	public int left;
 	public int top;
 	public int right;
 	public int bottom;
+	private static final String LEFT = "left";
+	private static final String TOP = "top";
+	private static final String RIGHT = "right";
+	private static final String BOTTOM = "bottom";
 	
 	public Rect() {
 		this( 0, 0, 0, 0 );
@@ -45,6 +49,10 @@ public class Rect {
 		this.bottom	= bottom;
 	}
 	
+	public Rect( Point p ){
+		this( p.x, p.y, p.x + 1, p.y + 1 );
+	}
+
 	public int width() {
 		return right - left;
 	}
@@ -73,6 +81,10 @@ public class Rect {
 		return set( x, y, x + (right - left), y + (bottom - top));
 	}
 	
+	public Rect setPos( Point p ) {
+		return setPos( p.x, p.y );
+	}
+
 	public Rect shift( int x, int y ) {
 		return set( left+x, top+y, right+x, bottom+y );
 	}
@@ -160,4 +172,20 @@ public class Rect {
 		return points;
 	}
 	
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		left = bundle.getInt( LEFT );
+		top = bundle.getInt( TOP );
+		right = bundle.getInt( RIGHT );
+		bottom = bundle.getInt( BOTTOM );
+	}
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		bundle.put( LEFT, left );
+		bundle.put( TOP, top );
+		bundle.put( RIGHT, right );
+		bundle.put( BOTTOM, bottom );
+	}
 }
