@@ -88,6 +88,12 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 	public void extend( float amount ) {
 		level += amount;
 	}
+
+	// TCPD (T3.C): additive bleed helper used by BLOODBAG
+	public void add( float level ) {
+		this.level += level;
+		if (target != null) target.needsIncomingDOTUpdate = true;
+	}
 	
 	@Override
 	public int icon() {

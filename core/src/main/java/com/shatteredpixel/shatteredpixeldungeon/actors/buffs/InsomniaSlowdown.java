@@ -28,8 +28,10 @@ public class InsomniaSlowdown extends TimescaleBuff {
 
 	public static float DURATION = 5f;
 
+	// Acts as a combat-state marker: Mob.speed() doubles movement speed under INSOMNIA only while this buff is absent,
+	// avoiding the original TCPD bug where a 0.5x TimescaleBuff also halved enemy attack speed in combat.
 	@Override
 	public float speedFactor() {
-		return 0.5f;
+		return 1f;
 	}
 }

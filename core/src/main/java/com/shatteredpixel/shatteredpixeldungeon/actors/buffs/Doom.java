@@ -24,7 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
-public class Doom extends Buff {
+public class Doom extends Buff implements DamageAmplificationBuff {
 	
 	{
 		type = buffType.NEGATIVE;
@@ -40,5 +40,10 @@ public class Doom extends Buff {
 	@Override
 	public int icon() {
 		return BuffIndicator.CORRUPT;
+	}
+
+	@Override
+	public float damageMultiplier( Object source ) {
+		return 1.67f;
 	}
 }

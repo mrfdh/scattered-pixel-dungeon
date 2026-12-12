@@ -27,18 +27,25 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CrabSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RatSprite;
 import com.watabou.noosa.Image;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.ColorMath;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 public class Agnosia extends Buff {
 
+	private static final String COLOR = "color";
+
 	public final Class<? extends CharSprite> spriteClass = Challenges.CRAB_RAVE.enabled() ? CrabSprite.class : RatSprite.class;
-	public int color = 0;
+	public int color = randomColor();
 	private Image image;
 
 	{
 		challengeBuff = true;
+	}
+
+	private static int randomColor() {
+		return ColorMath.interpolate(Random.Float(), 0xFF0000, 0xFF7F00, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0x9400D3);
 	}
 
 	private void reset() {
@@ -47,11 +54,14 @@ public class Agnosia extends Buff {
 		} else {
 			image = new Image(Reflection.newInstance(spriteClass));
 		}
-		color = ColorMath.interpolate(Random.Float(), 0xFF0000, 0xFF7F00, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0x9400D3);
+		if (color == 0) {
+			color = randomColor();
+		}
 		image.color(color);
 	}
 
 	private void showImage() {
+		if (target == null || target.sprite == null) return;
 		if (image != null) hideImage();
 		reset();
 		GameScene.effect(image);
@@ -72,8 +82,25 @@ public class Agnosia extends Buff {
 	public void fx(boolean on) {
 		if (on) {
 			showImage();
-		} else if (target.invisible == 0) {
+		} else {
 			hideImage();
+		}
+	}
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(COLOR, color);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		if (bundle.contains(COLOR)) {
+			color = bundle.getInt(COLOR);
+		}
+		if (color == 0) {
+			color = randomColor();
 		}
 	}
 }

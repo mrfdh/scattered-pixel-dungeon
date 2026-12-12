@@ -21,6 +21,45 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+
 public interface DamageAmplificationBuff {
 	float damageMultiplier( Object source );
+
+	static int apply( Char target, int dmg, Object source, boolean capAtOne ) {
+		if (dmg <= 0) return dmg;
+		float adjusted = dmg;
+		boolean hasChamp = false;
+		for (Buff buff : target.buffs()) {
+			if (buff instanceof DamageAmplificationBuff && !target.isImmune(buff.getClass())) {
+				if (buff instanceof ChampionEnemy) {
+					hasChamp = true;
+				} else {
+					adjusted *= ((DamageAmplificationBuff) buff).damageMultiplier(source);
+				}
+			}
+		}
+		int result = Math.round(adjusted);
+		if (hasChamp) {
+			//we ceil champion damage multipliers specifically to favor the player vs. champ dmg reduction
+			// most important vs. giant champions in the earlygame
+			for (ChampionEnemy buff : target.buffs(ChampionEnemy.class)) {
+				if (!target.isImmune(buff.getClass())) {
+					result = (int) Math.ceil(result * buff.damageMultiplier(source));
+				}
+			}
+		}
+		if (capAtOne) result = Math.max(result, 1);
+		return result;
+	}
+
+	static float totalMultiplier( Char target, Object source ) {
+		float mult = 1f;
+		for (Buff buff : target.buffs()) {
+			if (buff instanceof DamageAmplificationBuff && !target.isImmune(buff.getClass())) {
+				mult *= ((DamageAmplificationBuff) buff).damageMultiplier(source);
+			}
+		}
+		return mult;
+	}
 }

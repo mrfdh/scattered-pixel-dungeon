@@ -21,9 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
-public class Vulnerable extends FlavourBuff {
+public class Vulnerable extends FlavourBuff implements DamageAmplificationBuff {
 	
 	public static final float DURATION = 20f;
 	
@@ -40,5 +41,11 @@ public class Vulnerable extends FlavourBuff {
 	@Override
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+	}
+
+	@Override
+	public float damageMultiplier( Object source ) {
+		//vulnerable specifically applies to physical attacks after armor reductions (null source = BIOCHIP display)
+		return (source == null || source instanceof Char) ? 1.33f : 1f;
 	}
 }

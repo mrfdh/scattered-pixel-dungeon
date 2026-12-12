@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.DanceFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
@@ -40,9 +41,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GreaterHaste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.InsomniaSlowdown;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.NoReward;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark;
@@ -144,6 +147,9 @@ public abstract class Mob extends Char {
 	protected boolean enemySeen;
 	protected boolean alerted = false;
 
+	boolean adjusted = false;
+	public int kills = 0;
+
 	protected static final float TIME_TO_WAKE_UP = 1f;
 
 	protected boolean firstAdded = true;
@@ -155,12 +161,18 @@ public abstract class Mob extends Char {
 			HP = Math.round(HT * percent);
 			firstAdded = false;
 		}
+		applyChallenges();
+	}
+
+	public void applyChallenges() {
+		MobChallengeHooks.applyChallenges(this);
 	}
 
 	private static final String STATE	= "state";
 	private static final String SEEN	= "seen";
 	private static final String TARGET	= "target";
 	private static final String MAX_LVL	= "max_lvl";
+	private static final String KILLS	= "kills";
 
 	private static final String ENEMY_ID	= "enemy_id";
 
@@ -193,6 +205,7 @@ public abstract class Mob extends Char {
 		bundle.put( SEEN, enemySeen );
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
+		bundle.put( KILLS, kills );
 
 		if (enemy != null) {
 			bundle.put(ENEMY_ID, enemy.id() );
@@ -245,6 +258,7 @@ public abstract class Mob extends Char {
 		target = bundle.getInt( TARGET );
 
 		maxLvl = bundle.getInt(MAX_LVL);
+		if (bundle.contains(KILLS)) kills = bundle.getInt(KILLS);
 
 		if (bundle.contains(ENEMY_ID)) {
 			enemyID = bundle.getInt(ENEMY_ID);
@@ -267,7 +281,8 @@ public abstract class Mob extends Char {
 	
 	@Override
 	protected boolean act() {
-		
+
+		applyChallenges();
 		super.act();
 		
 		boolean justAlerted = alerted;
@@ -296,6 +311,10 @@ public abstract class Mob extends Char {
 		
 		boolean enemyInFOV = enemy != null && enemy.isAlive() && fieldOfView[enemy.pos] && enemy.invisible <= 0;
 
+		if (enemyInFOV && Challenges.INSOMNIA.enabled()) {
+			Buff.prolong(this, InsomniaSlowdown.class, InsomniaSlowdown.DURATION);
+		}
+
 		//prevents action, but still updates enemy seen status
 		if (buff(Feint.AfterImage.FeintConfusion.class) != null){
 			enemySeen = enemyInFOV;
@@ -307,7 +326,8 @@ public abstract class Mob extends Char {
 		boolean result = state.act( enemyInFOV, justAlerted );
 
 		//if we just swapped into hunting, this gets processed again
-		processSwarmIntel(enemyInFOV && state == curState);
+		processSwarmIntel(enemyInFOV && (state == curState || Challenges.HEART_OF_HIVE.enabled()));
+		MobChallengeHooks.onAfterMobAct(this);
 
 		//for updating hero FOV
 		if (buff(PowerOfMany.PowerBuff.class) != null){
@@ -329,10 +349,16 @@ public abstract class Mob extends Char {
 				timeSeenAt = now()-1; //starts at 2
 			}
 
+			boolean hive = Challenges.HEART_OF_HIVE.enabled() && enemy == Dungeon.hero;
 			int range = swarmAlertRange();
 			for (Mob mob : Dungeon.level.mobs) {
-				if (mob.alignment == Alignment.ENEMY
-						&& mob.paralysed <= 0
+				if (mob == this || mob.alignment != Alignment.ENEMY) continue;
+				if (hive) {
+					if (mob.state != mob.HUNTING && mob.state != mob.PASSIVE
+							&& !(mob.state == mob.WANDERING && mob.target == enemy.pos)) {
+						mob.beckon(enemy.pos);
+					}
+				} else if (mob.paralysed <= 0
 						&& Dungeon.level.distance(pos, mob.pos) <= range
 						&& mob.state != mob.HUNTING) {
 					mob.beckon(	enemy.pos);
@@ -417,6 +443,10 @@ public abstract class Mob extends Char {
 			}
 		}
 
+		if (!newEnemy && MobChallengeHooks.shouldDropKothTarget(this, enemy)) {
+			newEnemy = true;
+		}
+
 		if ( newEnemy ) {
 
 			HashSet<Char> enemies = new HashSet<>();
@@ -469,6 +499,10 @@ public abstract class Mob extends Char {
 				//and look for the hero
 				if (fieldOfView[Dungeon.hero.pos] && Dungeon.hero.invisible <= 0) {
 					enemies.add(Dungeon.hero);
+				}
+
+				if (enemies.isEmpty()) {
+					MobChallengeHooks.addKothTargets(this, enemies);
 				}
 				
 			}
@@ -820,6 +854,16 @@ public abstract class Mob extends Char {
 		spend( attackDelay() );
 		super.onAttackComplete();
 	}
+
+	@Override
+	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
+		HashSet<ChampionEnemy> buffs = enemy != null ? enemy.buffs(ChampionEnemy.class) : null;
+		if (super.attack(enemy, dmgMulti, dmgBonus, accMulti)) {
+			MobChallengeHooks.onMobAttackHit(this, enemy, buffs);
+			return true;
+		}
+		return false;
+	}
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
@@ -907,7 +951,11 @@ public abstract class Mob extends Char {
 
 	@Override
 	public float speed() {
-		return super.speed() * AscensionChallenge.enemySpeedModifier(this);
+		float speed = super.speed() * AscensionChallenge.enemySpeedModifier(this);
+		if (Challenges.INSOMNIA.enabled() && buff(InsomniaSlowdown.class) == null) {
+			speed *= 2f;
+		}
+		return speed;
 	}
 
 	public final boolean surprisedBy( Char enemy ){
@@ -939,11 +987,14 @@ public abstract class Mob extends Char {
 	}
 	
 	public boolean isTargeting( Char ch){
+		if (ch == null) return enemy == null || !enemy.isAlive() || !Actor.chars().contains(enemy);
 		return enemy == ch;
 	}
 
 	@Override
 	public void damage( int dmg, Object src ) {
+
+		applyChallenges();
 
 		if (!isInvulnerable(src.getClass())) {
 			if (state == SLEEPING) {
@@ -964,7 +1015,8 @@ public abstract class Mob extends Char {
 				}
 			}
 		}
-		
+
+		dmg = MobChallengeHooks.onMobDamage(this, dmg, src);
 		super.damage( dmg, src );
 	}
 	
@@ -991,7 +1043,8 @@ public abstract class Mob extends Char {
 				Bestiary.countEncounter(getClass());
 
 				AscensionChallenge.processEnemyKill(this);
-				
+				MobChallengeHooks.onEnemyMobDestroyed(this);
+
 				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30
@@ -1001,6 +1054,7 @@ public abstract class Mob extends Char {
 						exp == 0 && maxLvl > 0 && EXP > 0 && Dungeon.hero.lvl < Hero.MAX_LEVEL){
 					exp = Math.round(10 * spawningWeight());
 				}
+				if (buff(NoReward.class) != null) exp = 0;
 
 				if (exp > 0) {
 					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
@@ -1023,15 +1077,38 @@ public abstract class Mob extends Char {
 				}
 			}
 		}
+		MobChallengeHooks.onMobDestroy(this);
+	}
+
+	@Override
+	public String name() {
+		if (Challenges.AGNOSIA.enabled()) {
+			return Challenges.CRAB_RAVE.enabled()
+					? Messages.get(Mob.class, "name_rave")
+					: Messages.get(Mob.class, "name_unknown");
+		}
+		return super.name();
+	}
+
+	public boolean canAscend() {
+		return MobChallengeHooks.canAscend(this);
 	}
 	
 	@Override
 	public void die( Object cause ) {
 
+		if (MobChallengeHooks.onBeforeMobDie(this, cause)) {
+			return;
+		}
+
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down
 			if (EXP % 2 == 1) EXP += Random.Int(2);
 			EXP /= 2;
+		}
+
+		if (buff(DanceFloor.RewardBoost.class) != null) {
+			EXP *= 2;
 		}
 
 		if (alignment == Alignment.ENEMY){
@@ -1101,7 +1178,7 @@ public abstract class Mob extends Char {
 	}
 	
 	public void rollToDropLoot(){
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero.lvl > maxLvl + 2 || buff(NoReward.class) != null) return;
 
 		MasterThievesArmband.StolenTracker stolen = buff(MasterThievesArmband.StolenTracker.class);
 		if (stolen == null || !stolen.itemWasStolen()) {
@@ -1128,6 +1205,11 @@ public abstract class Mob extends Char {
 		//lucky enchant logic
 		if (buff(Lucky.LuckProc.class) != null){
 			Dungeon.level.drop(buff(Lucky.LuckProc.class).genLoot(), pos).sprite.drop();
+			Lucky.showFlare(sprite);
+		}
+
+		if (Dungeon.hero.lvl <= maxLvl && buff(DanceFloor.RewardBoost.class) != null) {
+			Dungeon.level.drop(Lucky.genLoot(), pos).sprite.drop();
 			Lucky.showFlare(sprite);
 		}
 
@@ -1191,17 +1273,22 @@ public abstract class Mob extends Char {
 	}
 	
 	public String description() {
+		if (Challenges.AGNOSIA.enabled()) {
+			return Challenges.CRAB_RAVE.enabled()
+					? Messages.get(Mob.class, "desc_rave")
+					: Messages.get(Mob.class, "desc_unknown");
+		}
 		return Messages.get(this, "desc");
 	}
 
 	public String info(){
-		String desc = description();
+		applyChallenges();
+		return MobChallengeHooks.buildInfo(this);
+	}
 
-		for (Buff b : buffs(ChampionEnemy.class)){
-			desc += "\n\n_" + Messages.titleCase(b.name()) + "_\n" + b.desc();
-		}
-
-		return desc;
+	//returns true when a mob sees the hero, and is currently targeting them.
+	public boolean focusingHero() {
+		return enemySeen && Dungeon.hero != null && target == Dungeon.hero.pos;
 	}
 	
 	public void notice() {
@@ -1229,6 +1316,14 @@ public abstract class Mob extends Char {
 
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
+
+			if (Challenges.INSOMNIA.enabled()) {
+				awaken(enemyInFOV);
+				if (state == SLEEPING) {
+					spend(TICK);
+				}
+				return true;
+			}
 
 			//debuffs cause mobs to wake as well
 			for (Buff b : buffs()){
@@ -1391,6 +1486,8 @@ public abstract class Mob extends Char {
 					target = ((Mob.Wandering)WANDERING).randomDestination();
 					spend( TICK );
 					return true;
+				} else if (Challenges.HEART_OF_HIVE.enabled() && enemy == Dungeon.hero) {
+					target = Dungeon.hero.pos;
 				}
 				
 				int oldPos = pos;
@@ -1456,7 +1553,7 @@ public abstract class Mob extends Char {
 			}
 
 			spend( TICK );
-			if (!enemyInFOV) {
+			if (!enemyInFOV && !Challenges.HEART_OF_HIVE.enabled()) {
 				sprite.showLost();
 				state = WANDERING;
 				target = ((Mob.Wandering)WANDERING).randomDestination();

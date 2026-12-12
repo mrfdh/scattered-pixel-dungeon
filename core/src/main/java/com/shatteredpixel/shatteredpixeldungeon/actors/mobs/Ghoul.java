@@ -81,6 +81,11 @@ public class Ghoul extends Mob {
 		return 0.5f;
 	}
 
+	@Override
+	public boolean canAscend() {
+		return super.canAscend() && Random.Boolean();
+	}
+
 	private int timesDowned = 0;
 	protected int partnerID = -1;
 

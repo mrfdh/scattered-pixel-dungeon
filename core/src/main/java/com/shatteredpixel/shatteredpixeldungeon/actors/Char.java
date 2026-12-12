@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormCloud;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
@@ -32,8 +33,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArcaneArmor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AttackAmplificationBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -44,13 +45,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.DamageAmplificationBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Doom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FireImbue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FrostImbue;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Fury;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -73,8 +73,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stamina;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimescaleBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -93,6 +91,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalSpire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DwarfKing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobChallengeHooks;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Necromancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
@@ -172,6 +171,7 @@ public abstract class Char extends Actor {
 	
 	public int HT;
 	public int HP;
+	public int OVERKILL;
 	
 	protected float baseSpeed	= 1;
 	protected PathFinder.Path path;
@@ -431,13 +431,6 @@ public abstract class Char extends Actor {
 				}
 			}
 
-			Berserk berserk = buff(Berserk.class);
-			if (berserk != null) dmg = berserk.damageFactor(dmg);
-
-			if (buff( Fury.class ) != null) {
-				dmg *= 1.5f;
-			}
-
 			if (buff( PowerOfMany.PowerBuff.class) != null){
 				if (buff( BeamingRay.BeamingRayBoost.class) != null
 					&& buff( BeamingRay.BeamingRayBoost.class).object == enemy.id()){
@@ -447,15 +440,14 @@ public abstract class Char extends Actor {
 				}
 			}
 
-			for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
-				dmg *= buff.meleeDamageFactor();
-			}
-
 			dmg *= AscensionChallenge.statModifier(this);
+
+			//TCPD: Berserk, Fury, Weakness, ChampionEnemy, RevengeRage, RevengeFury, etc.
+			dmg = AttackAmplificationBuff.damageFactor(dmg, buffs());
 
 			//friendly endure
 			Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
-			if (endure != null) dmg = endure.damageFactor(dmg);
+			if (endure != null && !(endure instanceof AttackAmplificationBuff)) dmg = endure.damageFactor(dmg);
 
 			//enemy endure
 			endure = enemy.buff(Endure.EndureTracker.class);
@@ -463,7 +455,8 @@ public abstract class Char extends Actor {
 				dmg = endure.adjustDamageTaken(dmg);
 			}
 
-			if (enemy.buff(ScrollOfChallenge.ChallengeArena.class) != null){
+			ScrollOfChallenge.ChallengeArena arena = enemy.buff(ScrollOfChallenge.ChallengeArena.class);
+			if (arena != null && !(arena instanceof DamageAmplificationBuff)){
 				dmg *= 0.67f;
 			}
 
@@ -477,10 +470,6 @@ public abstract class Char extends Actor {
 				dmg *= 0.2f;
 			}
 
-			if ( buff(Weakness.class) != null ){
-				dmg *= 0.67f;
-			}
-
 			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
 			//do not trigger on-hit logic if defenseProc returned a negative value
 			if (effectiveDamage >= 0) {
@@ -489,11 +478,6 @@ public abstract class Char extends Actor {
 				if (enemy.buff(Viscosity.ViscosityTracker.class) != null) {
 					effectiveDamage = enemy.buff(Viscosity.ViscosityTracker.class).deferDamage(effectiveDamage);
 					enemy.buff(Viscosity.ViscosityTracker.class).detach();
-				}
-
-				//vulnerable specifically applies after armor reductions
-				if (enemy.buff(Vulnerable.class) != null) {
-					effectiveDamage *= 1.33f;
 				}
 
 				effectiveDamage = attackProc(enemy, effectiveDamage);
@@ -555,7 +539,7 @@ public abstract class Char extends Actor {
 				combinedLethality.detach();
 			}
 
-			if (enemy.sprite != null) {
+			if (enemy.sprite != null && visibleFight) {
 				enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage);
 				enemy.sprite.flash();
 			}
@@ -821,11 +805,9 @@ public abstract class Char extends Actor {
 		cachedIncomingDOT = 0;
 		for (Buff b : buffs()){
 			if (b instanceof Buff.DOTbuff){
-				cachedIncomingDOT += Math.round(resist(b.getClass()) * ((Buff.DOTbuff) b).totalIncomingDMG());
+				int dot = Math.round(resist(b.getClass()) * ((Buff.DOTbuff) b).totalIncomingDMG());
+				cachedIncomingDOT += DamageAmplificationBuff.apply(this, dot, b, false);
 			}
-		}
-		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
-			cachedIncomingDOT = (int) Math.ceil(cachedIncomingDOT * buff.damageTakenFactor());
 		}
 
 		needsIncomingDOTUpdate = false;
@@ -909,10 +891,8 @@ public abstract class Char extends Actor {
 			if (sleep.ignoreNextHit) sleep.ignoreNextHit = false;
 			else Buff.detach(this, MagicalSleep.class);
 		}
-		if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
-			damage *= 1.67f;
-		}
-		if (alignment != Alignment.ALLY && this.buff(DeathMark.DeathMarkTracker.class) != null){
+		DeathMark.DeathMarkTracker dm = this.buff(DeathMark.DeathMarkTracker.class);
+		if (alignment != Alignment.ALLY && dm != null && !(dm instanceof DamageAmplificationBuff)){
 			damage *= 1.25f;
 		}
 
@@ -943,11 +923,8 @@ public abstract class Char extends Actor {
 
 		dmg = Math.round(damage);
 
-		//we ceil these specifically to favor the player vs. champ dmg reduction
-		// most important vs. giant champions in the earlygame
-		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
-			dmg = (int) Math.ceil(dmg * buff.damageTakenFactor());
-		}
+		//TCPD: generic DamageAmplificationBuff (ChampionEnemy, Doom, Vulnerable, Arrowhead, RevengeFury, etc.)
+		dmg = DamageAmplificationBuff.apply(this, dmg, src, dmg > 0 && src instanceof Hero);
 		if (dmg > 0) {
 			for (ChampionEnemy buff : buffs(ChampionEnemy.class).toArray(new ChampionEnemy[0])){
 				buff.onDamageProc(dmg, src);
@@ -1078,9 +1055,14 @@ public abstract class Char extends Actor {
 			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(dmg + shielded), icon);
 		}
 
-		if (HP < 0) HP = 0;
+		OVERKILL = 0;
+		if (HP < 0) {
+			OVERKILL = -HP;
+			HP = 0;
+		}
 
 		if (!isAlive()) {
+			MobChallengeHooks.onCharDeathRevenge(this);
 			die( src );
 		} else if (HP == 0 && buff(DeathMark.DeathMarkTracker.class) != null){
 			DeathMark.processFearTheReaper(this);
@@ -1454,6 +1436,8 @@ public abstract class Char extends Actor {
 		DEMONIC,
 		INORGANIC ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class) )),
+		BLOB_IMMUNE ( new HashSet<Class>(),
+				new HashSet<Class>( Arrays.asList(Blob.class) )),
 		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),
 				new HashSet<Class>( Arrays.asList(Burning.class, Blazing.class))),
 		ICY ( new HashSet<Class>( Arrays.asList(WandOfFrost.class, Elemental.FrostElemental.class)),
@@ -1466,6 +1450,7 @@ public abstract class Char extends Actor {
 		LARGE,
 		IMMOVABLE ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Vertigo.class) )),
+		SUMMONED,
 		//A character that is functionally an interactable object or piece of scenery
 		// (or a mimic that is effectively pretending to be one with the help of a mimic tooth)
 		OBJECT,

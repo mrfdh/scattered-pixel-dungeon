@@ -47,5 +47,10 @@ public abstract class NPC extends Mob {
 	@Override
 	public void beckon( int cell ) {
 	}
+
+	@Override
+	public boolean canAscend() {
+		return false;
+	}
 	
 }

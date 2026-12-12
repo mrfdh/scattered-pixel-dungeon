@@ -163,14 +163,20 @@ public class Statue extends Mob {
 	}
 	
 	@Override
+	public boolean canAscend() {
+		return false;
+	}
+
+	@Override
 	public void die( Object cause ) {
 		//silently duplicated in this case, so don't drop original weapon
-		if (buff(Corrupting.CorruptingTracker.class) == null && buff(NoReward.class) == null) { // TCPD (T2.3): NoReward
+		boolean dropWeapon = buff(Corrupting.CorruptingTracker.class) == null && buff(NoReward.class) == null;
+		super.die( cause );
+		if (!isAlive() && dropWeapon) {
 			weapon.identify(false);
 			Challenges.enforceCursed(weapon, true, true);
 			Dungeon.level.drop(weapon, pos).sprite.drop();
 		}
-		super.die( cause );
 	}
 
 	@Override

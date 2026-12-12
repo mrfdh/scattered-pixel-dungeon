@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.NoReward;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Corrupting;
@@ -115,12 +116,13 @@ public class ArmoredStatue extends Statue {
 	@Override
 	public void die( Object cause ) {
 		//silently duplicated in this case, so don't drop original armor
-		if (buff(Corrupting.CorruptingTracker.class) == null) {
+		boolean dropArmor = buff(Corrupting.CorruptingTracker.class) == null && buff(NoReward.class) == null;
+		super.die( cause );
+		if (!isAlive() && dropArmor) {
 			armor.identify(false);
 			Challenges.enforceCursed(armor, true, true);
 			Dungeon.level.drop(armor, pos).sprite.drop();
 		}
-		super.die( cause );
 	}
 
 	@Override

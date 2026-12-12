@@ -166,7 +166,7 @@ public class MirrorWraith extends Mob {
 		super.die(cause);
 	}
 
-	//TODO(tcpd-port T4.2): add @Override once Mob.canAscend() is added
+	@Override
 	public boolean canAscend() {
 		return false;
 	}

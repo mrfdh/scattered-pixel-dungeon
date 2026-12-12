@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.badlogic.gdx.utils.IntMap;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -140,6 +141,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected float flashTime = 0;
 	
 	protected boolean sleeping = false;
+	// Set in link(Char) so unlinked preview/disguise sprites (CRAB_RAVE, WndInfoMob, AttackIndicator) stay visible.
+	protected boolean hidden = false;
 
 	public Char ch;
 
@@ -155,6 +158,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	public boolean fast() {
 		return !noFast && !(this instanceof HeroSprite) && SPDSettings.fastAnimations();
+	}
+
+	protected float invisibilityAlpha() {
+		if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
+			return 0.1f;
+		}
+		return 0.4f;
 	}
 
 	protected boolean canSkipAnimation(Animation anim) {
@@ -178,6 +188,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		linkVisuals( ch );
 
 		noFast = ch.properties().contains(Char.Property.BOSS) || ch.properties().contains(Char.Property.MINIBOSS);
+		hidden = Challenges.AGNOSIA.enabled() && !(this instanceof HeroSprite);
 		
 		this.ch = ch;
 		ch.sprite = this;
@@ -195,6 +206,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 
 		ch.updateSpriteState();
+		if (hidden) alpha(0);
 	}
 
 	@Override
@@ -477,11 +489,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 			case INVISIBLE:
 				if (invisible != null) invisible.killAndErase();
-				invisible = new AlphaTweener(this, 0.4f, 0.4f);
+				float targetAlpha = hidden ? 0f : invisibilityAlpha();
+				invisible = new AlphaTweener(this, targetAlpha, 0.4f);
 				if (parent != null) {
 					parent.add(invisible);
 				} else
-					alpha(0.4f);
+					alpha(targetAlpha);
+				hideEmo();
 				break;
 			case PARALYSED:
 				paused = true;
@@ -647,7 +661,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					invisible.killAndErase();
 					invisible = null;
 				}
-				alpha(1f);
+				alpha(hidden ? 0f : 1f);
 				break;
 			case PARALYSED:
 				paused = false;
@@ -729,6 +743,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 		
 		super.update();
+
+		if (hidden) alpha(0);
+		float visualAlpha = hidden ? (invisible == null ? 1f : invisibilityAlpha()) : am;
 		
 		if (flashTime > 0 && (flashTime -= Game.elapsed) <= 0) {
 			resetColor();
@@ -757,26 +774,27 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 
+		boolean fxVisible = visible && invisible == null;
 		if (burning != null) {
-			burning.visible = visible;
+			burning.visible = fxVisible;
 		}
 		if (levitation != null) {
-			levitation.visible = visible;
+			levitation.visible = fxVisible;
 		}
 		if (iceBlock != null) {
-			iceBlock.visible = visible;
+			iceBlock.visible = fxVisible;
 		}
 		if (light != null) {
 			light.visible = visible;
 		}
 		if (chilled != null) {
-			chilled.visible = visible;
+			chilled.visible = fxVisible;
 		}
 		if (darkBlock != null) {
-			darkBlock.visible = visible;
+			darkBlock.visible = fxVisible;
 		}
 		if (marked != null) {
-			marked.visible = visible;
+			marked.visible = fxVisible;
 		}
 		if (healing != null) {
 			healing.visible = visible;
@@ -800,17 +818,17 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					}
 					a.visible = visible;
 					a.point(center());
-					a.alpha(am);
+					a.alpha(visualAlpha);
 				}
 			}
 		}
 		// TCPD (T2.3)
 		if (exterminating != null) {
-			exterminating.visible = visible;
+			exterminating.visible = fxVisible;
 		}
 		for (IntMap.Entry<Emitter> entry : tcpdEmitters) {
 			if (entry.value != null) {
-				entry.value.visible = visible;
+				entry.value.visible = fxVisible;
 			}
 		}
 		for (IntMap.Entry<Visual> entry : customVisuals) {
@@ -819,12 +837,12 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				if (visible) {
 					entry.value.x = x + (width() - entry.value.width()) / 2f;
 					entry.value.y = y + height() - entry.value.height();
-					entry.value.alpha(am);
+					entry.value.alpha(visualAlpha);
 				}
 			}
 		}
 		if (glowBlock != null){
-			glowBlock.visible =visible;
+			glowBlock.visible = fxVisible;
 		}
 
 		if (sleeping) {
@@ -843,11 +861,15 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public void resetColor() {
 		super.resetColor();
 		if (invisible != null){
-			alpha(0.4f);
+			alpha(invisibilityAlpha());
+		}
+		if (hidden){
+			alpha(0);
 		}
 	}
 	
 	public void showSleep() {
+		if (!hidden && invisible == null)
 		synchronized (EmoIcon.class) {
 			if (!(emo instanceof EmoIcon.Sleep)) {
 				if (emo != null) {
@@ -870,6 +892,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public void showAlert() {
+		if (hidden || invisible != null) return;
 		synchronized (EmoIcon.class) {
 			if (!(emo instanceof EmoIcon.Alert)) {
 				if (emo != null) {
@@ -891,6 +914,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 
 	public void showInvestigate() {
+		if (hidden || invisible != null) return;
 		synchronized (EmoIcon.class) {
 			if (!(emo instanceof EmoIcon.Investigate)) {
 				if (emo != null) {
@@ -912,6 +936,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public void showLost() {
+		if (hidden || invisible != null) return;
 		synchronized (EmoIcon.class) {
 			if (!(emo instanceof EmoIcon.Lost)) {
 				if (emo != null) {

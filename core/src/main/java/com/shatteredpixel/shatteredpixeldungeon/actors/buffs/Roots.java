@@ -45,7 +45,9 @@ public class Roots extends FlavourBuff {
 	
 	@Override
 	public void detach() {
-		target.rooted = false;
+		if (target.buff(SpikyRoots.class) == null) {
+			target.rooted = false;
+		}
 		super.detach();
 	}
 	

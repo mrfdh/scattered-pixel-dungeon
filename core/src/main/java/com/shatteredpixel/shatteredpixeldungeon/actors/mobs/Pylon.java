@@ -182,8 +182,8 @@ public class Pylon extends Mob {
 
 	@Override
 	public boolean add(Buff buff) {
-		//immune to all buffs/debuffs when inactive
-		if (alignment != Alignment.NEUTRAL) {
+		//immune to all buffs/debuffs when inactive (except challenge buffs)
+		if (alignment != Alignment.NEUTRAL || buff.challengeBuff) {
 			return super.add(buff);
 		}
 		return false;

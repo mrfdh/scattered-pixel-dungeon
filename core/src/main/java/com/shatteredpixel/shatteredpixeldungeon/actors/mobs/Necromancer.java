@@ -418,6 +418,8 @@ public class Necromancer extends Mob {
 			
 			//20/25 health to start
 			HP = 20;
+
+			properties.add(Property.SUMMONED);
 		}
 
 		@Override
