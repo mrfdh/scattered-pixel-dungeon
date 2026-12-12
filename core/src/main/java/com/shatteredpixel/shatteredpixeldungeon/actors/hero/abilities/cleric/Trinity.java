@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -395,7 +396,11 @@ public class Trinity extends ArmorAbility {
 					a.cursedKnown = true;
 					options.add(a);
 				} else {
-					options.add((Item) Reflection.newInstance(cls));
+					Item option = (Item) Reflection.newInstance(cls);
+					// TCPD (T5.2d): CHAOS_WIZARD bans weapons and the ring of force, emulated ones too
+					if (!Challenges.isChaosWizardWeapon(option)) {
+						options.add(option);
+					}
 				}
 			}
 
