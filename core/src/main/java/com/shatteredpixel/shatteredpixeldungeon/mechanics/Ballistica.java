@@ -21,14 +21,18 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.mechanics;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Ballistica {
+
+	protected Level level;
 
 	//note that the path is the FULL path of the projectile, including tiles after collision.
 	//make sure to generate a subPath for the common case of going source to collision.
@@ -52,8 +56,21 @@ public class Ballistica {
 
 
 	public Ballistica( int from, int to, int params ){
+		this(from, to, params, Dungeon.level);
+	}
+
+	public Ballistica( int from, int to, int params, Level level ){
+		this.level = level;
 		sourcePos = from;
 		collisionProperties = params;
+		if (Challenges.ARCHERY_SCHOOL.enabled() && getClass() != PreciseBallistica.class) {
+			PreciseBallistica b = new PreciseBallistica(from, to, params, level);
+			this.path = b.path;
+			this.sourcePos = b.sourcePos;
+			this.collisionPos = b.collisionPos;
+			this.dist = b.dist;
+			return;
+		}
 		build(from, to,
 				(params & STOP_TARGET) > 0,
 				(params & STOP_CHARS) > 0,
@@ -71,8 +88,8 @@ public class Ballistica {
 		}
 	}
 
-	private void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid ) {
-		int w = Dungeon.level.width();
+	protected void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid ) {
+		int w = level.width();
 
 		int x0 = from % w;
 		int x1 = to % w;
@@ -112,23 +129,23 @@ public class Ballistica {
 		int cell = from;
 
 		int err = dA / 2;
-		while (Dungeon.level.insideMap(cell)) {
+		while (level.insideMap(cell)) {
 
 			//if we're in solid terrain, and there's no char there, collide with the previous cell.
 			// we don't use solid here because we don't want to stop short of closed doors.
 			if (collisionPos == null
 					&& stopTerrain
 					&& cell != sourcePos
-					&& !Dungeon.level.passable[cell]
-					&& !Dungeon.level.avoid[cell]
+					&& !level.passable[cell]
+					&& !level.avoid[cell]
 					&& Actor.findChar(cell) == null) {
 				collide(path.get(path.size() - 1));
 			}
 
 			path.add(cell);
 
-			if (collisionPos == null && stopTerrain && cell != sourcePos && Dungeon.level.solid[cell]) {
-				if (ignoreSoftSolid && (Dungeon.level.passable[cell] || Dungeon.level.avoid[cell])) {
+			if (collisionPos == null && stopTerrain && cell != sourcePos && level.solid[cell]) {
+				if (ignoreSoftSolid && (level.passable[cell] || level.avoid[cell])) {
 					//do nothing
 				} else {
 					collide(cell);
@@ -152,7 +169,7 @@ public class Ballistica {
 	}
 
 	//we only want to record the first position collision occurs at.
-	private void collide(int cell){
+	protected void collide(int cell){
 		if (collisionPos == null) {
 			collisionPos = cell;
 		}

@@ -300,7 +300,7 @@ public class AscensionChallenge extends Buff {
 				}
 			}
 		} else {
-			if (Dungeon.depth == 1){
+			if (Dungeon.isFirstLevel()){
 				GLog.n(Messages.get(this, "almost"));
 			} else if (stacks >= 8f){
 				GLog.n(Messages.get(this, "damage"));

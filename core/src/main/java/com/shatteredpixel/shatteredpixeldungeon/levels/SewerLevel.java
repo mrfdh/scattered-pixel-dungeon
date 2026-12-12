@@ -67,7 +67,7 @@ public class SewerLevel extends RegularLevel {
 
 	public void playLevelMusic(){
 		if (Ghost.Quest.active() || Statistics.amuletObtained){
-			if (Statistics.amuletObtained && Dungeon.depth == 1){
+			if (Statistics.amuletObtained && Dungeon.isFirstLevel()){
 				Music.INSTANCE.play(Assets.Music.THEME_FINALE, true);
 			} else {
 				Music.INSTANCE.play(Assets.Music.SEWERS_TENSE, true);

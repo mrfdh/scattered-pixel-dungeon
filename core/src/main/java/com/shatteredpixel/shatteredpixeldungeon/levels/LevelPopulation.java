@@ -27,18 +27,26 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WellWater;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stacking;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.HolderMimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.PokerToken;
+import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.ConnectionRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.BlackjackRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapTerrain;
 import com.shatteredpixel.shatteredpixeldungeon.utils.Currency;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -46,6 +54,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Set;
 
 /**
@@ -227,12 +236,101 @@ public final class LevelPopulation {
 		}
 	}
 
-	// *** heaps, once a level has all of its items ***
+	// *** heaps and traps, once a level has all of its items ***
+
+	// SECOND_TRY: guarantees 1 of each equipment category + 1 random item every 3 non-boss floors
+	static void addSecondTryItems( Level level ) {
+		if (!Challenges.SECOND_TRY.enabled()) return;
+
+		int d = Dungeon.depth - 1 - Dungeon.depth / 5;
+		long seed = Dungeon.seed + Challenges.SECOND_TRY.id + d / 3;
+		int offset = Math.floorMod( d, 3 );
+
+		if (Math.floorMod( seed, 3 ) == offset) {
+			level.addItemToSpawn( Generator.randomWeapon() );
+		}
+		seed = Math.abs( ((seed + 347) * 397) ^ (seed * 349) );
+		if (Math.floorMod( seed, 3 ) == offset) {
+			level.addItemToSpawn( Generator.randomArmor() );
+		}
+		seed = Math.abs( ((seed + 347) * 397) ^ (seed * 349) );
+		if (Math.floorMod( seed, 3 ) == offset) {
+			level.addItemToSpawn( Generator.random( Generator.Category.RING ) );
+		}
+		seed = Math.abs( ((seed + 347) * 397) ^ (seed * 349) );
+		if (Math.floorMod( seed, 3 ) == offset) {
+			level.addItemToSpawn( Generator.random( Generator.Category.WAND ) );
+		}
+		seed = Math.abs( ((seed + 347) * 397) ^ (seed * 349) );
+		if (Math.floorMod( seed, 3 ) == offset) {
+			level.addItemToSpawn( Generator.randomMissile() );
+		}
+		seed = Math.abs( ((seed + 347) * 397) ^ (seed * 349) );
+		if (Math.floorMod( seed, 3 ) == offset) {
+			level.addItemToSpawn( Generator.random() );
+		}
+	}
 
 	static void afterItems( Level level ) {
-		if (Dungeon.bossLevel() || Dungeon.branch != 0) return;
-		if (Challenges.BLACKJACK.enabled()) blackjackHeaps( level );
-		if (Challenges.MIMICS.enabled()) mimicsHeaps( level );
+		if (!Dungeon.bossLevel() && Dungeon.branch == 0) {
+			if (Challenges.SECOND_TRY.enabled()) applySecondTry( level );
+			if (Challenges.BLACKJACK.enabled()) blackjackHeaps( level );
+			if (Challenges.MIMICS.enabled()) mimicsHeaps( level );
+		}
+		if (Challenges.THUNDERSTRUCK.enabled()) applyThunderstruck( level );
+	}
+
+	// SECOND_TRY: unlock special rooms, burn barricades, drain wells, and strip non-guaranteed loot
+	private static void applySecondTry( Level level ) {
+		int barricades = 0;
+		for (int i = 0; i < level.length(); i++) {
+			if (level.map[i] == Terrain.LOCKED_DOOR || level.map[i] == Terrain.CRYSTAL_DOOR) {
+				Level.set( i, Terrain.DOOR, level );
+			} else if (level.map[i] == Terrain.BARRICADE) {
+				Level.set( i, Terrain.EMBERS, level );
+				barricades++;
+			} else if (level.map[i] == Terrain.WELL) {
+				Level.set( i, Terrain.EMPTY_WELL, level );
+			}
+		}
+
+		for (int c : level.heaps.keyArray()) {
+			Heap h = level.heaps.get( c );
+			if (h == null || h.type == Heap.Type.FOR_SALE) continue;
+			for (Item item : new ArrayList<>( h.items )) {
+				if (item.unique) continue;
+				boolean keepTorch = Challenges.DARKNESS.enabled() && item instanceof Torch;
+				if ((!level.guaranteedItems.contains( item ) && !keepTorch) || item instanceof Key) {
+					h.items.remove( item );
+				} else if (item instanceof PotionOfLiquidFlame && barricades-- > 0) {
+					h.items.remove( item );
+				}
+			}
+			if (h.items.isEmpty()) {
+				level.heaps.remove( c );
+			} else if (h.type == Heap.Type.LOCKED_CHEST || h.type == Heap.Type.CRYSTAL_CHEST) {
+				h.type = Heap.Type.CHEST;
+			}
+		}
+
+		Iterator<Blob> it = level.blobs.values().iterator();
+		while (it.hasNext()) {
+			if (it.next() instanceof WellWater) {
+				it.remove();
+			}
+		}
+	}
+
+	// THUNDERSTRUCK: all traps on the floor start revealed
+	private static void applyThunderstruck( Level level ) {
+		for (Trap trap : level.traps.valueList()) {
+			trap.reveal();
+			if (level.map[trap.pos] == Terrain.SECRET_TRAP) {
+				Level.set( trap.pos, Terrain.TRAP, level );
+			} else {
+				TrapTerrain.refresh( level, trap );
+			}
+		}
 	}
 
 	//BLACKJACK: items move to the blackjack room, and poker tokens are left in their place

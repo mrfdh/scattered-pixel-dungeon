@@ -172,7 +172,8 @@ public class TcpdHero {
 		boolean slid = false;
 		while (Dungeon.level.water[step]) {
 			int next = step + move;
-			if (!Dungeon.level.insideMap( next ) || Actor.findChar( next ) != null) break;
+			if (!Dungeon.level.insideMap( next ) || !Dungeon.level.adjacent( step, next )
+					|| Actor.findChar( next ) != null) break;
 			if (Dungeon.level.pit[next] || (!Dungeon.level.passable[next] && !Dungeon.level.avoid[next])) break;
 			if (Random.Float() < 0.2f) {
 				//splashes the water away

@@ -590,7 +590,7 @@ public abstract class Wand extends Item {
 		curCharges += n;
 		
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f || Challenges.CURSED.enabled()) {
+		if (Random.Float() < 0.3f || Challenges.CURSED.enabled() || Challenges.CHAOS_WIZARD.enabled()) {
 			cursed = true;
 		}
 
@@ -784,6 +784,9 @@ public abstract class Wand extends Item {
 						}
 					}
 					
+					if (Challenges.CHAOS_WIZARD.enabled() && !curWand.cursed) {
+						curWand.cursed = true;
+					}
 					if (curWand.cursed){
 						if (!curWand.cursedKnown){
 							GLog.n(Messages.get(Wand.class, "curse_discover", curWand.name()));
@@ -856,6 +859,9 @@ public abstract class Wand extends Item {
 		
 		@Override
 		public boolean act() {
+			if (Challenges.CHAOS_WIZARD.enabled() && !cursed) {
+				cursed = true;
+			}
 			if (curCharges < maxCharges && target.buff(MagicImmune.class) == null)
 				recharge();
 			
@@ -875,6 +881,11 @@ public abstract class Wand extends Item {
 		}
 
 		private void recharge(){
+			if (Challenges.CHAOS_WIZARD.enabled()) {
+				if (!cursed) cursed = true;
+				partialCharge += 1f;
+				return;
+			}
 			int missingCharges = maxCharges - curCharges;
 			missingCharges = Math.max(0, missingCharges);
 
