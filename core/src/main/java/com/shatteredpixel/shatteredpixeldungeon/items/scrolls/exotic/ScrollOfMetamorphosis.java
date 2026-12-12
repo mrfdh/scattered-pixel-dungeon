@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -37,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentsPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
@@ -58,7 +60,14 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 	
 	@Override
 	public void doRead() {
-		if (!isKnown()) {
+		// TCPD (T5.2h): NO_PERKS, talents are disabled, so the scroll is kept
+		if (Challenges.NO_PERKS.enabled()){
+			identify();
+			GLog.w(Messages.get(this, "no_perks"));
+			return;
+		}
+		// TCPD (T5.2h): THOUGHTLESS, can't be cancelled, like Transmutation
+		if (!isKnown() || Challenges.isItemAutouse(this)) {
 			identify();
 			curItem = detach(curUser.belongings.backpack);
 			identifiedByUse = true;
