@@ -161,6 +161,21 @@ public class HeroSelectScene extends PixelScene {
 				ActionIndicator.clearAction();
 				InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
+				Rankings.Dynasty dyn = activeDynasty();
+				if (dyn != null && dyn.epic) {
+					WndChallenges.ChallengePredicate filter = SPDSettings.modifiers().select(3, 1);
+					if (filter != null) {
+						ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.modifiers(), true, true, filter) {
+							@Override
+							public void hide() {
+								super.hide();
+								Game.switchScene( InterlevelScene.class );
+							}
+						});
+						return;
+					}
+				}
+
 				Game.switchScene( InterlevelScene.class );
 			}
 		};
@@ -360,7 +375,7 @@ public class HeroSelectScene extends PixelScene {
 		int ofs = PixelScene.landscape() ? 0 : 4;
 		btnExit.setPos( Camera.main.width - btnExit.width() - ofs, ofs );
 		add( btnExit );
-		btnExit.visible = btnExit.active = !SPDSettings.intro();
+		btnExit.visible = btnExit.active = !SPDSettings.intro() && activeDynasty() == null;
 
 		PointerArea fadeResetter = new PointerArea(0, 0, Camera.main.width, Camera.main.height){
 			@Override
@@ -400,6 +415,11 @@ public class HeroSelectScene extends PixelScene {
 
 		fadeIn();
 
+	}
+
+	private Rankings.Dynasty activeDynasty() {
+		Rankings.Dynasty dyn = SPDSettings.modifiers().getDynasty();
+		return (dyn != null && !dyn.finished) ? dyn : null;
 	}
 
 	private void updateOptionsColor(){
@@ -488,7 +508,7 @@ public class HeroSelectScene extends PixelScene {
 		if (SPDSettings.intro() && Rankings.INSTANCE.totalNumber > 0){
 			SPDSettings.intro(false);
 		}
-		btnExit.visible = btnExit.active = !SPDSettings.intro();
+		btnExit.visible = btnExit.active = !SPDSettings.intro() && activeDynasty() == null;
 		//do not fade when a window is open
 		for (Object v : members){
 			if (v instanceof Window) resetFade();
@@ -556,6 +576,7 @@ public class HeroSelectScene extends PixelScene {
 
 	@Override
 	protected void onBackPressed() {
+		if (activeDynasty() != null) return;
 		if (btnExit.active){
 			ShatteredPixelDungeon.switchScene(TitleScene.class);
 		} else {
@@ -686,7 +707,8 @@ public class HeroSelectScene extends PixelScene {
 			};
 			seedButton.leftJustify = true;
 			seedButton.icon(Icons.get(Icons.SEED));
-			if (!SPDSettings.customSeed().isEmpty()) seedButton.icon().hardlight(1f, 1.5f, 0.67f);;
+			if (!SPDSettings.customSeed().isEmpty()) seedButton.icon().hardlight(1f, 1.5f, 0.67f);
+			seedButton.enable(activeDynasty() == null);
 			buttons.add(seedButton);
 			add(seedButton);
 
@@ -793,6 +815,7 @@ public class HeroSelectScene extends PixelScene {
 			};
 			dailyButton.leftJustify = true;
 			dailyButton.icon(Icons.get(Icons.CALENDAR));
+			dailyButton.enable(activeDynasty() == null);
 			add(dailyButton);
 			buttons.add(dailyButton);
 
@@ -800,7 +823,7 @@ public class HeroSelectScene extends PixelScene {
 				@Override
 				protected void onClick() {
 					//TCPD: challenges are available from the start, upstream required a victory here
-					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.modifiers(), true) {
+					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.modifiers(), activeDynasty() == null) {
 						public void onBackPressed() {
 							super.onBackPressed();
 							updateChallengeButton();
@@ -839,6 +862,7 @@ public class HeroSelectScene extends PixelScene {
 				};
 				randomButton.leftJustify = true;
 				randomButton.icon(Icons.SHUFFLE.get());
+				randomButton.enable(activeDynasty() == null);
 				buttons.add(randomButton);
 				add(randomButton);
 			}

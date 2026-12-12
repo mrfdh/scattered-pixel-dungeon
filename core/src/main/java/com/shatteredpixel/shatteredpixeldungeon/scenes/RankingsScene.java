@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -54,10 +55,10 @@ import com.watabou.utils.RectF;
 
 public class RankingsScene extends PixelScene {
 	
-	private static final float ROW_HEIGHT_MAX	= 20;
+	public static final float ROW_HEIGHT_MAX	= 20;
 	private static final float ROW_HEIGHT_MIN	= 12;
 
-	private static final float MAX_ROW_WIDTH    = 160;
+	public static final float MAX_ROW_WIDTH    = 160;
 
 	private static final float GAP	= 4;
 
@@ -169,6 +170,16 @@ public class RankingsScene extends PixelScene {
 			add(btnDailies);
 		}
 
+		RedButton btnDynasties = new RedButton(Messages.get(DynastiesScene.class, "title"), 6) {
+			@Override
+			protected void onClick() {
+				super.onClick();
+				ShatteredPixelDungeon.switchNoFade(DynastiesScene.class);
+			}
+		};
+		btnDynasties.setRect(left + 2, insets.top + 2, btnDynasties.reqWidth() + 6, 16);
+		add(btnDynasties);
+
 		if (Dungeon.daily){
 			addToFront(new WndDailies());
 		} else if (Badges.isUnlocked(Badges.Badge.VICTORY) && !SPDSettings.victoryNagged()) {
@@ -212,6 +223,10 @@ public class RankingsScene extends PixelScene {
 		private BitmapText level;
 		
 		public Record( int pos, boolean latest, Rankings.Record rec ) {
+			this( pos, latest, rec, false );
+		}
+
+		public Record( int pos, boolean latest, Rankings.Record rec, boolean noSkip ) {
 			super();
 			
 			this.rec = rec;
@@ -223,7 +238,7 @@ public class RankingsScene extends PixelScene {
 				addToBack( flare );
 			}
 
-			if (pos != Rankings.TABLE_SIZE-1) {
+			if (noSkip || pos != Rankings.TABLE_SIZE-1) {
 				position.text(Integer.toString(pos + 1));
 			} else
 				position.text(" ");
@@ -354,7 +369,7 @@ public class RankingsScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			parent.add( new WndRanking( rec ) );
+			ShatteredPixelDungeon.scene().addToFront( new WndRanking( rec ) );
 		}
 	}
 }
