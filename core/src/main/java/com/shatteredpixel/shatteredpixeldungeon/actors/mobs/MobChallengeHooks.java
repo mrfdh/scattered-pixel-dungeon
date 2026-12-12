@@ -78,6 +78,9 @@ public final class MobChallengeHooks {
 	private MobChallengeHooks() {
 	}
 
+	//set while BIOCHIP samples damageRoll() to describe a mob, damage rolls must not change anything then
+	static boolean samplingDamage = false;
+
 	/**
 	 * REVENGE / REVENGE_FURY: when a non-allied character dies from damage, buff nearby enemy mobs in its FOV.
 	 */
@@ -400,11 +403,13 @@ public final class MobChallengeHooks {
 			int dmg = 0;
 			int tries = 1000;
 			Random.pushGenerator();
+			samplingDamage = true;
 			try {
 				for (int i = 0; i < tries; i++) {
 					dmg += mob.damageRoll();
 				}
 			} finally {
+				samplingDamage = false;
 				Random.popGenerator();
 			}
 			if ( !hideDistinct ) {
