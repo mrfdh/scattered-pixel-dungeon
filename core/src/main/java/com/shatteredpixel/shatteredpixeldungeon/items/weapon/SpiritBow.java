@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.N
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSharpshooting;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Erratic;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
@@ -137,6 +138,21 @@ public class SpiritBow extends Weapon {
 	}
 
 	@Override
+	public boolean collect( Bag container ) {
+		if (super.collect( container )) {
+			if (container.owner != null) activate( container.owner );
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	protected void onDetach() {
+		super.onDetach();
+		if (Dungeon.hero != null) deactivate( Dungeon.hero );
+	}
+
+	@Override
 	public String info() {
 		String info = super.info();
 		
@@ -145,10 +161,12 @@ public class SpiritBow extends Weapon {
 				Math.round(augment.damageFactor(max())),
 				STRReq());
 		
-		if (STRReq() > Dungeon.hero.STR()) {
-			info += " " + Messages.get(Weapon.class, "too_heavy");
-		} else if (Dungeon.hero.STR() > STRReq()){
-			info += " " + Messages.get(Weapon.class, "excess_str", Dungeon.hero.STR() - STRReq());
+		if (!Challenges.ANALGESIA.enabled()) {
+			if (STRReq() > Dungeon.hero.STR()) {
+				info += " " + Messages.get(Weapon.class, "too_heavy");
+			} else if (Dungeon.hero.STR() > STRReq()){
+				info += " " + Messages.get(Weapon.class, "excess_str", Dungeon.hero.STR() - STRReq());
+			}
 		}
 		
 		switch (augment) {
@@ -206,6 +224,15 @@ public class SpiritBow extends Weapon {
 	@Override
 	public int targetingPos(Hero user, int dst) {
 		return knockArrow().targetingPos(user, dst);
+	}
+
+	@Override
+	public Weapon enchant( Enchantment ench ) {
+		boolean held = Dungeon.hero != null && Dungeon.hero.belongings.contains( this );
+		if (held && enchantment != null) enchantment.deactivate( Dungeon.hero );
+		super.enchant( ench );
+		if (held && enchantment != null) enchantment.activate( Dungeon.hero );
+		return this;
 	}
 	
 	private int targetPos;
