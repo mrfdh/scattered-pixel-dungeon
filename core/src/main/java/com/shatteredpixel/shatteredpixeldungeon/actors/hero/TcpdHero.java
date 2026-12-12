@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amnesia;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Arrowhead;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GrowingRage;
@@ -51,6 +52,8 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+
 /**
  * Challenge behaviour of the hero, so that {@link Hero} only needs one-line hooks.
  */
@@ -67,6 +70,26 @@ public class TcpdHero {
 		if (Challenges.AMNESIA.enabled())               Buff.affect( hero, Amnesia.class );
 		if (Challenges.SPIRITUAL_CONNECTION.enabled())  Buff.affect( hero, GrowingRage.class );
 		if (Challenges.SCORCHED_EARTH.enabled())        Buff.affect( hero, ScorchedEarth.class );
+	}
+
+	/**
+	 * Used instead of {@link Hero#live()} on the way into and out of the Imp's vault, so that the
+	 * trip doesn't reset challenge counters. Debuffs are still cleared, as in SPD. Ankh revival is
+	 * unaffected and still resets these counters, as in the mod.
+	 */
+	public static void vaultLive( Hero hero ) {
+		ArrayList<Buff> kept = new ArrayList<>();
+		for (Buff b : hero.buffs()) {
+			if (!b.revivePersists
+					&& (b instanceof Legion || b instanceof GrowingRage || b instanceof Arrowhead)) {
+				b.revivePersists = true;
+				kept.add( b );
+			}
+		}
+		hero.live();
+		for (Buff b : kept) {
+			b.revivePersists = false;
+		}
 	}
 
 	/**
