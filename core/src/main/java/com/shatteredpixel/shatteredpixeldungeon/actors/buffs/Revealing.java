@@ -23,15 +23,27 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 
+//Keeps the mob visible through fog of war while attached. See ChampionEnemy.isAlwaysVisible,
+// which Dungeon.observe and Level.updateFieldOfView consult.
 public class Revealing extends FlavourBuff {
 
-	@Override
-	public boolean attachTo(Char target) {
-		if (super.attachTo(target)) {
+	//only refresh vision when the mob is already part of the live level (not during level gen or save restore,
+	//where Dungeon.level may still be the previous level)
+	private void refreshVision( Char ch ) {
+		if ( ch instanceof Mob && Dungeon.level != null && Dungeon.hero != null
+				&& Dungeon.level.mobs.contains( ch ) ) {
 			Dungeon.observe();
-			GameScene.updateFog(target.pos, 2);
+			GameScene.updateFog( ch.pos, 2 );
+		}
+	}
+
+	@Override
+	public boolean attachTo( Char target ) {
+		if ( super.attachTo( target ) ) {
+			refreshVision( target );
 			return true;
 		}
 		return false;
@@ -39,8 +51,8 @@ public class Revealing extends FlavourBuff {
 
 	@Override
 	public void detach() {
+		Char ch = target;
 		super.detach();
-		Dungeon.observe();
-		GameScene.updateFog(target.pos, 2);
+		refreshVision( ch );
 	}
 }

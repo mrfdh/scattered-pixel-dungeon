@@ -69,8 +69,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 
-//TODO(tcpd-port T2.3/T3.C): implement DamageAmplificationBuff and AttackAmplificationBuff once T2.3 ports them
-public abstract class ChampionEnemy extends Buff {
+//The amplification interfaces are the mod's generic hooks. Char still calls meleeDamageFactor() and damageTakenFactor()
+// on ChampionEnemy buffs directly (T2.2), so the interface methods below must NOT also be summed by a generic
+// Char/Mob loop until T3.C replaces those direct loops (TODO(tcpd-port T3.C): drop the direct ChampionEnemy loops
+// in Char.attack/damage/incomingDOT when adding the generic AttackAmplificationBuff/DamageAmplificationBuff loops).
+public abstract class ChampionEnemy extends Buff implements DamageAmplificationBuff, AttackAmplificationBuff {
 
 	public static final int KILLS_TO_ELITE = 3;
 
@@ -179,7 +182,7 @@ public abstract class ChampionEnemy extends Buff {
 	}
 
 	public static boolean isAlwaysVisible( Mob m ) {
-		return m != null && (m.buff( Summoning.class ) != null || m.buff( EliteReveal.class ) != null);
+		return m != null && (m.buff( Summoning.class ) != null || m.buff( Revealing.class ) != null);
 	}
 
 	@Override
@@ -227,6 +230,16 @@ public abstract class ChampionEnemy extends Buff {
 
 	public boolean canAttackWithExtraReach( Char enemy ) {
 		return false;
+	}
+
+	@Override
+	public float damageMultiplier( Object source ) {
+		return damageTakenFactor();
+	}
+
+	@Override
+	public float damageFactor( float dmg ) {
+		return dmg * meleeDamageFactor();
 	}
 
 	public float meleeDamageFactor() {
@@ -347,7 +360,7 @@ public abstract class ChampionEnemy extends Buff {
 		}
 
 		if ( elite ) {
-			Buff.affect( m, EliteReveal.class, 2f );
+			Buff.affect( m, Revealing.class, 2f );
 		}
 	}
 
@@ -363,36 +376,6 @@ public abstract class ChampionEnemy extends Buff {
 			Dungeon.extraData.init();
 		}
 		return Dungeon.extraData.eliteChampionsDeck.get();
-	}
-
-	// Temporary 2-turn reveal for newly spawned Elite Champions
-	//TODO(tcpd-port T2.3/T3.E): supersede with Revealing buff once T2.3 ports it
-	public static class EliteReveal extends FlavourBuff {
-
-		//only refresh vision when the mob is already part of the live level (not during level gen or save restore,
-		//where Dungeon.level may still be the previous level)
-		private void refreshVision() {
-			if ( target instanceof Mob && Dungeon.level != null && Dungeon.hero != null
-					&& Dungeon.level.mobs.contains( target ) ) {
-				Dungeon.observe();
-				GameScene.updateFog( target.pos, 2 );
-			}
-		}
-
-		@Override
-		public boolean attachTo( Char target ) {
-			if ( super.attachTo( target ) ) {
-				refreshVision();
-				return true;
-			}
-			return false;
-		}
-
-		@Override
-		public void detach() {
-			super.detach();
-			refreshVision();
-		}
 	}
 
 	public static class NormalChampionsDeck extends Deck<Class<? extends ChampionEnemy>> {
@@ -1109,8 +1092,8 @@ public abstract class ChampionEnemy extends Buff {
 			Buff.prolong( enemy, Slow.class, 2f );
 		}
 
-		//TODO(tcpd-port T2.3/T3.C): extend TimescaleBuff once T2.3 ports it
-		public static class Acceleration extends FlavourBuff {
+		public static class Acceleration extends TimescaleBuff {
+			@Override
 			public float speedFactor() {
 				return 1.25f;
 			}
@@ -1125,8 +1108,7 @@ public abstract class ChampionEnemy extends Buff {
 			}
 		}
 
-		//TODO(tcpd-port T2.3/T3.C): extend TimescaleBuff once T2.3 ports it
-		public static class Sluggish extends FlavourBuff {
+		public static class Sluggish extends TimescaleBuff {
 			{
 				type = buffType.NEGATIVE;
 			}
@@ -1141,6 +1123,7 @@ public abstract class ChampionEnemy extends Buff {
 				icon.hardlight( 0, 1, 2 );
 			}
 
+			@Override
 			public float speedFactor() {
 				return 0.75f;
 			}

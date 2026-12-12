@@ -71,6 +71,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SnipersMark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Speed;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stamina;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimescaleBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
@@ -1191,12 +1192,10 @@ public abstract class Char extends Actor {
 		if (buff( Speed.class ) != null) {
 			timeScale *= 2.0f;
 		}
-		//TODO(tcpd-port T3.C): replace with TimescaleBuff loop once T2.3/T3.C ports TimescaleBuff
-		if (buff( ChampionEnemy.Timebending.Acceleration.class ) != null) {
-			timeScale *= 1.25f;
-		}
-		if (buff( ChampionEnemy.Timebending.Sluggish.class ) != null) {
-			timeScale *= 0.75f;
+		//TCPD: mod time-scaling buffs (champion Timebending, Godspeed, Insomnia, ...). Upstream's Slow, Chill and Speed above
+		// stay special-cased.
+		for (TimescaleBuff buff : buffs( TimescaleBuff.class )) {
+			timeScale *= buff.speedFactor();
 		}
 		
 		super.spend( time / timeScale );
