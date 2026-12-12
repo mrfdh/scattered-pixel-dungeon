@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -94,7 +95,14 @@ public class SacrificeRoom extends SpecialRoom {
 		Weapon.Enchantment curse = Weapon.Enchantment.randomCurse();
 
 		//if it isn't already cursed, give it a free upgrade
-		if (!prize.cursed){
+		boolean upgrade = !prize.cursed;
+		if (!upgrade && Challenges.CURSED.enabled()){
+			//CURSED forces randomWeapon() to curse every drop; preserve vanilla's uncursed-roll upgrade chance
+			Random.pushGenerator(Random.Long());
+			upgrade = Random.Float() >= 0.3f * ParchmentScrap.curseChanceMultiplier();
+			Random.popGenerator();
+		}
+		if (upgrade){
 			prize.upgrade();
 			//curse the weapon, unless it has a glyph
 			if (!prize.hasGoodEnchant()){

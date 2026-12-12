@@ -82,6 +82,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.BasisWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
@@ -134,7 +135,9 @@ public class VaultLevel extends CityLevel {
 		for (int i = 0; i < 4; i++){
 			addItemToSpawn(createEquipment(0));
 		}
-		addItemToSpawn(new Dart());
+		if (!Challenges.CHAOS_WIZARD.enabled()) {
+			addItemToSpawn(new Dart());
+		}
 		for (int i = 0; i < 5; i++){
 			addItemToSpawn(createConsumabe(0));
 		}
@@ -238,97 +241,127 @@ public class VaultLevel extends CityLevel {
 	// currently we're designing around a theoretical max of about 12 genereated from each tier, which is almost 2x the actual max
 	private HashSet<Class<? extends Item>> generatedClasses = new HashSet<>();
 
+	private Wand randomVaultWand(){
+		Generator.Category cat = Challenges.MOONSHINE_WANDS.enabled()
+				? Generator.Category.TRI_WAND
+				: Generator.Category.WAND;
+		Item loot;
+		int tries = 30;
+		do {
+			loot = Generator.randomUsingDefaults(cat);
+			tries--;
+		} while (loot instanceof WandOfRegrowth
+				|| loot instanceof WandOfTransfusion
+				|| loot instanceof WandOfCorruption
+				|| loot instanceof BasisWand
+				|| (tries > 0 && generatedClasses.contains(loot.getClass())));
+		generatedClasses.add(loot.getClass());
+		return (Wand) loot;
+	}
+
 	public void setupEquipmentAtTier(int lootTier){
 
 		ArrayList<Item> lootList = new ArrayList<>();
 
 		Item loot;
-		//first weapon (lower tier, more upgrades)
-		do {
-			switch (lootTier) {
-				default:
-				case 0:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
-					break;
-				case 1:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
-					break;
-				case 2:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T3);
-					break;
-				case 3:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T4);
-					break;
+		if (Challenges.CHAOS_WIZARD.enabled()) {
+			//replace weapon slots with an extra wand (with the higher-upgrade scaling of weapon 1)
+			Wand w = randomVaultWand();
+			if (lootTier == 0) { //always +0 at T0
+				w.level(lootTier);
+			} else {
+				w.level(lootTier+1);
 			}
-		//T2 weapon duplicates allowed, because so many can be generated
-		} while (lootTier > 1 && generatedClasses.contains(loot.getClass()));
-		generatedClasses.add(loot.getClass());
-		if (lootTier == 0) { //always +0 at T0
+			w.curCharges = w.maxCharges;
+			lootList.add(w);
+		} else {
+			//first weapon (lower tier, more upgrades)
+			do {
+				switch (lootTier) {
+					default:
+					case 0:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
+						break;
+					case 1:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
+						break;
+					case 2:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T3);
+						break;
+					case 3:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T4);
+						break;
+				}
+			//T2 weapon duplicates allowed, because so many can be generated
+			} while (lootTier > 1 && generatedClasses.contains(loot.getClass()));
+			generatedClasses.add(loot.getClass());
+			if (lootTier == 0) { //always +0 at T0
+				loot.level(lootTier);
+			} else {
+				loot.level(lootTier+1);
+			}
+			if (Random.Int(3) >= lootTier) {
+				((Weapon) loot).enchant(null);
+			} else {
+				((Weapon) loot).enchant();
+			}
+			lootList.add(loot);
+
+			//second weapon (higher tier, fewer upgrades)
+			do {
+				switch (lootTier) {
+					default:
+					case 0:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
+						break;
+					case 1:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T3);
+						break;
+					case 2:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T4);
+						break;
+					case 3:
+						loot = Generator.randomUsingDefaults(Generator.Category.WEP_T5);
+						break;
+				}
+			//T2 weapon duplicates allowed, because so many can be generated
+			} while (lootTier > 0 && generatedClasses.contains(loot.getClass()));
+			generatedClasses.add(loot.getClass());
 			loot.level(lootTier);
-		} else {
-			loot.level(lootTier+1);
-		}
-		if (Random.Int(3) >= lootTier) {
-			((Weapon) loot).enchant(null);
-		} else {
-			((Weapon) loot).enchant();
-		}
-		lootList.add(loot);
-
-		//second weapon (higher tier, fewer upgrades)
-		do {
-			switch (lootTier) {
-				default:
-				case 0:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
-					break;
-				case 1:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T3);
-					break;
-				case 2:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T4);
-					break;
-				case 3:
-					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T5);
-					break;
+			if (Random.Int(3) >= lootTier) {
+				((Weapon) loot).enchant(null);
+			} else {
+				((Weapon) loot).enchant();
 			}
-		//T2 weapon duplicates allowed, because so many can be generated
-		} while (lootTier > 0 && generatedClasses.contains(loot.getClass()));
-		generatedClasses.add(loot.getClass());
-		loot.level(lootTier);
-		if (Random.Int(3) >= lootTier) {
-			((Weapon) loot).enchant(null);
-		} else {
-			((Weapon) loot).enchant();
-		}
-		lootList.add(loot);
+			lootList.add(loot);
 
-		//missile weapon (same level/tiering as 2nd weapon)
-		do {
-			switch (lootTier) {
-				default:
-				case 0:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T2);
-					break;
-				case 1:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T3);
-					break;
-				case 2:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T4);
-					break;
-				case 3:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T5);
-					break;
+			//missile weapon (same level/tiering as 2nd weapon)
+			do {
+				switch (lootTier) {
+					default:
+					case 0:
+						loot = Generator.randomUsingDefaults(Generator.Category.MIS_T2);
+						break;
+					case 1:
+						loot = Generator.randomUsingDefaults(Generator.Category.MIS_T3);
+						break;
+					case 2:
+						loot = Generator.randomUsingDefaults(Generator.Category.MIS_T4);
+						break;
+					case 3:
+						loot = Generator.randomUsingDefaults(Generator.Category.MIS_T5);
+						break;
+				}
+			} while (generatedClasses.contains(loot.getClass()));
+			generatedClasses.add(loot.getClass());
+			loot.level(lootTier);
+			if (Random.Int(3) >= lootTier) {
+				((Weapon) loot).enchant(null);
+			} else {
+				((Weapon) loot).enchant();
 			}
-		} while (generatedClasses.contains(loot.getClass()));
-		generatedClasses.add(loot.getClass());
-		loot.level(lootTier);
-		if (Random.Int(3) >= lootTier) {
-			((Weapon) loot).enchant(null);
-		} else {
-			((Weapon) loot).enchant();
+			lootList.add(loot);
 		}
-		lootList.add(loot);
 
 		//armor (same level/tiering as 2nd weapon)
 		switch (lootTier) {
@@ -357,20 +390,21 @@ public class VaultLevel extends CityLevel {
 		lootList.add(loot);
 
 		//wand (some wands are banned)
-		do {
-			loot = Generator.randomUsingDefaults(Generator.Category.WAND);
-		} while (generatedClasses.contains(loot.getClass()) || loot instanceof WandOfRegrowth
-				|| loot instanceof WandOfTransfusion || loot instanceof WandOfCorruption);
-		generatedClasses.add(loot.getClass());
+		loot = randomVaultWand();
 		loot.level(lootTier);
 		((Wand)loot).curCharges = ((Wand)loot).maxCharges;
 		lootList.add(loot);
 
 		//ring (some rings are banned)
+		int ringTries = 30;
 		do {
 			loot = Generator.randomUsingDefaults(Generator.Category.RING);
-		} while (generatedClasses.contains(loot.getClass()) || loot instanceof RingOfWealth
-				|| loot instanceof RingOfMight || loot instanceof RingOfForce);
+			ringTries--;
+		} while (loot instanceof RingOfWealth
+				|| loot instanceof RingOfMight
+				|| loot instanceof RingOfForce
+				|| Challenges.isItemBlocked(loot)
+				|| (ringTries > 0 && generatedClasses.contains(loot.getClass())));
 		generatedClasses.add(loot.getClass());
 		loot.level(lootTier);
 		lootList.add(loot);
@@ -414,14 +448,14 @@ public class VaultLevel extends CityLevel {
 		Item loot = equipmentLoot[lootTier][idx];
 		equipmentLoot[lootTier][idx] = null;
 
-		loot.cursed = false;
+		//temporary vault equipment isn't cursed by CURSED so players can swap tiers; permanent reward is cursed on exit
+		loot.cursed = loot instanceof Wand && Challenges.CHAOS_WIZARD.enabled();
 		if (loot instanceof Ring){
 			//rings in the vault get 20% of ID for each defeated enemy. See Mob.destroy()
 			loot.levelKnown = loot.cursedKnown = true;
 		} else {
 			loot.identify(false);
 		}
-		Challenges.enforceCursed(loot, true, false);
 
 		return loot;
 	}
@@ -571,6 +605,11 @@ public class VaultLevel extends CityLevel {
 	//important to try and preserve mobs that can't spawn in a certain place (e.g. corridors)
 	public void returnMob( Class<?extends Mob> cls){
 		mobsToSpawn.add(0, cls);
+	}
+
+	@Override
+	public int mobLimit() {
+		return 0;
 	}
 
 	@Override

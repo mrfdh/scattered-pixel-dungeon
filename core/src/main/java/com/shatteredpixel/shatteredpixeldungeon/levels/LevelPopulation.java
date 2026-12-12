@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WellWater;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
@@ -228,7 +229,7 @@ public final class LevelPopulation {
 
 	/** EXTERMINATION: the enemies added by the initial population must all be killed */
 	static void markExterminators( Level level, Set<Mob> presentBefore ) {
-		if (!Challenges.EXTERMINATION.enabled()) return;
+		if (!Challenges.EXTERMINATION.enabled() || level instanceof VaultLevel) return;
 		for (Mob mob : level.mobs) {
 			if (mob.alignment == Char.Alignment.ENEMY && !presentBefore.contains( mob )) {
 				Buff.affect( mob, Extermination.class );
@@ -315,7 +316,8 @@ public final class LevelPopulation {
 
 		Iterator<Blob> it = level.blobs.values().iterator();
 		while (it.hasNext()) {
-			if (it.next() instanceof WellWater) {
+			Blob blob = it.next();
+			if (blob instanceof WellWater || blob instanceof SacrificialFire) {
 				it.remove();
 			}
 		}

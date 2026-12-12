@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
@@ -61,6 +62,7 @@ public final class MobResurrection {
 
 	/** @return how many times this mob may come back to life */
 	public static int maxLevel( Mob mob ) {
+		if ( Dungeon.level instanceof VaultLevel ) return 0;
 		return Challenges.maxAscension( mob );
 	}
 

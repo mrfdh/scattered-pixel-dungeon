@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -28,11 +29,17 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.BasisWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
@@ -72,23 +79,35 @@ public class VaultMirror extends NPC {
 			switch (cls) {
 				case WARRIOR:
 					reward = new BrokenSeal().upgrade().identify(false);
-					((BrokenSeal)reward).setGlyph(Armor.Glyph.random());
+					((BrokenSeal)reward).setGlyph(Challenges.CURSE_ENCHANT.enabled() ? Armor.Glyph.randomCurse() : Armor.Glyph.random());
 					break;
 				case MAGE:
-					reward = new MagesStaff().upgrade(3).identify(false);
-					((MagesStaff)reward).enchant();
+					if (Challenges.CHAOS_WIZARD.enabled()) {
+						reward = createChaosWizardReward();
+					} else {
+						reward = new MagesStaff().upgrade(3).identify(false);
+						((MagesStaff)reward).enchant();
+					}
 					break;
 				case ROGUE:
 					reward = new CloakOfShadows().upgrade(8).identify(false);
 					((CloakOfShadows) reward).directCharge(8);
 					break;
 				case HUNTRESS:
-					reward = new SpiritBow().identify(false);
-					((SpiritBow)reward).enchant();
+					if (Challenges.CHAOS_WIZARD.enabled()) {
+						reward = createChaosWizardReward();
+					} else {
+						reward = new SpiritBow().identify(false);
+						((SpiritBow)reward).enchant();
+					}
 					break;
 				case DUELIST:
-					reward = new MirrorSword().upgrade(3).identify(false);
-					((MeleeWeapon)reward).enchant();
+					if (Challenges.CHAOS_WIZARD.enabled()) {
+						reward = createChaosWizardReward();
+					} else {
+						reward = new MirrorSword().upgrade(3).identify(false);
+						((MeleeWeapon)reward).enchant();
+					}
 					break;
 				case CLERIC:
 					reward = new HolyTome().upgrade(8).identify(false);
@@ -96,6 +115,24 @@ public class VaultMirror extends NPC {
 					break;
 			}
 		Random.popGenerator();
+	}
+
+	private static Wand createChaosWizardReward(){
+		Generator.Category cat = Challenges.MOONSHINE_WANDS.enabled()
+				? Generator.Category.TRI_WAND
+				: Generator.Category.WAND;
+		Wand w;
+		do {
+			w = (Wand) Generator.randomUsingDefaults(cat);
+		} while (w instanceof WandOfRegrowth
+				|| w instanceof WandOfTransfusion
+				|| w instanceof WandOfCorruption
+				|| w instanceof BasisWand);
+		w.level(3);
+		w.cursed = true;
+		w.identify(false);
+		w.curCharges = w.maxCharges;
+		return w;
 	}
 
 	@Override

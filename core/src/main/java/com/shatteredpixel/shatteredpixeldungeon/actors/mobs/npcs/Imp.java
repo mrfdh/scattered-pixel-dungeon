@@ -318,12 +318,17 @@ public class Imp extends NPC {
 				mirrorUsed = false;
 
 				rewardOptions.clear();
-				Item artif = Generator.randomArtifact();
+				Item artif;
+				do {
+					artif = Generator.randomArtifact();
+				} while (artif != null && Challenges.isItemBlocked(artif));
 				//generate a ring instead
 				if (artif != null){
 					((Artifact)artif.identify(false)).transferUpgrade(5);
 				} else {
-					artif = Generator.random(Generator.Category.RING);
+					do {
+						artif = Generator.random(Generator.Category.RING);
+					} while (Challenges.isItemBlocked(artif));
 					//we delay the ID on rings until the boss is defeated
 					artif.level(Random.IntRange(2, 4));
 				}
@@ -332,12 +337,16 @@ public class Imp extends NPC {
 				Item ring;
 				do {
 					ring = Generator.random(Generator.Category.RING);
-				} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
+				} while (ring.getClass() == artif.getClass() || Challenges.isItemBlocked(ring)); //rare cases of the same kind of ring twice
 				//we delay the ID on rings until the boss is defeated
 				ring.level(Random.IntRange(2, 4));
 				rewardOptions.add(ring);
 
-				if (Random.Int(2) == 0) {
+				Generator.Category wandCat = Challenges.MOONSHINE_WANDS.enabled() ? Generator.Category.TRI_WAND : Generator.Category.WAND;
+				if (Challenges.CHAOS_WIZARD.enabled()) {
+					rewardOptions.add(randomVaultRewardWand(wandCat, Random.IntRange(2, 4)));
+					rewardOptions.add(randomVaultRewardWand(wandCat, Random.IntRange(3, 5)));
+				} else if (Random.Int(2) == 0) {
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant().identify(false).level(Random.IntRange(2, 4)));
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.MIS_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
 				} else {
@@ -345,18 +354,39 @@ public class Imp extends NPC {
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
 				}
 				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2, 4)));
-				Wand w = (Wand) Generator.random(Generator.Category.WAND);
-				w.identify(false).level(Random.IntRange(2, 4));
-				w.curCharges = w.maxCharges;
-				rewardOptions.add(w);
+				rewardOptions.add(randomVaultRewardWand(wandCat, Random.IntRange(2, 4)));
 
 				for (Item i : rewardOptions){
-					i.cursed = false;
+					i.cursed = i instanceof Wand && Challenges.CHAOS_WIZARD.enabled();
 					Challenges.enforceCursed(i, true, false);
 				}
 			}
 
 			return rooms;
+		}
+
+		private static Wand randomVaultRewardWand( Generator.Category wandCat, int level ) {
+			Wand w;
+			int tries = 20;
+			ArrayList<Item> toUndo = new ArrayList<>();
+			do {
+				w = (Wand) Generator.random(wandCat);
+				boolean dup = false;
+				for (Item existing : rewardOptions) {
+					if (existing.getClass() == w.getClass()) {
+						dup = true;
+						break;
+					}
+				}
+				if (!dup || --tries <= 0) break;
+				toUndo.add(w);
+			} while (true);
+			for (Item i : toUndo) {
+				Generator.undoDrop(i);
+			}
+			w.identify(false).level(level);
+			w.curCharges = w.maxCharges;
+			return w;
 		}
 
 		public static boolean given(){
