@@ -118,6 +118,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.spells.TelekineticGrab;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.UnstableSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.WildEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.BasisWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
@@ -217,7 +218,12 @@ public enum Catalog {
 		GLYPHS.addItems(Armor.Glyph.rare);
 		GLYPHS.addItems(Armor.Glyph.curses);
 
-		WANDS.addItems(Generator.Category.WAND.classes);
+		// TCPD (T5.2g): leave BasisWand out of the permanent wand catalog so 100% completion doesn't require MOONSHINE_WANDS
+		for (Class<?> wandCls : Generator.Category.WAND.classes) {
+			if (wandCls != BasisWand.class) {
+				WANDS.addItems(wandCls);
+			}
+		}
 
 		RINGS.addItems(Generator.Category.RING.classes);
 
