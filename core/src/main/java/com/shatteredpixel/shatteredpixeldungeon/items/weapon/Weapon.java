@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
@@ -55,6 +56,24 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Pressurized;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Sacrificial;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Wayward;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Wondrous;
+// TCPD (T2.3)
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Abyssal;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.BetterDisplacing;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.BetterWayward;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Catastrophic;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Destabilizing;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Erratic;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Legendary;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Possessed;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Reborn;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Sapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Sawing;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Temporal;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Timebending;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Trapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Universal;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Wide;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Zealot;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blooming;
@@ -84,9 +103,13 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
+import com.watabou.utils.function.Predicate;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 abstract public class Weapon extends KindOfWeapon {
 
@@ -296,6 +319,8 @@ abstract public class Weapon extends KindOfWeapon {
 
 		float ACC = this.ACC;
 
+		if (hasEnchant( BetterWayward.class, owner )) return 0; // TCPD (T2.3)
+
 		if (owner.buff(Wayward.WaywardBuff.class) != null && enchantment instanceof Wayward){
 			ACC /= 5;
 		}
@@ -303,6 +328,15 @@ abstract public class Weapon extends KindOfWeapon {
 		return encumbrance > 0 ? (float)(ACC / Math.pow( 1.5, encumbrance )) : ACC;
 	}
 	
+	// TCPD (T2.3)
+	@Override
+	public int damageRoll( Char owner ) {
+		if (hasEnchant( Zealot.class, owner )) {
+			return max();
+		}
+		return super.damageRoll( owner );
+	}
+
 	@Override
 	public float delayFactor( Char owner ) {
 		return baseDelay(owner) * (1f/speedMultiplier(owner));
@@ -451,9 +485,33 @@ abstract public class Weapon extends KindOfWeapon {
 		return this;
 	}
 	
+	// TCPD (T2.3): enchantments can have equip-time effects (e.g. BuffEnchantment)
+	@Override
+	public void activate( Char ch ) {
+		super.activate( ch );
+		if (enchantment != null) enchantment.activate( ch );
+	}
+
+	public void deactivate( Char ch ) {
+		if (enchantment != null) enchantment.deactivate( ch );
+	}
+
+	@Override
+	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
+		if (super.doUnequip( hero, collect, single )) {
+			deactivate( hero );
+			return true;
+		}
+		return false;
+	}
+
 	public Weapon enchant( Enchantment ench ) {
 		if (ench == null || !ench.curse()) curseInfusionBonus = false;
+		// TCPD (T2.3)
+		boolean equipped = Dungeon.hero != null && isEquipped( Dungeon.hero );
+		if (equipped && enchantment != null) enchantment.deactivate( Dungeon.hero );
 		enchantment = ench;
+		if (equipped && enchantment != null) enchantment.activate( Dungeon.hero );
 		updateQuickslot();
 		if (ench != null && isIdentified() && Dungeon.hero != null
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
@@ -472,6 +530,10 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
+		// TCPD (T2.3): Universal curse acts as a set of enchantments
+		if (enchantment instanceof Universal && type != Universal.class) {
+			return ((Universal) enchantment).hasEnchant( type, owner );
+		}
 		if (owner.buff(MagicImmune.class) != null) {
 			return false;
 		} else if (enchantment != null
@@ -492,6 +554,18 @@ abstract public class Weapon extends KindOfWeapon {
 		}
 	}
 	
+	// TCPD (T2.3)
+	@SuppressWarnings("unchecked")
+	public <T extends Enchantment> T getEnchant( Class<? extends T> type ) {
+		if (enchantment instanceof Universal && type != Universal.class) {
+			return ((Universal) enchantment).getEnchant( type );
+		}
+		if (enchantment != null && enchantment.getClass() == type) {
+			return (T) enchantment;
+		}
+		return null;
+	}
+
 	//these are not used to process specific enchant effects, so magic immune doesn't affect them
 	public boolean hasGoodEnchant(){
 		return enchantment != null && !enchantment.curse();
@@ -538,6 +612,51 @@ abstract public class Weapon extends KindOfWeapon {
 				Annoying.class, Displacing.class, Dazzling.class, Explosive.class, Friendly.class,
 				Polarized.class, Pressurized.class, Sacrificial.class, Wayward.class, Wondrous.class
 		};
+
+		// TCPD (T2.3): stronger curses, wired to the CURSE_ENCHANT challenge by T3.A
+		public static final Class<?>[] betterCurses = new Class<?>[]{
+				Abyssal.class, BetterDisplacing.class,
+				BetterWayward.class, Catastrophic.class, Destabilizing.class,
+				Erratic.class, Legendary.class, Possessed.class,
+				Reborn.class, Sapping.class, Sawing.class,
+				Temporal.class, Timebending.class, Trapping.class,
+				Universal.class, Wide.class, Zealot.class,
+		};
+
+		// TCPD (T2.3): called when the owner of the weapon is equipped / unequipped
+		public void activate( Char ch ) {
+		}
+
+		public void deactivate( Char ch ) {
+		}
+
+		public int levelBonus() {
+			return 0;
+		}
+
+		public int tierBonus() {
+			return 0;
+		}
+
+		public static Set<Char> getValidTargetsInFov( Char attacker, Weapon wep ) {
+			return getValidTargetsInFov( attacker, ( c ) -> wep.canReach( attacker, c.pos ) );
+		}
+
+		public static Set<Char> getValidTargetsInFov( Char attacker, Predicate<Char> validator ) {
+			HashSet<Char> chars = new HashSet<>();
+			boolean[] fov = attacker.fieldOfView;
+			if (fov == null || fov.length != Dungeon.level.length()) {
+				fov = new boolean[Dungeon.level.length()];
+				Dungeon.level.updateFieldOfView( attacker, fov );
+			}
+			for (Char ch : Actor.chars()) {
+				if (ch == attacker || ch.pos < 0 || ch.pos >= fov.length || !fov[ch.pos] || ch.invisible > 0) continue;
+				if (validator.test( ch ) && Actor.findChar( ch.pos ) == ch) {
+					chars.add( ch );
+				}
+			}
+			return chars;
+		}
 			
 		public abstract int proc( Weapon weapon, Char attacker, Char defender, int damage );
 
@@ -654,8 +773,13 @@ abstract public class Weapon extends KindOfWeapon {
 
 		@SuppressWarnings("unchecked")
 		public static Enchantment randomCurse( Class<? extends Enchantment> ... toIgnore ){
+			return randomCurse(Arrays.asList(toIgnore));
+		}
+
+		// TCPD (T2.3)
+		public static Enchantment randomCurse( Collection<Class<? extends Enchantment>> toIgnore ){
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(curses));
-			enchants.removeAll(Arrays.asList(toIgnore));
+			enchants.removeAll(toIgnore);
 			if (enchants.isEmpty()) {
 				return random();
 			} else {

@@ -43,9 +43,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Explosive;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Erratic;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -191,6 +193,15 @@ abstract public class MissileWeapon extends Weapon {
 	@Override
 	public int throwPos(Hero user, int dst) {
 
+		// TCPD (T2.3): Erratic curse randomises the target among all valid targets in view
+		if (hasEnchant(Erratic.class, user)) {
+			boolean projectingTarget = hasEffectiveEnchant(Projecting.class, user);
+			java.util.Set<Char> targets = Enchantment.getValidTargetsInFov(user, (ch) -> targetValid(user, ch.pos, projectingTarget));
+			if (!targets.isEmpty()) {
+				dst = Random.element(targets).pos;
+			}
+		}
+
 		int projecting = 0;
 		if (hasEnchant(Projecting.class, user)){
 			projecting += 4;
@@ -209,6 +220,27 @@ abstract public class MissileWeapon extends Weapon {
 		} else {
 			return super.throwPos(user, dst);
 		}
+	}
+
+	// TCPD (T2.3): enchantment check that includes the bow's enchantment shared through the talent
+	public boolean hasEffectiveEnchant(Class<? extends Enchantment> enchantment, Char user){
+		boolean enchanted = hasEnchant(enchantment, user);
+		if (!enchanted && user instanceof Hero && !(this instanceof SpiritBow.SpiritArrow)
+				&& Random.Int(3) < ((Hero) user).pointsInTalent(Talent.SHARED_ENCHANTMENT)){
+			SpiritBow bow = Dungeon.hero.belongings.getItem(SpiritBow.class);
+			if (bow != null && bow.hasEnchant(enchantment, user)) {
+				enchanted = true;
+			}
+		}
+		return enchanted;
+	}
+
+	public boolean targetValid(Char user, int target, boolean projecting){
+		if (projecting && (Dungeon.level.passable[target] || Dungeon.level.avoid[target])
+				&& Dungeon.level.distance(user.pos, target) <= 4) {
+			return true;
+		}
+		return new Ballistica(user.pos, target, Ballistica.PROJECTILE).collisionPos == target;
 	}
 
 	@Override
