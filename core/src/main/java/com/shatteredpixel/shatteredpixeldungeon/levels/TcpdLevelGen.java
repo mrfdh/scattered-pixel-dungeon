@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.watabou.utils.Point;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.NoReward;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -102,6 +106,34 @@ public class TcpdLevelGen {
 		if (keptDepth == Dungeon.depth) result.addAll(keptRooms);
 		keptRooms.clear();
 		return result;
+	}
+
+	//how many mobs a room which places its own should have, given mob count challenges
+	public static int roomMobs( int base ){
+		float mult = Challenges.nMobsMultiplier();
+		if (mult == 1f) return base;
+		return (int)Math.max(base * Math.sqrt(mult), base + mult - 1);
+	}
+
+	public interface MobMaker {
+		Mob make();
+	}
+
+	//Places additional room mobs on the given cells, in order.
+	// Only the first 'rewarded' of them give the usual drops and exp.
+	public static void addRoomMobs( Level level, ArrayList<Point> cells, int amount, int rewarded, MobMaker maker ){
+		for (int i = 0; i < cells.size() && amount > 0; i++){
+			int cell = level.pointToCell(cells.get(i));
+			if (level.findMob(cell) != null) continue;
+
+			Mob mob = maker.make();
+			mob.pos = cell;
+			level.mobs.add(mob);
+			amount--;
+			if (rewarded-- <= 0){
+				Buff.affect(mob, NoReward.class);
+			}
+		}
 	}
 
 	//extra food (and torches, etc.) to go with bigger floors

@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import java.util.Collections;
+import java.util.ArrayList;
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
@@ -70,5 +73,20 @@ public class StatueRoom extends SpecialRoom {
 		Statue statue = Statue.random();
 		statue.pos = cx + cy * level.width();
 		level.mobs.add( statue );
+
+		//Mod: mob count challenges, extra statues gather around the first
+		int nStatues = TcpdLevelGen.roomMobs(1);
+		if (nStatues > 1){
+			ArrayList<Point> cells = new ArrayList<>();
+			for (Point p : getPoints()){
+				if (level.map[level.pointToCell(p)] == Terrain.EMPTY) cells.add(p);
+			}
+			final int x = cx, y = cy;
+			Collections.sort(cells, (a, b) ->
+					((a.x-x)*(a.x-x) + (a.y-y)*(a.y-y)) - ((b.x-x)*(b.x-x) + (b.y-y)*(b.y-y)));
+			//1 statue in every 8 drops its weapon
+			int rewarded = (int)Math.ceil(nStatues/8f) - 1;
+			TcpdLevelGen.addRoomMobs(level, cells, nStatues - 1, rewarded, Statue::random);
+		}
 	}
 }

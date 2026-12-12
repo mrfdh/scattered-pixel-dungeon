@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Patch;
 import com.watabou.utils.BArray;
@@ -40,8 +41,15 @@ public abstract class PatchRoom extends StandardRoom {
 	protected void setupPatch(Level level){
 
 		int attempts = 0;
+		float fill = fill();
+		//Mod: enlarged rooms can push fill rates out of range, and make paths much harder to find
+		int maxAttempts = 100;
+		if (TcpdLevelGen.roomSizeMult() != 1){
+			fill = Math.abs(fill);
+			while (fill > 0.9f) fill /= 1.5f;
+			maxAttempts = 10;
+		}
 		if (ensurePath()){
-			float fill = fill();
 			PathFinder.setMapSize(width()-2, height()-2);
 			boolean valid;
 			do {
@@ -77,14 +85,14 @@ public abstract class PatchRoom extends StandardRoom {
 					}
 				}
 				attempts++;
-				if (attempts > 100){
+				if (attempts > maxAttempts){
 					fill -= 0.01f;
 					attempts = 0;
 				}
 			} while (!valid);
 			PathFinder.setMapSize(level.width(), level.height());
 		} else {
-			patch = Patch.generate(width()-2, height()-2, fill(), clustering(), true);
+			patch = Patch.generate(width()-2, height()-2, fill, clustering(), true);
 		}
 		if (cleanEdges()){
 			cleanDiagonalEdges();

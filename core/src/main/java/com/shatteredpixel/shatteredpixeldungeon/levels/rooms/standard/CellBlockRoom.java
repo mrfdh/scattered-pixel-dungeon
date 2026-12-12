@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.TcpdLevelGen;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -45,6 +46,11 @@ public class CellBlockRoom extends StandardRoom {
 
 		int rows = (internal.width() - 1)/3;
 		int cols = (internal.height() - 1)/3;
+		//Mod: enlarged cell blocks have bigger cells, rather than more of them
+		if (TcpdLevelGen.roomSizeMult() != 1){
+			rows = Math.min(rows, 3);
+			cols = Math.min(cols, 3);
+		}
 
 		if (internal.height() == 11) cols--;
 		if (internal.width() == 11) rows--;
