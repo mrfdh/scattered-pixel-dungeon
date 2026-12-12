@@ -26,6 +26,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 public class Extermination extends Buff {
 	{
 		type = buffType.NEUTRAL;
+		//survives resurrection, and is copied along with other persistent buffs when a mob splits
+		revivePersists = true;
 	}
 
 	@Override

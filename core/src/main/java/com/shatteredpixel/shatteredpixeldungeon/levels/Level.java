@@ -47,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PinCushion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Shadows;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stacking;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -149,7 +150,7 @@ public abstract class Level implements Bundlable {
 	protected int height;
 	protected int length;
 	
-	protected static final float TIME_TO_RESPAWN	= 50;
+	public static final float TIME_TO_RESPAWN	= 50;
 
 	public int version;
 	
@@ -760,6 +761,9 @@ public abstract class Level implements Bundlable {
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (mob.alignment == Char.Alignment.ENEMY && !mob.properties().contains(Char.Property.MINIBOSS)) {
 				count += mob.spawningWeight();
+				//STACKING: the mobs still waiting in a stack count too
+				Stacking stack = mob.buff(Stacking.class);
+				if (stack != null) count += stack.count;
 			}
 		}
 		return Math.round(count);
@@ -779,7 +783,7 @@ public abstract class Level implements Bundlable {
 	public Actor addRespawner() {
 		if (respawner == null){
 			respawner = new MobSpawner();
-			Actor.addDelayed(respawner, respawnCooldown());
+			Actor.addDelayed(respawner, respawner.initialDelay());
 		} else {
 			Actor.add(respawner);
 			if (respawner.cooldown() > respawnCooldown()){
@@ -790,9 +794,13 @@ public abstract class Level implements Bundlable {
 	}
 
 	public float respawnCooldown(){
+		//RESURRECTION: a replacement arrives at once
+		if (Challenges.RESURRECTION.enabled()){
+			return 1;
+		}
 		float cooldown;
 		if (Statistics.amuletObtained){
-			if (Dungeon.depth == 1){
+			if (Dungeon.isFirstLevel()){
 				//very fast spawns on floor 1! 0/2/4/6/8/10/12, etc.
 				cooldown = (Dungeon.level.mobCount()) * (TIME_TO_RESPAWN / 25f);
 			} else {
@@ -808,6 +816,11 @@ public abstract class Level implements Bundlable {
 	}
 
 	public boolean spawnMob(int disLimit){
+		return trySpawnMob(disLimit) != null;
+	}
+
+	//returns the mob which was spawned, or null if there was nowhere to put it
+	public Mob trySpawnMob(int disLimit){
 		PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.or(passable, avoid, null));
 
 		Mob mob = createMob();
@@ -827,9 +840,9 @@ public abstract class Level implements Bundlable {
 			if (!mob.buffs(ChampionEnemy.class).isEmpty()){
 				GLog.w(Messages.get(ChampionEnemy.class, "warn"));
 			}
-			return true;
+			return mob;
 		} else {
-			return false;
+			return null;
 		}
 	}
 	

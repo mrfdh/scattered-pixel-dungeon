@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GreaterHaste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.InsomniaSlowdown;
@@ -1097,8 +1098,14 @@ public abstract class Mob extends Char {
 	@Override
 	public void die( Object cause ) {
 
-		if (MobChallengeHooks.onBeforeMobDie(this, cause)) {
+		if (MobChallengeHooks.onBeforeMobDie(this, cause)
+				|| MobResurrection.tryResurrect(this, cause)) {
 			return;
+		}
+
+		//EXTERMINATION: this mob is still in the level's list, so it counts itself
+		if (buff(Extermination.class) != null && Challenges.checkExterminators() <= 1) {
+			GameScene.levelCleared();
 		}
 
 		if (cause == Chasm.class){
