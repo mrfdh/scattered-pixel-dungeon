@@ -22,7 +22,11 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BodyForm;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
@@ -64,10 +68,21 @@ public class Erratic extends Weapon.Enchantment {
 	}
 
 	public static Char switchEnemy( Hero owner, Char curTarget ) {
-		if ( !(owner.belongings.weapon() instanceof Weapon) ||
-				!((Weapon) owner.belongings.weapon()).hasEnchant( Erratic.class, owner ) )
+		if ( RingOfForce.fightingUnarmed( owner ) && !RingOfForce.unarmedGetsWeaponEnchantment( owner ) ) {
+			if ( owner.buff( MagicImmune.class ) == null ) {
+				BodyForm.BodyFormBuff bodyForm = owner.buff( BodyForm.BodyFormBuff.class );
+				if ( bodyForm != null && bodyForm.enchant() instanceof Erratic ) {
+					return Misc.or( Random.element( getValidTargetsInFov( owner, owner::canAttack ) ), curTarget );
+				}
+			}
 			return curTarget;
-		Weapon wep = (Weapon) owner.belongings.weapon();
+		}
+		KindOfWeapon attacking = owner.belongings.attackingWeapon();
+		if ( !(attacking instanceof Weapon) ||
+				attacking instanceof MissileWeapon ||
+				!((Weapon) attacking).hasEnchant( Erratic.class, owner ) )
+			return curTarget;
+		Weapon wep = (Weapon) attacking;
 		return Misc.or( Random.element( getValidTargetsInFov( owner, wep ) ), curTarget );
 	}
 

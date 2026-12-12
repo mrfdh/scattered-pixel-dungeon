@@ -423,3 +423,8 @@ The mod never saw the Cleric, so these are new rules, not ports.
 
 - **CHAOS_WIZARD and the blacksmith `Pickaxe`:** the pickaxe is exempt from the weapon block (mining only needs it in the backpack), but it cannot be equipped or used for its weapon ability under CHAOS_WIZARD, and Scroll of Transmutation refuses it (every other weapon is blocked, so `changeWeapon()` would loop).
 - **`ElementalStrike` with a mod challenged curse:** uses the generic unenchanted cone and a "cursed" description; no per-curse effects were invented.
+
+## T5.2c (CURSE_ENCHANT weapon curses vs upstream-new attack paths)
+
+- **`Possessed` vs manual weapon abilities & `Smite` (a-F22, Option A):** kept `Possessed.proc()` zeroing manual Duelist weapon abilities and Paladin `Smite` and imposing the 5-turn weapon `Delay`, matching original `tcpd/master` intent (where manual Gladiator `Combo` and `SpiritBow` shots were also zeroed and delayed). Updated `Possessed.heroAct()` to also wake targets and trigger autonomous attacks for Champion's `secondWep` (sharing `Delay`/`Ready` so instant weapon swapping cannot bypass the 5-turn ban) and guarded `getPossessed()` for Cleric `BodyForm`.
+- **`BetterWayward` vs Sniper's damage-augmented `sniperSpecial` (a-F04):** preserved `tcpd/master` behaviour where `SpiritBow.SpiritArrow` with `sniperSpecial && augment == DAMAGE` keeps its guaranteed hit, while restoring `Hero.attackSkill() == 0` for all other `BetterWayward` attacks (fixing upstream v3.2's `Math.max(1, ...)` clamp, Duelist weapon abilities, `Flail` spin, `Crossbow` charged shot and darts, Cleric `Smite`, `ElementalStrike`, `BrawlersStance`, Empowered `Flurry`, and `BodyForm`).

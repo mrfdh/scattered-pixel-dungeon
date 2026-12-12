@@ -142,6 +142,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.ChallengedCurseHooks;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Erratic;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Legendary;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Possessed;
@@ -515,7 +516,7 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
-		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
+		boolean result = ChallengedCurseHooks.heroAttack(this, enemy, dmgMulti, dmgBonus, accMulti, super::attack); // TCPD (T5.2c)
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
 				buff(Talent.PreciseAssaultTracker.class).detach();
@@ -577,11 +578,13 @@ public class Hero extends Char {
 			accuracy *= 1.50f;
 		}
 		
+		int skill;
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
+			skill = Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
 		} else {
-			return Math.max(1, Math.round(attackSkill * accuracy));
+			skill = Math.max(1, Math.round(attackSkill * accuracy));
 		}
+		return ChallengedCurseHooks.attackSkill(this, wep, skill); // TCPD (T5.2c)
 	}
 	
 	@Override

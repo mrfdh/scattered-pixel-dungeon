@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.BetterWayward;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -75,7 +76,7 @@ public class Crossbow extends MeleeWeapon {
 					return true;
 				}
 			});
-			return Float.POSITIVE_INFINITY;
+			return hasEnchant(BetterWayward.class, owner) ? 0f : Float.POSITIVE_INFINITY; // TCPD (T5.2c)
 		} else {
 			return super.accuracyFactor(owner, target);
 		}
