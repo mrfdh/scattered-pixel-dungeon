@@ -54,7 +54,7 @@ public class Fadeleaf extends Plant {
 
 				Level.beforeTransition();
 				InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-				InterlevelScene.returnDepth = Math.max(1, (Dungeon.depth - 1));
+				InterlevelScene.returnDepth = Dungeon.levelPack.prevOrFirstDepth(Dungeon.depth);
 				InterlevelScene.returnBranch = 0;
 				InterlevelScene.returnPos = -2;
 				Game.switchScene( InterlevelScene.class );

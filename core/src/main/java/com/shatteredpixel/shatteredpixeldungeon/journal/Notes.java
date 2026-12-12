@@ -96,6 +96,8 @@ public class Notes {
 		
 		@Override
 		public int compareTo( Record another ) {
+			//deepest first, following the level pack's order of floors
+			if (Dungeon.levelPack != null) return Dungeon.levelPack.compare(another.depth(), depth());
 			return another.depth() - depth();
 		}
 		
