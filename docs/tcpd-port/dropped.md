@@ -175,3 +175,39 @@ Gaps between the parallel Phase 2 branches, closed after the merge.
 - **`CharSprite` (T2.2 x T2.3):** reviewed. Auras are queued (applied in `update()` like the other states), emitters/custom visuals are immediate. No caller reads an aura back, so queued is fine for all of them (`Ascension`, `Invulnerability`, `ChampionEnemy`, `Cruel_Changes`); an `aura()` then `clearAura()` in the same frame cancels, `clearAura()` then `aura()` replaces. Custom visuals now also follow the sprite alpha (the mod did).
 - Checked, nothing to do: no duplicate keys inside or across the base `.properties` files, no duplicate classes or `Assets` constants, no bundle key collisions in `Dungeon` (`level_pack`, `bj_tokens`), `Level` (`levelObjects`) and `ChallengesData`. Phase 3 markers that stay: `Challenges` (T3.C `SharedPain`, T3.E `checkExterminators`, T4.2 `ascendingChance`), `InterlevelScene` (T3.E), `Generator` (T3.A), `GameScene.showItem` (T3.B), `Cruel_Changes` buff icons (T3.B), `MirrorWraith.canAscend` (T4.2), `Rankings` (T4.2), `ScrollOfDebug` `Terrain.TRAP` (T3.D), `ChampionEnemy` summoning delegation (T3.D).
 - Hotspot audit (`git diff -w 914113bb6 HEAD` of Hero, Mob, Char, Level, RegularLevel, GameScene, Dungeon, Item, Weapon): only hook-sized changes with no effect on a vanilla run. The largest is `Weapon` (+126 lines: enchantment activate/deactivate, `Universal` delegation in `hasEnchant`/`getEnchant`, `betterCurses`, target helpers), all behind enchantment checks that are false for vanilla enchantments. `Item` is untouched.
+
+## T3.B (hero, status and UI)
+
+### Changed against the mod
+
+- **SCORCHED_EARTH kit:** upstream deleted `PotionOfAquaBlast`; the kit gives 2 `AquaBrew` (D5), string updated to match.
+- **BLOODBAG:** immunity and resistance are checked against the real damage source, hits for 0 damage do not bleed, and a hero immune to `Bleeding` takes the damage directly.
+- **PLAGUE:** intoxication is based on HP actually lost (the mod's value also counted damage absorbed by shields).
+- **SLIDING:** the slide stops before pits. The distance-scaled sprite tween is not ported.
+- **MARATHON / ON_A_BEAT:** the countdown lives in `ui/TurnTimer` (driven by `StatusPane`) instead of `GameScene`.
+- **AMNESIA:** `Amnesia.forgetUnseen()` clears `level.visited` outside the field of view (adjacent cells are kept) and redraws the whole fog, instead of the mod's `needUpdateFog`/`FogOfWar` change. The mod's version also aliased `visited` to `heroFOV`.
+- **ANALGESIA:** `ItemSlot` shows strength requirements in the neutral warning colour.
+
+### Not ported
+
+- `GameScene`: the mod's random "pyrojoke" music (upstream v4 picks music per level class).
+- `pos()`/`mobs()`/`Marker`/visibility-only hunks: `Talent`, the armor abilities, `CellSelector`, `DangerIndicator`, `LootIndicator`, `QuickSlotButton`, `WndChooseAbility`, `WndChooseSubclass`, `WndHeroInfo`.
+- `DeathMarkTracker`/`EndureTracker` as `Damage`/`AttackAmplificationBuff`: a refactor only. Upstream `Char` still handles both; if T3.C switches to the generic loops it must convert them or keep the special cases.
+- `WndInfoCell`: belongs to the trap terrain rework (T3.D).
+- `HeroClass`: the mod unlocks every class from the start; upstream unlock rules are kept (needs a decision).
+- `Hero.die`: the mod's removal of `Bones.leave()` (T3.E/T4.1).
+- `BuffIndicator`: constants and art were already added by T2.3.
+
+### Hand-offs
+
+- **T3.C (`Mob`):** `Legion.consumeDeath()` on kills under MANIFESTING_MYRIADS; `MirrorWraith.spawnAt(pos, overkill)` for MIRROR_OF_RAGE / SPIRITUAL_CONNECTION.
+- **T3.E:** the EXTERMINATION lock in `TcpdHero.transitionSealed`; `Dungeon.depth == 1` checks behave differently under HEADSTART / WARM_WELCOME.
+
+### Gaps for Phase 5
+
+- CHAOS_WIZARD removes the melee weapon, so Duelist loses weapon abilities (keeps the spikes) and Cleric keeps the tome. Intended behaviour is unclear.
+- NO_PERKS also locks the Cleric's talent spells.
+- INTOXICATION: `PotionOfMastery` and `PotionOfDivineInspiration` override `drink()` and do not intoxicate (the mod's hooks do not reach them either).
+- AMNESIA / ANALGESIA do not hide anything in upstream-new UI (e.g. `InventoryPane` item details).
+- LEGION waves can start on quest branches; the level seal does not stop teleport items such as the scroll of passage (as in the mod).
+- WARM_WELCOME / HEADSTART level order is compile-checked only, not play-tested.
