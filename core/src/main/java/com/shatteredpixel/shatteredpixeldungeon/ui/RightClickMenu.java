@@ -101,7 +101,7 @@ public class RightClickMenu extends Component {
 		blocker.target = bg;
 		add(blocker);
 
-		if (item != null && Dungeon.hero.belongings.contains(item)){
+		if (item != null && Dungeon.hero.belongings.contains(item) && ItemJournalButton.canAddNote(item)){
 			topRightButton = new ItemJournalButton(item, null){
 				@Override
 				protected void onClick() {

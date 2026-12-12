@@ -80,9 +80,11 @@ public class WndUseItem extends WndInfoItem {
 			}
 			y = layoutButtons(buttons, width, y);
 
-			ItemJournalButton btn = new ItemJournalButton(item, this);
-			btn.setRect(width - 16, 0, 16, 16);
-			add(btn);
+			if (ItemJournalButton.canAddNote(item)) {
+				ItemJournalButton btn = new ItemJournalButton(item, this);
+				btn.setRect(width - 16, 0, 16, 16);
+				add(btn);
+			}
 		}
 
 		resize( width, (int)(y) );

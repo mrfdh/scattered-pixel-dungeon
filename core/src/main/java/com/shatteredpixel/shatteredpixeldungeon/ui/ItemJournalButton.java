@@ -21,10 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -43,9 +45,15 @@ public class ItemJournalButton extends IconButton {
 		this.parentWnd = parentWnd;
 	}
 
+	// TCPD (T5.2g): AMNESIA disables notes; LOBOTOMY forbids class-keyed notes on potions, scrolls and seeds
+	public static boolean canAddNote(Item item){
+		return item != null && !Challenges.AMNESIA.enabled() && !Catalog.isLobotomyHidden(item.getClass());
+	}
+
 	@Override
 	protected void onClick() {
 
+		if (!canAddNote(item)) return;
 		customNote();
 
 	}
