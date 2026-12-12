@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -78,7 +79,7 @@ public class WndGameInProgress extends Window {
 					Game.scene().add( new WndChallenges( info.modifiers, false ) );
 				}
 			};
-			btnChallenges.icon(Icons.get(Icons.CHALLENGE_COLOR));
+			btnChallenges.icon(Icons.get(Challenges.icon(info.modifiers)));
 			float btnW = btnChallenges.reqWidth() + 2;
 			btnChallenges.setRect( (WIDTH - btnW)/2, pos, btnW , 18 );
 			add( btnChallenges );

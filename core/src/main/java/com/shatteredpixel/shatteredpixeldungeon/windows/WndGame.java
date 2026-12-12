@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -70,7 +71,7 @@ public class WndGame extends Window {
 					GameScene.show( new WndChallenges( Dungeon.modifiers, false ) );
 				}
 			} );
-			curBtn.icon(Icons.get(Icons.CHALLENGE_COLOR));
+			curBtn.icon(Icons.get(Challenges.icon(Dungeon.modifiers)));
 		}
 
 		// Restart

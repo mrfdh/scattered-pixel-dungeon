@@ -259,6 +259,7 @@ public class StartScene extends PixelScene {
 				depth.text(Integer.toString(info.depth));
 				depth.measure();
 				
+				//TODO(tcpd-port T3.B): show "??" instead of the level with AMNESIA or ANALGESIA enabled
 				level.text(Integer.toString(info.level));
 				level.measure();
 				

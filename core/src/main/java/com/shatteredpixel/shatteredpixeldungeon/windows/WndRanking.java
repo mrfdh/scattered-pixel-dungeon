@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -45,15 +46,17 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BadgesGrid;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BadgesList;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
-import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ChallengesBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemSlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentsPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Difficulty;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
@@ -65,6 +68,8 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.DeviceCompat;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Locale;
 
 public class WndRanking extends WndTabbed {
@@ -463,6 +468,7 @@ public class WndRanking extends WndTabbed {
 		}
 	}
 
+	//shows the difficulty and all the challenges and modifiers the run had enabled, tap one for its description
 	private class ChallengesTab extends Group{
 
 		public ChallengesTab(){
@@ -470,39 +476,63 @@ public class WndRanking extends WndTabbed {
 
 			camera = WndRanking.this.camera;
 
-			float pos = 0;
+			Modifiers modifiers = Dungeon.modifiers;
 
-			//TODO(tcpd-port T1.3, T4.1): only lists the nine upstream challenges, the ranking view of all modifiers comes with the new UI
-			Challenges[] shown = Challenges.upstreamChallenges();
-			for (int i=0; i < shown.length; i++) {
+			Challenges[] enabled = Challenges.values();
+			Arrays.sort(enabled, (a, b) -> a.tier != b.tier ? Integer.compare(a.tier, b.tier) : Integer.compare(a.ordinal(), b.ordinal()));
 
-				final Challenges challenge = shown[i];
+			RenderedTextBlock difficulty = PixelScene.renderTextBlock(
+					Messages.get(WndChallenges.class, "difficulty",
+							Messages.get(Difficulty.class, Difficulty.align(modifiers).name),
+							Difficulty.calculateDifficulty(modifiers)), 8);
+			difficulty.maxWidth(WIDTH);
+			difficulty.setPos((WIDTH - difficulty.width())/2f, 1);
+			PixelScene.align(difficulty);
+			add(difficulty);
 
-				CheckBox cb = new CheckBox( Messages.titleCase(challenge.localizedName()) );
-				cb.checked( Dungeon.modifiers.isChallenged(challenge) );
-				cb.active = false;
+			ChallengesBar bar = new ChallengesBar();
+			bar.setRect(0, difficulty.bottom() + 3, WIDTH, 7);
+			bar.update(modifiers);
+			add(bar);
 
-				if (i > 0) {
-					pos += 1;
-				}
-				cb.setRect( 0, pos, WIDTH-16, 15 );
+			ArrayList<Challenges> shown = new ArrayList<>();
+			ArrayList<float[]> bounds = new ArrayList<>();
 
-				add( cb );
-
-				IconButton info = new IconButton(Icons.get(Icons.INFO)){
-					@Override
-					protected void onClick() {
-						super.onClick();
-						ShatteredPixelDungeon.scene().add(
-								new WndMessage(challenge.description())
-						);
+			ScrollPane pane = new ScrollPane(new Component()){
+				@Override
+				public void onClick(float x, float y) {
+					for (int i = 0; i < bounds.size(); i++){
+						if (y >= bounds.get(i)[0] && y < bounds.get(i)[1]){
+							Challenges challenge = shown.get(i);
+							ShatteredPixelDungeon.scene().add(new WndTitledMessage(
+									new TextTitle(Messages.titleCase(challenge.localizedName())),
+									challenge.description()));
+							break;
+						}
 					}
-				};
-				info.setRect(cb.right(), pos, 16, 15);
-				add(info);
+				}
+			};
+			add(pane);
+			pane.setRect(0, bar.bottom() + 3, WIDTH, HEIGHT - bar.bottom() - 3);
 
-				pos = cb.bottom();
+			float pos = 0;
+			for (Challenges challenge : enabled){
+				if (!modifiers.isChallenged(challenge)) continue;
+
+				RenderedTextBlock name = PixelScene.renderTextBlock(Messages.titleCase(challenge.localizedName()), 7);
+				name.maxWidth(WIDTH - 4);
+				if (challenge.tier > 1 && !challenge.isModifier()){
+					name.hardlight(WndChallenges.TIER_COLORS[challenge.tier - 2]);
+				}
+				name.setPos(2, pos + 1);
+				PixelScene.align(name);
+				pane.content().add(name);
+
+				shown.add(challenge);
+				bounds.add(new float[]{pos, name.bottom() + 1});
+				pos = name.bottom() + 2;
 			}
+			pane.content().setSize(WIDTH, pos);
 		}
 
 	}

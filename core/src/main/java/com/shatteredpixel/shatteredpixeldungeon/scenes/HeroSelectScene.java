@@ -72,7 +72,6 @@ import com.watabou.utils.RectF;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -236,8 +235,8 @@ public class HeroSelectScene extends PixelScene {
 		}
 
 		if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
+			//TCPD: challenges are available from the start, only custom seeds need a victory
 			Dungeon.modifiers = new Modifiers();
-			SPDSettings.modifiers(new Modifiers());
 			SPDSettings.customSeed("");
 		}
 
@@ -800,28 +799,20 @@ public class HeroSelectScene extends PixelScene {
 			challengeButton = new StyledButton(Chrome.Type.BLANK, Messages.get(WndChallenges.class, "title"), 6){
 				@Override
 				protected void onClick() {
-					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-						ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
-								Icons.get(Icons.CHALLENGE_GREY),
-								Messages.get(WndChallenges.class, "title"),
-								Messages.get(HeroSelectScene.class, "challenges_nowin")
-						));
-						return;
-					}
-
+					//TCPD: challenges are available from the start, upstream required a victory here
 					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.modifiers(), true) {
 						public void onBackPressed() {
 							super.onBackPressed();
-							icon(Icons.get(SPDSettings.modifiers().isChallenged() ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							updateChallengeButton();
 							updateOptionsColor();
 						}
 					} );
 				}
 			};
 			challengeButton.leftJustify = true;
-			challengeButton.icon(Icons.get(SPDSettings.modifiers().isChallenged() ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 			add(challengeButton);
 			buttons.add(challengeButton);
+			updateChallengeButton();
 
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){
@@ -859,6 +850,19 @@ public class HeroSelectScene extends PixelScene {
 			}
 		}
 
+		//shows the tier of the selected challenges, and how many there are
+		private void updateChallengeButton(){
+			Modifiers mods = SPDSettings.modifiers();
+			int count = mods.activeChallenges();
+			String title = Messages.get(WndChallenges.class, "title");
+			challengeButton.text(count > 0 ? title + " (" + count + ")" : title);
+			challengeButton.icon(Icons.get(Challenges.icon(mods)));
+			//the width of the panel depends on its buttons
+			layout();
+		}
+
+		private static final int MAX_RANDOM_CHALLENGES = 12;
+
 		private class WndRandomize extends Window {
 
 			CheckBox chkHero;
@@ -890,8 +894,8 @@ public class HeroSelectScene extends PixelScene {
 				chkChals.setRect(0, 20, 120, 16);
 				add(chkChals);
 
-				//TODO(tcpd-port T1.3): randomizes among the nine upstream challenges only
-				int max = Challenges.upstreamChallenges().length;
+				//there are far more challenges than fit on a slider, so this is a limit on how many get selected
+				int max = MAX_RANDOM_CHALLENGES;
 				optChals = new OptionSlider(Messages.get(HeroSelectScene.class, "randomize_chals_title"), "0", Integer.toString(max), 0, max) {
 					@Override
 					protected void onChange() {
@@ -899,7 +903,7 @@ public class HeroSelectScene extends PixelScene {
 					}
 				};
 				optChals.enable(false);
-				optChals.setSelectedValue(SPDSettings.modifiers().activeChallenges());
+				optChals.setSelectedValue(Math.min(max, SPDSettings.modifiers().activeChallenges()));
 				optChals.setRect(0, 38, 120, 22);
 				add(optChals);
 
@@ -922,19 +926,12 @@ public class HeroSelectScene extends PixelScene {
 						hide();
 
 						if (chkChals.checked()){
-							int chals = optChals.getSelectedValue();
-							ArrayList<Challenges> chalList = new ArrayList<>(Arrays.asList(Challenges.upstreamChallenges()));
-							Random.shuffle(chalList);
-							//only the randomized entries are replaced, other selected modifiers are kept
+							//modifiers (tier 5) are kept, and requirements of the chosen challenges are selected too
 							Modifiers mods = SPDSettings.modifiers();
-							for (Challenges chal : Challenges.upstreamChallenges()){
-								mods.set(chal, false);
-							}
-							for (int i = 0; i < chals; i++){
-								mods.set(chalList.remove(0), true);
-							}
+							mods.randomizeChallenges(optChals.getSelectedValue());
 							SPDSettings.modifiers(mods);
-							challengeButton.icon(Icons.get(SPDSettings.modifiers().isChallenged() ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							updateChallengeButton();
+							updateOptionsColor();
 							ShatteredPixelDungeon.scene().addToFront(new WndChallenges(mods, false));
 						}
 

@@ -122,7 +122,10 @@ public class GameSettings {
 
 	public static <T extends Bundlable> T getBundlable( String key, T defValue ) {
 		try {
-			Bundle b = Bundle.from( getString( key, "" ) );
+			String str = getString( key, "" );
+			//nothing stored yet, which isn't an error
+			if (str.isEmpty()) return defValue;
+			Bundle b = Bundle.from( str );
 			return (T) b.get( BUNDLABLE );
 		} catch (Exception e) {
 			return defValue;
