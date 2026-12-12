@@ -126,6 +126,13 @@ public enum Icons {
 	WAND_HOLSTER,
 	POTION_BANDOLIER,
 
+	//icons from icons_TCPD.png, added by the Too Cruel port
+	CHALLENGE_HELL,     //challenge icons for the higher difficulty tiers (tier 2, 3 and 4), see Challenges.icon
+	CHALLENGE_HELL2,
+	CHALLENGE_HELL3,
+	DIAMOND_CHECKED,    //checkbox states for tier 2 and tier 3 challenges
+	RED_CHECKED,
+
 	//icons that appear in the about screen, variable spacing
 	LIBGDX,
 	ALEKS,
@@ -142,6 +149,10 @@ public enum Icons {
 		return get( this );
 	}
 	
+	private static Image tcpd(){
+		return new Image( Assets.Interfaces.ICONS_TCPD );
+	}
+
 	public static Image get( Icons type ) {
 		Image icon = new Image( Assets.Interfaces.ICONS );
 		switch (type) {
@@ -261,6 +272,26 @@ public enum Icons {
 				break;
 			case CHALLENGE_COLOR:
 				icon.frame( icon.texture.uvRectBySize( 144, 32, 15, 12 ) );
+				break;
+			case CHALLENGE_HELL:
+				icon = tcpd();
+				icon.frame( icon.texture.uvRectBySize( 56, 23, 14, 12 ) );
+				break;
+			case CHALLENGE_HELL2:
+				icon = tcpd();
+				icon.frame( icon.texture.uvRectBySize( 42, 23, 14, 12 ) );
+				break;
+			case CHALLENGE_HELL3:
+				icon = tcpd();
+				icon.frame( icon.texture.uvRectBySize( 28, 23, 14, 12 ) );
+				break;
+			case RED_CHECKED:
+				icon = tcpd();
+				icon.frame( icon.texture.uvRectBySize( 24, 0, 12, 12 ) );
+				break;
+			case DIAMOND_CHECKED:
+				icon = tcpd();
+				icon.frame( icon.texture.uvRectBySize( 36, 0, 12, 12 ) );
 				break;
 			case SCROLL_COLOR:
 				icon.frame( icon.texture.uvRectBySize( 160, 32, 15, 14 ) );

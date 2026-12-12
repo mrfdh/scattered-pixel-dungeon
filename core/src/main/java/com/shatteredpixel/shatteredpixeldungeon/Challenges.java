@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfFor
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMysticalEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.InventoryStone;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Random;
 
@@ -482,7 +483,38 @@ public enum Challenges implements Hero.Doom {
 
 	//TODO(tcpd-port T4.2): ascendingChance( Mob ) and maxAscension( Mob ) (Ascension buff, ASCENSION/REBIRTH), see D7
 	//TODO(tcpd-port T3.E): checkExterminators( boolean ) (Extermination and Revealing buffs, EXTERMINATION)
-	//TODO(tcpd-port T1.3): icon() / icon( Modifiers ), the tier icon of the highest enabled challenge (needs icons_TCPD.png)
+
+	/**
+	 * @return the challenge icon for the modifiers currently selected for the next run
+	 */
+	public static Icons icon() {
+		return icon( SPDSettings.modifiers() );
+	}
+
+	/**
+	 * @return the icon of the highest tier among the enabled challenges (modifiers do not count),
+	 * or the grey icon if there are none
+	 */
+	public static Icons icon( Modifiers modifiers ) {
+		int highest = 0;
+		for (Challenges challenge : values()) {
+			if ( !challenge.isModifier() && modifiers.isChallenged( challenge.id ) ) {
+				highest = Math.max( highest, challenge.tier );
+			}
+		}
+		switch (highest) {
+			case 0:
+				return Icons.CHALLENGE_GREY;
+			case 1:
+				return Icons.CHALLENGE_COLOR;
+			case 2:
+				return Icons.CHALLENGE_HELL;
+			case 3:
+				return Icons.CHALLENGE_HELL2;
+			default:
+				return Icons.CHALLENGE_HELL3;
+		}
+	}
 
 	public static float nMobsMultiplier() {
 		float mult = 1;
