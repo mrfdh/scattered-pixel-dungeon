@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -145,6 +146,7 @@ public class WndJournal extends WndTabbed {
 				new IconTab( Icons.JOURNAL.get() ) {
 					protected void select( boolean value ) {
 						super.select( value );
+						if (blocked(0)) bg.brightness( 0.5f ); // TCPD (T3.B)
 						notesTab.active = notesTab.visible = value;
 						if (value) last_index = 0;
 					}
@@ -210,9 +212,21 @@ public class WndJournal extends WndTabbed {
 		
 		layoutTabs();
 		
-		select(last_index);
+		// TCPD (T3.B)
+		select(blocked(last_index) ? 1 : last_index);
 
 		INSTANCE = this;
+	}
+
+	// TCPD (T3.B): with AMNESIA there are no notes
+	private static boolean blocked( int tab ){
+		return tab == 0 && Challenges.AMNESIA.enabled();
+	}
+
+	@Override
+	public void select( Tab tab ) {
+		if (blocked(tabs.indexOf(tab))) return;
+		super.select( tab );
 	}
 
 	@Override
@@ -526,14 +540,15 @@ public class WndJournal extends WndTabbed {
 				}
 			}
 
-			for (int i = Statistics.deepestFloor; i > 0; i--){
+			// TCPD (T3.B): the floors of the level pack, deepest first
+			for (int i : Dungeon.levelPack.depthsUpTo(Statistics.deepestFloor)){
 
 				ArrayList<Notes.Record> recs = Notes.getRecords(i);
 
 				if (i == Dungeon.depth) {
-					grid.addHeader("_" + Messages.get(this, "floor_header", i) + "_");
+					grid.addHeader("_" + Dungeon.levelPack.relabel(Messages.get(this, "floor_header", i), i) + "_");
 				} else {
-					grid.addHeader(Messages.get(this, "floor_header", i));
+					grid.addHeader(Dungeon.levelPack.relabel(Messages.get(this, "floor_header", i), i));
 				}
 				for( Notes.Record rec : recs){
 

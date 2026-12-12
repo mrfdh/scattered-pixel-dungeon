@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
@@ -43,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Disabled;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Drowsy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Foresight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GreaterHaste;
@@ -406,7 +408,8 @@ public class Hero extends Char {
 	}
 
 	public int talentPointsAvailable(int tier){
-		if (lvl < (Talent.tierLevelThresholds[tier] - 1)
+		if (Challenges.NO_PERKS.enabled()
+			|| lvl < (Talent.tierLevelThresholds[tier] - 1)
 			|| (tier == 3 && subClass == HeroSubClass.NONE)
 			|| (tier == 4 && armorAbility == null)) {
 			return 0;
@@ -470,6 +473,7 @@ public class Hero extends Char {
 		}
 		Buff.affect( this, Regeneration.class );
 		Buff.affect( this, Hunger.class );
+		TcpdHero.live( this ); // TCPD (T3.B)
 	}
 	
 	public int tier() {
@@ -835,8 +839,12 @@ public class Hero extends Char {
 		super.spend(time);
 	}
 
+	// TCPD (T3.B): the cell the current step started on, -1 outside of a step
+	private int stepOrigin = -1;
+
 	@Override
 	public void spendConstant(float time) {
+		TcpdHero.spend( this, time, stepOrigin != -1 ? stepOrigin : pos ); // TCPD (T3.B)
 		super.spendConstant(time);
 	}
 
@@ -1480,7 +1488,9 @@ public class Hero extends Char {
 
 		} else if (!Dungeon.level.locked && transition != null && transition.inside(pos)) {
 
-			if (Dungeon.level.activateTransition(this, transition)){
+			// TCPD (T3.B): challenges may seal the level
+			if (!TcpdHero.transitionSealed(this, transition)
+					&& Dungeon.level.activateTransition(this, transition)){
 				curAction = null;
 			} else {
 				ready();
@@ -1561,7 +1571,7 @@ public class Hero extends Char {
 				sprite.showStatus(CharSprite.DEFAULT, Messages.get(this, "wait"));
 			}
 		}
-		resting = fullRest;
+		resting = fullRest && !Challenges.INSOMNIA.enabled(); // TCPD (T3.B)
 	}
 	
 	@Override
@@ -1721,9 +1731,13 @@ public class Hero extends Char {
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
 		dmg = (int)Math.ceil(dmg * RingOfTenacity.effectiveDamageMultiplier( this ));
 
+		if (TcpdHero.bloodbag( this, dmg, src )) return; // TCPD (T3.B)
+
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
+		int preRawHP = HP;
 		super.damage( dmg, src );
+		TcpdHero.damaged( this, preRawHP - HP, src ); // TCPD (T3.B)
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
@@ -1944,13 +1958,19 @@ public class Hero extends Char {
 				Buff.affect(this, Momentum.class).gainStack();
 			}
 
+			step = TcpdHero.slide(this, step); // TCPD (T3.B)
+
 			int oldPos = pos;
 			move(step);
 			sprite.move(oldPos, pos);
 
+			stepOrigin = oldPos; // TCPD (T3.B)
 			spend( delay / speed() );
 			
 			search(false);
+
+			TcpdHero.stepped(this, pos); // TCPD (T3.B)
+			stepOrigin = -1;
 
 			return true;
 
@@ -2183,7 +2203,7 @@ public class Hero extends Char {
 				GLog.w(msg);
 			}
 
-			if (buff instanceof Paralysis || buff instanceof Vertigo) {
+			if (buff instanceof Paralysis || buff instanceof Vertigo || buff instanceof Disabled) {
 				interrupt();
 			}
 
@@ -2714,6 +2734,8 @@ public class Hero extends Char {
 				}
 			} else if (i instanceof MagesStaff && i.keptThroughLostInventory()){
 				((MagesStaff) i).applyWandChargeBuff(this);
+			} else if (i instanceof SpiritBow && i.keptThroughLostInventory()){
+				((SpiritBow) i).activate(this); // TCPD (T3.B): challenged curses on the bow
 			}
 		}
 

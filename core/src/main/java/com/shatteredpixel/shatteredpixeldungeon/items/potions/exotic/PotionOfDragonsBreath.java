@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Intoxication;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
@@ -129,6 +130,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 				curUser.sprite.operate(curUser.pos, new Callback() {
 					@Override
 					public void call() {
+						Intoxication.onDrink(curUser, true); // TCPD (T3.B)
 
 						curUser.sprite.idle();
 						curUser.sprite.zap(cell);

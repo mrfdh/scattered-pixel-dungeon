@@ -79,7 +79,8 @@ public class RacingTheDeath extends Buff implements Hero.Doom {
 		return false;
 	}
 
-	public void tick() {
+	//leaves a trail segment on pos, the cell the current action was started on
+	public void tick( int pos ) {
 		if (!onSameLevel()) {
 			resetTrail();
 			lastDepth = Dungeon.depth;
@@ -91,24 +92,24 @@ public class RacingTheDeath extends Buff implements Hero.Doom {
 
 		trailCells.remove(TRAIL_LENGTH - 1);
 
-		if (trailCells.contains(target.pos) && trailCells.indexOf(target.pos) != 0) {
-			if (trailCells.get(3) == target.pos) {
+		if (trailCells.contains(pos) && trailCells.indexOf(pos) != 0) {
+			if (trailCells.get(3) == pos) {
 				damage = damage * 4;
-				burst(target.pos, 30);
+				burst(pos, 30);
 			} else {
 				damage = damage * 2;
-				burst(target.pos, 15);
+				burst(pos, 15);
 			}
 		} else {
-			int frequency = Collections.frequency(trailCells, target.pos);
+			int frequency = Collections.frequency(trailCells, pos);
 			damage = (frequency - 3) * damage * 3 / 2;
 			if (damage > 0) {
-				burst(target.pos, 7 * (frequency - 3));
+				burst(pos, 7 * (frequency - 3));
 			}
 		}
 
-		trailCells.add(0, target.pos);
-		addTrailSegment(target.pos);
+		trailCells.add(0, pos);
+		addTrailSegment(pos);
 
 		updateTrail();
 

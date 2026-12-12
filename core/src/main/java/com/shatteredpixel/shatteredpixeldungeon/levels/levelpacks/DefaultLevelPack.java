@@ -24,6 +24,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks;
 
+import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import java.util.List;
 
 //The vanilla dungeon: sewers 1-5, prison 6-10, caves 11-15, city 16-20, halls 21-25, amulet 26.
@@ -43,12 +45,32 @@ public class DefaultLevelPack extends LinearLevelPack {
 		return builder.build();
 	}
 
-	//hook for challenges that change the layout of the dungeon. The mod did:
-	// WARM_WELCOME: builder.shift( Marker::boss, -4 ), each chapter starts with its boss floor
-	// HEADSTART:    builder.filter( m -> m.chapter() != Chapter.SEWERS ), the run starts in the prison
-	// AMNESIA:      builder.applyNamings( (m, position) -> "??" )
-	// with WARM_WELCOME or HEADSTART, floors were named by position: builder.nameByPosition()
-	//TODO(tcpd-port T3.B) WARM_WELCOME, HEADSTART (and AMNESIA naming)
+	//challenges that change the layout of the dungeon
 	protected void customize( LinearLevelPackBuilder builder ){
+		//each chapter starts with its boss floor
+		if (Challenges.WARM_WELCOME.enabled()){
+			builder.shift( Marker::boss, -4 );
+		}
+		//the run starts in the prison
+		if (Challenges.HEADSTART.enabled()){
+			builder.filter( m -> m.chapter() != Chapter.SEWERS );
+		}
+		//floors are then named by their position, not by their vanilla depth
+		if (Challenges.WARM_WELCOME.enabled() || Challenges.HEADSTART.enabled()){
+			builder.nameByPosition();
+		}
+		if (Challenges.AMNESIA.enabled()){
+			builder.applyNamings( (m, position) -> "??" );
+		}
 	}
+
+	//the depth a new run with these modifiers will start on, for use before the run exists
+	public static int firstDepth( Modifiers modifiers ){
+		boolean bossFirst = modifiers.isChallenged( Challenges.WARM_WELCOME.id );
+		if (modifiers.isChallenged( Challenges.HEADSTART.id )){
+			return bossFirst ? 10 : 6;
+		}
+		return bossFirst ? 5 : 1;
+	}
+
 }

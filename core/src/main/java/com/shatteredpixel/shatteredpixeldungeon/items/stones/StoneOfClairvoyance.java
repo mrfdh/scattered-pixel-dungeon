@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amnesia;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
@@ -82,6 +83,7 @@ public class StoneOfClairvoyance extends Runestone {
 			Sample.INSTANCE.play( Assets.Sounds.SECRET );
 		}
 		
+		Amnesia.holdOff(curUser, 1f); // TCPD (T3.B)
 		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
 		GameScene.updateFog();
 		

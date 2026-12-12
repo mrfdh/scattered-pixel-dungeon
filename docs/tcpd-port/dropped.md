@@ -198,3 +198,39 @@ Gaps between the parallel Phase 2 branches, closed after the merge.
   - Covered naturally by T3.A: `Trinket` (`CURSED` in `Trinket.random()`, `ScrollOfRemoveCurse.uncursable()`, `CURSE_MAGNET` drop/throw ban), `EbonyMimic`/`TormentedSpirit`/`SentryRoom`/`VaultLevel` (`CURSED`), Duelist/Cleric weapons (`Cudgel`, `Katana`, `Rapier`, `Sickle`, `WarScythe`, `ThrowingSpike`, `Pickaxe`) under `RETIERED`/`UNTIERED`, `StoneOfDetectMagic` under `THOUGHTLESS` (inherits `InventoryStone`), and upstream-new foods under `ON_DIET`/`FAMINE`.
   - Noted for Phase 5 audit: `TrinketCatalyst` / `WndTrinket` trinket choices are generated via `Generator.random(TRINKET)` (so `CURSED` applies, though trinket curse effects themselves are vanilla-none — only `CURSE_MAGNET` drop/throw lock applies); Cleric's `HolyTome` is an `Artifact` with `unique = true` and unaffected by `CURSED` on start (matching `CloakOfShadows`/`SpiritBow` starter gear); `StoneOfEnchantment` under `CURSE_ENCHANT` calls `Weapon.enchant()`/`Armor.inscribe()` so it already forces curses.
 - **Non-T3.A challenge hooks in `items/**` left for owning tasks:** `INTOXICATION` (`Potion`, `PotionOfDragonsBreath` → T3.B), `AMNESIA` (`ScrollOfMagicMapping`, `StoneOfClairvoyance`, `WandOfPrismaticLight` → T3.B), `TOUCH_THE_GRASS` (`WandOfRegrowth`, `CursedWand.forestFire` → T3.B), `INSOMNIA` (`ScrollOfLullaby` → T3.C), `LINEAR` (`EtherealChains`, `ScrollOfTeleportation` → T3.D), `BLACKJACK` (`EnergyCrystal`, `Gold`, `Heap`, `Alchemize`, `WndBag`, `WndTradeItem` → T3.E), `CHAOS_WIZARD`/`THUNDERSTRUCK` (`Item`, `Wand`, `PotionOfShielding` → T3.F), and `Amulet` upgradability (`Amulet` → T4.1).
+
+## T3.B (hero, status and UI)
+
+### Changed against the mod
+
+- **SCORCHED_EARTH kit:** upstream deleted `PotionOfAquaBlast`; the kit gives 2 `AquaBrew` (D5), string updated to match.
+- **BLOODBAG:** immunity and resistance are checked against the real damage source, hits for 0 damage do not bleed, and a hero immune to `Bleeding` takes the damage directly.
+- **PLAGUE:** intoxication is based on HP actually lost (the mod's value also counted damage absorbed by shields).
+- **SLIDING:** the slide stops before pits. The distance-scaled sprite tween is not ported.
+- **MARATHON / ON_A_BEAT:** the countdown lives in `ui/TurnTimer` (driven by `StatusPane`) instead of `GameScene`.
+- **AMNESIA:** `Amnesia.forgetUnseen()` clears `level.visited` outside the field of view (adjacent cells are kept) and redraws the whole fog, instead of the mod's `needUpdateFog`/`FogOfWar` change. The mod's version also aliased `visited` to `heroFOV`.
+- **ANALGESIA:** `ItemSlot` shows strength requirements in the neutral warning colour.
+
+### Not ported
+
+- `GameScene`: the mod's random "pyrojoke" music (upstream v4 picks music per level class).
+- `pos()`/`mobs()`/`Marker`/visibility-only hunks: `Talent`, the armor abilities, `CellSelector`, `DangerIndicator`, `LootIndicator`, `QuickSlotButton`, `WndChooseAbility`, `WndChooseSubclass`, `WndHeroInfo`.
+- `DeathMarkTracker`/`EndureTracker` as `Damage`/`AttackAmplificationBuff`: a refactor only. Upstream `Char` still handles both; if T3.C switches to the generic loops it must convert them or keep the special cases.
+- `WndInfoCell`: belongs to the trap terrain rework (T3.D).
+- `HeroClass`: every class (Duelist and Cleric included) is unlocked from the start, as in the mod (user decision 2026-12-12). Upstream rules kept unused as `upstreamUnlocked()`.
+- `Hero.die`: the mod's removal of `Bones.leave()` (T3.E/T4.1).
+- `BuffIndicator`: constants and art were already added by T2.3.
+
+### Hand-offs
+
+- **T3.C (`Mob`):** `Legion.consumeDeath()` on kills under MANIFESTING_MYRIADS; `MirrorWraith.spawnAt(pos, overkill)` for MIRROR_OF_RAGE / SPIRITUAL_CONNECTION.
+- **T3.E:** the EXTERMINATION lock in `TcpdHero.transitionSealed`; `Dungeon.depth == 1` checks behave differently under HEADSTART / WARM_WELCOME.
+
+### Gaps for Phase 5
+
+- CHAOS_WIZARD removes the melee weapon, so Duelist loses weapon abilities (keeps the spikes) and Cleric keeps the tome. Intended behaviour is unclear.
+- NO_PERKS also locks the Cleric's talent spells.
+- INTOXICATION: `PotionOfMastery` and `PotionOfDivineInspiration` override `drink()` and do not intoxicate (the mod's hooks do not reach them either).
+- AMNESIA / ANALGESIA do not hide anything in upstream-new UI (e.g. `InventoryPane` item details).
+- LEGION waves can start on quest branches; the level seal does not stop teleport items such as the scroll of passage (as in the mod).
+- WARM_WELCOME / HEADSTART level order is compile-checked only, not play-tested.

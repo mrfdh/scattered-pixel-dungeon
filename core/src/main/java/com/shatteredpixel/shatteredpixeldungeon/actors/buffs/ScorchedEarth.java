@@ -74,6 +74,18 @@ public class ScorchedEarth extends Buff {
 		}
 	}
 
+	//TOUCH_THE_GRASS: an uncursed wand of regrowth blows up in the hero's face instead of firing
+	public static boolean regrowthBackfires( Hero hero, Item wand ) {
+		if (!Challenges.TOUCH_THE_GRASS.enabled() || wand.cursed) return false;
+
+		new CursedWand.ForestFire().effect(null, hero, new Ballistica(hero.pos, hero.pos, Ballistica.MAGIC_BOLT), false);
+		explode(hero, wand);
+		if (hero.belongings.armor != null && hero.belongings.armor.glyph instanceof Brimstone) {
+			explode(hero, hero.belongings.armor);
+		}
+		return true;
+	}
+
 	private boolean validTile(int pos) {
 		if (Challenges.TOUCH_THE_GRASS.enabled()) {
 			int tile = Dungeon.level.map[pos];

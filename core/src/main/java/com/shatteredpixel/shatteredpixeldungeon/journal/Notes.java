@@ -459,7 +459,8 @@ public class Notes {
 				case TEXT: default:
 					return null;
 				case DEPTH:
-					BitmapText text = new BitmapText(Integer.toString(depth()), PixelScene.pixelFont);
+					// TCPD (T3.B)
+					BitmapText text = new BitmapText(Dungeon.levelPack.displayName(depth(), 0), PixelScene.pixelFont);
 					text.measure();
 					return text;
 				case ITEM_TYPE:

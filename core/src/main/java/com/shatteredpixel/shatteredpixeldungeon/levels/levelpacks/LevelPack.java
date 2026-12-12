@@ -118,6 +118,13 @@ public abstract class LevelPack implements Bundlable {
 		return m != null ? m.displayName() : Integer.toString(depth);
 	}
 
+	//puts the floor's displayed name in place of its depth in an already formatted text (T3.B)
+	public String relabel( String text, int depth ){
+		String name = displayName(depth, 0);
+		String number = Integer.toString(depth);
+		return name.equals(number) ? text : text.replace(number, name);
+	}
+
 	public int amuletDepth(){
 		for (Marker m : markers()){
 			if (m.chapter() == Chapter.LAST) return m.depth();

@@ -63,7 +63,14 @@ public class WndGameInProgress extends Window {
 		
 		IconTitle title = new IconTitle();
 		title.icon( HeroSprite.avatar(info.heroClass, info.armorTier) );
-		title.label((Messages.get(this, "title", info.level, className)).toUpperCase(Locale.ENGLISH));
+		// TCPD (T3.B)
+		boolean amnesia = info.modifiers.isChallenged(Challenges.AMNESIA.id);
+		boolean analgesia = info.modifiers.isChallenged(Challenges.ANALGESIA.id);
+		if (amnesia || analgesia) {
+			title.label(className.toUpperCase(Locale.ENGLISH));
+		} else {
+			title.label((Messages.get(this, "title", info.level, className)).toUpperCase(Locale.ENGLISH));
+		}
 		title.color(Window.TITLE_COLOR);
 		title.setRect( 0, 0, WIDTH, 0 );
 		add(title);
@@ -90,16 +97,28 @@ public class WndGameInProgress extends Window {
 		pos += GAP;
 
 		int strBonus = info.strBonus;
+		if (analgesia) { // TCPD (T3.B)
+			statSlot( Messages.get(this, "str"), "??" );
+			statSlot( Messages.get(this, "health"), "??/??" );
+			statSlot( Messages.get(this, "exp"), "??/??" );
+		} else {
 		if (strBonus > 0)           statSlot( Messages.get(this, "str"), info.str + " + " + strBonus );
 		else if (strBonus < 0)      statSlot( Messages.get(this, "str"), info.str + " - " + -strBonus );
 		else                        statSlot( Messages.get(this, "str"), info.str );
 		if (info.shld > 0)  statSlot( Messages.get(this, "health"), info.hp + "+" + info.shld + "/" + info.ht );
 		else                statSlot( Messages.get(this, "health"), (info.hp) + "/" + info.ht );
 		statSlot( Messages.get(this, "exp"), info.exp + "/" + Hero.maxExp(info.level) );
+		}
 		
 		pos += GAP;
-		statSlot( Messages.get(this, "gold"), info.goldCollected );
-		statSlot( Messages.get(this, "depth"), info.maxDepth );
+		// TCPD (T3.B)
+		if (amnesia) {
+			statSlot( Messages.get(this, "gold"), "??" );
+			statSlot( Messages.get(this, "depth"), "??" );
+		} else {
+			statSlot( Messages.get(this, "gold"), info.goldCollected );
+			statSlot( Messages.get(this, "depth"), info.floorName(info.maxDepth) );
+		}
 		if (info.daily) {
 			if (info.dailyReplay) {
 				statSlot(Messages.get(this, "replay_for"), "_" + info.customSeed + "_");

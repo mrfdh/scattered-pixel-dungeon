@@ -616,7 +616,10 @@ public class GameScene extends PixelScene {
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
 			if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
-				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
+				// TCPD (T3.B): floors are named by the level pack, and not at all with AMNESIA
+				if (!Challenges.AMNESIA.enabled()) {
+					GLog.h(Dungeon.levelPack.relabel(Messages.get(this, "descend", Dungeon.depth), Dungeon.depth));
+				}
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				
 				for (Char ch : Actor.chars()){
@@ -646,9 +649,11 @@ public class GameScene extends PixelScene {
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESET) {
 				GLog.h(Messages.get(this, "warp"));
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESURRECT) {
-				GLog.h(Messages.get(this, "resurrect"), Dungeon.depth);
-			} else {
-				GLog.h(Messages.get(this, "return"), Dungeon.depth);
+				if (!Challenges.AMNESIA.enabled()) { // TCPD (T3.B)
+					GLog.h(Dungeon.levelPack.relabel(Messages.get(this, "resurrect", Dungeon.depth), Dungeon.depth));
+				}
+			} else if (!Challenges.AMNESIA.enabled()) {
+				GLog.h(Dungeon.levelPack.relabel(Messages.get(this, "return", Dungeon.depth), Dungeon.depth));
 			}
 
 			if (Dungeon.hero.hasTalent(Talent.ROGUES_FORESIGHT)
@@ -1317,7 +1322,7 @@ public class GameScene extends PixelScene {
 
 	// TCPD (T2.3)
 	public static void showItem( Item item ) {
-		//TODO(tcpd-port T3.B): wire to Toolbar fading item indicator once FadingImage is ported
+		if (scene != null) scene.toolbar.showItem( item ); // TCPD (T3.B)
 	}
 
 	public static void pickUpJournal( Item item, int pos ) {
