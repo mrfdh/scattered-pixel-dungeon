@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnc
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMysticalEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.InventoryStone;
+import com.shatteredpixel.shatteredpixeldungeon.killers.SharedPain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -636,18 +637,22 @@ public enum Challenges implements Hero.Doom {
 
 	public static int distributeDamage( Mob target, HashSet<Char> mobs, int amount ) {
 
-		if ( mobs.size() == 0 ) return amount;
+		if ( amount <= 0 || mobs.isEmpty() ) return amount;
 
 		HashSet<Char> cloneSet = new HashSet<>( mobs );
 		for (Char mob : mobs) {
-			if ( mob instanceof NPC || mob.properties().contains( Char.Property.BOSS ) ) {
+			if ( !mob.isAlive()
+					|| mob instanceof NPC
+					|| mob.properties().contains( Char.Property.BOSS )
+					|| mob.properties().contains( Char.Property.OBJECT ) ) {
 				cloneSet.remove( mob );
 			}
 		}
-		if ( Dungeon.hero.isAlive() ) {
+		if ( Dungeon.hero != null && Dungeon.hero.isAlive() ) {
 			cloneSet.add( Dungeon.hero );
 		}
 		mobs = cloneSet;
+		if ( mobs.isEmpty() ) return amount;
 
 		int targetDmg = amount;
 		amount = (int) Math.ceil( amount / 2f );
@@ -666,9 +671,8 @@ public enum Challenges implements Hero.Doom {
 			if ( leftovers-- > 0 ) {
 				dmg++;
 			}
-			if ( dmg > 0 ) {
-				//TODO(tcpd-port T3.C): use killers/SharedPain.INSTANCE as the damage source once it is ported
-				targ.damage( dmg, SHARED_PAIN );
+			if ( dmg > 0 && targ.isAlive() ) {
+				targ.damage( dmg, SharedPain.INSTANCE );
 			}
 		}
 		return targetDmg;
