@@ -1,6 +1,6 @@
 # Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
 
-Status: plan, not yet executed. Written 2026-12-11.
+Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). T1.1 and T1.2 done 2026-12-12.
 
 ## 1. Facts this plan is built on
 
@@ -69,6 +69,16 @@ Status: plan, not yet executed. Written 2026-12-11.
 - **Upstream already has** "Badder Bosses" (`STRONGER_BOSSES`). The mod maps it to id 56 and edits the boss files.
 
 Upstream has **137 call sites** of the int-bitmask challenge API (`Dungeon.isChallenged(Challenges.X)`, `Dungeon.challenges`, `Challenges.activeChallenges()`). All of them, including the ones in v1.2–v4 content the mod never saw, must move to the enum API.
+
+## 1a. Corrections from the T0.2 inventory (2026-12-12)
+- The enum has **104** entries (ids 0–103, dense), not ~101. The 9 extra are tier-5 modifiers: ARCHERY_SCHOOL, SNIPER_TRAINING, CHAOS_WIZARD, GRINDING, GRINDING_2 (deprecated), SLIDING, SECOND_TRY, THUNDERSTRUCK → **T3.F**; DEBUG → **T2.6**.
+- Hotspot line counts in section 1 are inflated by tab→space reformatting. Use `git diff -w` (e.g. `Hero.java` is 362 lines, not 1318).
+- **Spatial-hash refactor** (new task **T2.7**, before Wave B): the mod replaced `Char.pos` with `pos()`/`pos(int)` and `Level.mobs` with `mobs()`/`addMob()`/`removeMob()` to keep O(1) position maps (`Actor.charsPositioned`, `Level.mobsPositioned`) for INFINITY_MOBS/HORDE/HUGE_LEVELS. ~100+ modified files contain only this. Port it only if profiling shows it is needed; otherwise drop it and keep upstream's fields.
+- D5 retarget fixes: `items/keys/SkeletonKey` → `items/keys/WornKey`; `rooms/special/VaultRoom` → `rooms/special/CrystalVaultRoom`; `Flashbang` → `SmokeBomb`; `ShockBomb` → `FlashBangBomb`; `FeatherFall` → `ElixirOfFeatherFall`; `WndImp` → `WndImpOld`; `AnkhInvulnerability` → upstream `actors/buffs/Invulnerability` (supersede the mod's `Invulnerability`). Assets: `effects/fireball.png` → `fireball-short/tall.png`; `interfaces/exp_bar.png` → merged into `status_pane.png`.
+- Drop as dead code: `actors/mobs/Yog`, `utils/Screenshot`, the mod's `Bones` changes (fully commented out). `AboutScene` was untouched by the mod. Android `UCEHandler` crash mailer: dropped (D10).
+- Mod features missing from the plan: **Fast Animations** setting (T2.5), **upgradable Amulet** + `AMULET_LEVEL_15` badge (T4.1), **trap terrain rework** (`Terrain.TRAP/SECRET_TRAP/INACTIVE_TRAP` removed so traps sit on any tile; T3.D).
+- `CHAMPION_ENEMIES` requires `BIOCHIP` (a non-cheese info modifier that shows mob stats). Kept as in the mod.
+- Mod strings: each feature task ports its own English keys (D9). Non-English locale diffs are dropped.
 
 ## 2. Strategy: forward-port, not merge
 
