@@ -169,7 +169,7 @@ public abstract class SpecialRoom extends Room {
 		
 		} else {
 			
-			if (Dungeon.bossLevel(Dungeon.depth + 1)){
+			if (!Dungeon.levelPack.pitFallAllowed(Dungeon.depth) || Dungeon.bossLevel(Dungeon.levelPack.pitFallTarget(Dungeon.depth))){
 				floorSpecials.remove(WeakFloorRoom.class);
 			}
 
@@ -180,7 +180,7 @@ public abstract class SpecialRoom extends Room {
 			Room r = Reflection.newInstance(floorSpecials.get( index ));
 
 			if (r instanceof WeakFloorRoom){
-				pitNeededDepth = Dungeon.depth + 1;
+				pitNeededDepth = Dungeon.levelPack.pitFallTarget(Dungeon.depth);
 			}
 			
 			useType( r.getClass() );

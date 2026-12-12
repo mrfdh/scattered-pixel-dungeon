@@ -54,23 +54,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
-import com.shatteredpixel.shatteredpixeldungeon.levels.CavesBossLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.CavesLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.CityBossLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.HallsBossLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.HallsLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.LastLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonBossLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.SewerBossLevel;
-import com.shatteredpixel.shatteredpixeldungeon.levels.SewerLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.LevelPack;
+import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.Marker;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -195,6 +186,10 @@ public class Dungeon {
 	// 1 is for quest sub-floors
 	public static int branch;
 
+	//order and kind of the floors of the main path, see docs/tcpd-port/levelpacks.md
+	// depth stays the vanilla depth of a floor, the pack only decides how floors are connected
+	public static LevelPack levelPack;
+
 	//keeps track of what levels the game should try to load instead of creating fresh
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
@@ -266,7 +261,9 @@ public class Dungeon {
 		QuickSlotButton.reset();
 		Toolbar.swappedQuickslots = false;
 		
-		depth = 1;
+		levelPack = LevelPack.forRun();
+		levelPack.init();
+		depth = levelPack.firstDepth();
 		branch = 0;
 		generatedLevels.clear();
 
@@ -305,80 +302,7 @@ public class Dungeon {
 		Dungeon.level = null;
 		Actor.clear();
 		
-		Level level;
-		if (branch == 0) {
-			switch (depth) {
-				case 1:
-				case 2:
-				case 3:
-				case 4:
-					level = new SewerLevel();
-					break;
-				case 5:
-					level = new SewerBossLevel();
-					break;
-				case 6:
-				case 7:
-				case 8:
-				case 9:
-					level = new PrisonLevel();
-					break;
-				case 10:
-					level = new PrisonBossLevel();
-					break;
-				case 11:
-				case 12:
-				case 13:
-				case 14:
-					level = new CavesLevel();
-					break;
-				case 15:
-					level = new CavesBossLevel();
-					break;
-				case 16:
-				case 17:
-				case 18:
-				case 19:
-					level = new CityLevel();
-					break;
-				case 20:
-					level = new CityBossLevel();
-					break;
-				case 21:
-				case 22:
-				case 23:
-				case 24:
-					level = new HallsLevel();
-					break;
-				case 25:
-					level = new HallsBossLevel();
-					break;
-				case 26:
-					level = new LastLevel();
-					break;
-				default:
-					level = new DeadEndLevel();
-			}
-		} else if (branch == 1) {
-			switch (depth) {
-				case 11:
-				case 12:
-				case 13:
-				case 14:
-					level = new MiningLevel();
-					break;
-				case 16:
-				case 17:
-				case 18:
-				case 19:
-					level = new VaultLevel();
-					break;
-				default:
-					level = new DeadEndLevel();
-			}
-		} else {
-			level = new DeadEndLevel();
-		}
+		Level level = levelPack.newLevel(depth, branch);
 
 		//dead end levels get cleared, don't count as generated
 		if (!(level instanceof DeadEndLevel)){
@@ -388,7 +312,7 @@ public class Dungeon {
 				generatedLevels.add(depth + 1000 * branch);
 			}
 
-			if (depth > Statistics.deepestFloor && branch == 0) {
+			if (branch == 0 && levelPack.isDeeper(depth, Statistics.deepestFloor)) {
 				Statistics.deepestFloor = depth;
 
 				if (Statistics.qualifiedForNoKilling) {
@@ -396,6 +320,8 @@ public class Dungeon {
 				} else {
 					Statistics.completedWithNoKilling = false;
 				}
+
+				levelPack.onNewDeepestFloor(depth);
 			}
 		}
 
@@ -437,6 +363,7 @@ public class Dungeon {
 	}
 	
 	public static boolean shopOnLevel() {
+		if (levelPack != null) return levelPack.shopLevel(depth);
 		return depth == 6 || depth == 11 || depth == 16;
 	}
 	
@@ -445,7 +372,18 @@ public class Dungeon {
 	}
 	
 	public static boolean bossLevel( int depth ) {
+		if (levelPack != null) return levelPack.bossLevel(depth);
 		return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25;
+	}
+
+	//true on the floor where the run starts (upstream: depth 1)
+	public static boolean isFirstLevel() {
+		return branch == 0 && (levelPack != null ? levelPack.isFirst(depth) : depth == 1);
+	}
+
+	//floor name shown to the player
+	public static String displayDepth() {
+		return levelPack != null ? levelPack.displayName(depth, branch) : Integer.toString(depth);
 	}
 
 	//value used for scaling of damage values and other effects.
@@ -486,6 +424,8 @@ public class Dungeon {
 		Dungeon.level = level;
 		hero.pos = pos;
 
+		levelPack.onLevelEntered(depth, branch);
+
 		if (hero.buff(AscensionChallenge.class) != null){
 			hero.buff(AscensionChallenge.class).onLevelSwitch();
 		}
@@ -524,7 +464,7 @@ public class Dungeon {
 	}
 
 	public static void dropToChasm( Item item ) {
-		int depth = Dungeon.depth + 1;
+		int depth = levelPack.pitFallTarget(Dungeon.depth);
 		ArrayList<Item> dropped = Dungeon.droppedItems.get( depth );
 		if (dropped == null) {
 			Dungeon.droppedItems.put( depth, dropped = new ArrayList<>() );
@@ -533,40 +473,15 @@ public class Dungeon {
 	}
 
 	public static boolean posNeeded() {
-		//2 POS each floor set
-		int posLeftThisSet = 2 - (LimitedDrops.STRENGTH_POTIONS.count - (depth / 5) * 2);
-		if (posLeftThisSet <= 0) return false;
-
-		int floorThisSet = (depth % 5);
-
-		//pos drops every two floors, (numbers 1-2, and 3-4) with a 50% chance for the earlier one each time.
-		int targetPOSLeft = 2 - floorThisSet/2;
-		if (floorThisSet % 2 == 1 && Random.Int(2) == 0) targetPOSLeft --;
-
-		if (targetPOSLeft < posLeftThisSet) return true;
-		else return false;
-
+		return levelPack.posNeeded();
 	}
 	
 	public static boolean souNeeded() {
-		int souLeftThisSet;
-		//3 SOU each floor set
-		souLeftThisSet = 3 - (LimitedDrops.UPGRADE_SCROLLS.count - (depth / 5) * 3);
-		if (souLeftThisSet <= 0) return false;
-
-		int floorThisSet = (depth % 5);
-		//chance is floors left / scrolls left
-		return Random.Int(5 - floorThisSet) < souLeftThisSet;
+		return levelPack.souNeeded();
 	}
 	
 	public static boolean asNeeded() {
-		//1 AS each floor set
-		int asLeftThisSet = 1 - (LimitedDrops.ARCANE_STYLI.count - (depth / 5));
-		if (asLeftThisSet <= 0) return false;
-
-		int floorThisSet = (depth % 5);
-		//chance is floors left / scrolls left
-		return Random.Int(5 - floorThisSet) < asLeftThisSet;
+		return levelPack.asNeeded();
 	}
 
 	public static boolean enchStoneNeeded(){
@@ -617,6 +532,7 @@ public class Dungeon {
 	private static final String HERO		= "hero";
 	private static final String DEPTH		= "depth";
 	private static final String BRANCH		= "branch";
+	private static final String LEVEL_PACK	= "level_pack";
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String GOLD		= "gold";
 	private static final String ENERGY		= "energy";
@@ -645,6 +561,7 @@ public class Dungeon {
 			bundle.put( HERO, hero );
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
+			bundle.put( LEVEL_PACK, levelPack );
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
@@ -752,6 +669,13 @@ public class Dungeon {
 		
 		Dungeon.level = null;
 		Dungeon.depth = -1;
+
+		if (bundle.contains( LEVEL_PACK )) {
+			levelPack = (LevelPack) bundle.get( LEVEL_PACK );
+		} else {
+			levelPack = LevelPack.forRun();
+			levelPack.init();
+		}
 		
 		Scroll.restore( bundle );
 		Potion.restore( bundle );
@@ -793,7 +717,8 @@ public class Dungeon {
 			}
 
 			droppedItems = new SparseArray<>();
-			for (int i=1; i <= 26; i++) {
+			for (Marker m : levelPack.markers()) {
+				int i = m.depth();
 
 				//dropped items
 				ArrayList<Item> items = new ArrayList<>();

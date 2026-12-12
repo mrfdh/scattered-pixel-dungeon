@@ -59,7 +59,7 @@ public class RegionDecoPatchEntranceRoom extends RegionDecoPatchRoom {
 
 	@Override
 	public boolean canPlaceTrap(Point p) {
-		if (Dungeon.depth == 1) {
+		if (Dungeon.isFirstLevel()) {
 			return false;
 		} else {
 			return super.canPlaceTrap(p);
@@ -95,7 +95,7 @@ public class RegionDecoPatchEntranceRoom extends RegionDecoPatchRoom {
 			Painter.set( level, entrance+i, Terrain.EMPTY );
 		}
 
-		if (Dungeon.depth == 1){
+		if (Dungeon.isFirstLevel()){
 			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.SURFACE));
 		} else {
 			level.transitions.add(new LevelTransition(level, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
