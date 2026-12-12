@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.MobSummonTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -54,7 +55,8 @@ public class Legion extends Buff {
 
 	@Override
 	public boolean act() {
-		if (!Dungeon.bossLevel()) {
+		//no waves in the Imp's vault, the timers wait until the hero is back
+		if (!Dungeon.bossLevel() && !inVault()) {
 			turnsToNextWave -= TICK;
 			turnsSinceLastWave += TICK;
 
@@ -90,7 +92,12 @@ public class Legion extends Buff {
 		return wantSpawn;
 	}
 
+	private static boolean inVault() {
+		return Dungeon.level instanceof VaultLevel;
+	}
+
 	public void consumeDeath() {
+		if (inVault()) return;
 		float progress = Math.round(delay() / 2 / (waveSize() * PROGRESS_PERCENTAGE));
 		turnsToNextWave += progress;
 		if (turnsToNextWave > WAVE_DELAY - turnsSinceLastWave) {

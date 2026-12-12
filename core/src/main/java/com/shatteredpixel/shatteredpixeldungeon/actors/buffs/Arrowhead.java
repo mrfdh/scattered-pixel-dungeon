@@ -33,6 +33,8 @@ public class Arrowhead extends Buff implements DamageAmplificationBuff {
 
 	{
 		type = buffType.POSITIVE;
+		//THUNDERSTRUCK stacks are only given at the start of a run, so revival must not remove them
+		revivePersists = Challenges.THUNDERSTRUCK.enabled();
 	}
 
 	private float cooldownTime() {

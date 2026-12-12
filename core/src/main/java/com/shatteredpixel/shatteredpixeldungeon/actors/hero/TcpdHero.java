@@ -30,8 +30,10 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amnesia;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Arrowhead;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Countdown;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GrowingRage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Intoxication;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Legion;
@@ -50,6 +52,8 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
+
+import java.util.ArrayList;
 
 /**
  * Challenge behaviour of the hero, so that {@link Hero} only needs one-line hooks.
@@ -70,6 +74,26 @@ public class TcpdHero {
 	}
 
 	/**
+	 * Used instead of {@link Hero#live()} on the way into and out of the Imp's vault, so that the
+	 * trip doesn't reset challenge counters. Debuffs are still cleared, as in SPD. Ankh revival is
+	 * unaffected and still resets these counters, as in the mod.
+	 */
+	public static void vaultLive( Hero hero ) {
+		ArrayList<Buff> kept = new ArrayList<>();
+		for (Buff b : hero.buffs()) {
+			if (!b.revivePersists
+					&& (b instanceof Legion || b instanceof GrowingRage || b instanceof Arrowhead)) {
+				b.revivePersists = true;
+				kept.add( b );
+			}
+		}
+		hero.live();
+		for (Buff b : kept) {
+			b.revivePersists = false;
+		}
+	}
+
+	/**
 	 * BLOODBAG: instead of losing health, the hero starts bleeding for half of the damage.
 	 *
 	 * @return true if the damage was converted and must not be applied directly
@@ -87,8 +111,13 @@ public class TcpdHero {
 			return false;
 		}
 		float bleed = Math.max( Math.round( dmg * hero.resist( src.getClass() ) ) / 2, 1 );
+		Bleeding bleeding = Buff.affect( hero, Bleeding.class );
+		//attaching can be refused without immunity, e.g. by PotionOfCleansing.Cleanse
+		if (bleeding.target != hero) {
+			return false;
+		}
 		//the first decay is applied up front, as Bleeding.set does
-		Buff.affect( hero, Bleeding.class ).extend( Random.NormalFloat( bleed / 2f, bleed ) );
+		bleeding.extend( Random.NormalFloat( bleed / 2f, bleed ) );
 		hero.needsIncomingDOTUpdate = true;
 		return true;
 	}
@@ -113,18 +142,27 @@ public class TcpdHero {
 			TurnTimer.reset();
 			RacingTheDeath racing = hero.buff( RacingTheDeath.class );
 			if (racing != null) racing.tick( cell );
+			//COUNTDOWN: waits while the hero is on a quest branch
+			if (Dungeon.branch != 0) {
+				Countdown countdown = hero.buff( Countdown.class );
+				if (countdown != null) countdown.pause( time );
+			}
 		}
 	}
 
 	/**
 	 * LEGION: the level is sealed for a while after each wave. Falling into a pit still works.
 	 * EXTERMINATION: the regular exit is sealed. Falling is handled by InterlevelScene.
+	 * Quest branches can always be entered and left. Some of them change the run before the
+	 * transition happens, so anything which blocks one must be checked before that.
 	 *
 	 * @return true if the hero can't use this transition at the moment, after telling the player
 	 */
 	public static boolean transitionSealed( Hero hero, LevelTransition transition ) {
-		//leaving the dungeon is never blocked
-		if (transition.type == LevelTransition.Type.SURFACE) return false;
+		//leaving the dungeon is never blocked, neither are the ways in and out of quest branches
+		if (transition.type == LevelTransition.Type.SURFACE
+				|| transition.type == LevelTransition.Type.BRANCH_ENTRANCE
+				|| transition.type == LevelTransition.Type.BRANCH_EXIT) return false;
 
 		//EXTERMINATION: no going further down until the floor's targets are dead
 		if (transition.type == LevelTransition.Type.REGULAR_EXIT) {

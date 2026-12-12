@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.TcpdHero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
@@ -166,7 +167,7 @@ public class CityLevel extends RegularLevel {
 						protected void onSelect(int index) {
 							if (index == 0){
 
-								Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
+								TcpdHero.vaultLive( Dungeon.hero ); //clears all non-persist buffs, resets hunger/regen
 								hero.HP = hero.HT; //full heal
 
 								EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
