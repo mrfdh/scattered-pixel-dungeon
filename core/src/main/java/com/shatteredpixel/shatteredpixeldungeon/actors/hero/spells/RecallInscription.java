@@ -102,6 +102,11 @@ public class RecallInscription extends ClericSpell {
 
 	@Override
 	public float chargeUse(Hero hero) {
+		// TCPD (T5.2d): under LIMITED_UPGRADES the tome holds fewer charges, the cost never exceeds them
+		return Math.min(baseChargeUse(hero), HolyTome.maxChargeCap());
+	}
+
+	private float baseChargeUse(Hero hero) {
 		if (hero.buff(UsedItemTracker.class) != null){
 			Class<? extends Item> item = hero.buff(UsedItemTracker.class).item;
 			if (ExoticScroll.class.isAssignableFrom(item)){
