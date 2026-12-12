@@ -349,13 +349,21 @@ public abstract class ChampionEnemy extends Buff {
 	// Temporary 2-turn reveal for newly spawned Elite Champions
 	//TODO(tcpd-port T2.3/T3.E): supersede with Revealing buff once T2.3 ports it
 	public static class EliteReveal extends FlavourBuff {
+
+		//only refresh vision when the mob is already part of the live level (not during level gen or save restore,
+		//where Dungeon.level may still be the previous level)
+		private void refreshVision() {
+			if ( target instanceof Mob && Dungeon.level != null && Dungeon.hero != null
+					&& Dungeon.level.mobs.contains( target ) ) {
+				Dungeon.observe();
+				GameScene.updateFog( target.pos, 2 );
+			}
+		}
+
 		@Override
 		public boolean attachTo( Char target ) {
 			if ( super.attachTo( target ) ) {
-				if ( Dungeon.level != null && Dungeon.hero != null ) {
-					Dungeon.observe();
-					GameScene.updateFog( target.pos, 2 );
-				}
+				refreshVision();
 				return true;
 			}
 			return false;
@@ -364,10 +372,7 @@ public abstract class ChampionEnemy extends Buff {
 		@Override
 		public void detach() {
 			super.detach();
-			if ( Dungeon.level != null && Dungeon.hero != null && target != null ) {
-				Dungeon.observe();
-				GameScene.updateFog( target.pos, 2 );
-			}
+			refreshVision();
 		}
 	}
 
