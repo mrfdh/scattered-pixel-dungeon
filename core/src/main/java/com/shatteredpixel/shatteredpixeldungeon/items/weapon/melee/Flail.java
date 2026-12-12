@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.BetterWayward;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -85,9 +86,9 @@ public class Flail extends MeleeWeapon {
 			//+(8+2*lvl) damage per spin, roughly +40% base damage, +45% scaling
 			// so +120% base dmg, +135% scaling at 3 spins
 			spinBoost = spin.spins * augment.damageFactor(8 + 2*buffedLvl());
-			return Float.POSITIVE_INFINITY;
+			return hasEnchant(BetterWayward.class, owner) ? 0f : Float.POSITIVE_INFINITY; // TCPD (T5.2c)
 		} else if (spinBoost != 0) {
-			return Float.POSITIVE_INFINITY;
+			return hasEnchant(BetterWayward.class, owner) ? 0f : Float.POSITIVE_INFINITY; // TCPD (T5.2c)
 		} else {
 			return super.accuracyFactor(owner, target);
 		}
