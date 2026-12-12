@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WandEmpower;
@@ -55,6 +56,9 @@ import java.util.Set;
 
 public abstract class TriWand extends Wand {
 
+	public static final String AC_TOGGLE_RANDOM = "TOGGLE_FLOATING";
+	public static final String AC_TOGGLE_PITY = "TOGGLE_PITY";
+
 	public enum Effect {
 		NONE,
 		FIRST,
@@ -71,9 +75,9 @@ public abstract class TriWand extends Wand {
 	public float augment = 0;
 	public WandEffect curEffect;
 
-	// TODO(tcpd-port T2.6): add Challenges.DEBUG / DeviceCompat.isDebug() toggles
-	// (AC_TOGGLE_RANDOM / AC_TOGGLE_PITY, fixedChances, noNeutralPity) in actions(), execute(),
-	// wandUsed(), weightNeutral(), statsDesc(), and bundle persistence.
+	// debug toggles (Challenges.DEBUG, which is only enabled in debug builds)
+	private boolean fixedChances = false;
+	private boolean noNeutralPity = false;
 
 	private TriWandIndicator indicator;
 
@@ -93,11 +97,35 @@ public abstract class TriWand extends Wand {
 	}
 
 	@Override
+	public ArrayList<String> actions( Hero hero ) {
+		ArrayList<String> actions = super.actions( hero );
+		if ( Challenges.DEBUG.enabled() ) {
+			actions.add( AC_TOGGLE_PITY );
+			actions.add( AC_TOGGLE_RANDOM );
+		}
+		return actions;
+	}
+
+	@Override
+	public void execute( Hero hero, String action ) {
+		super.execute( hero, action );
+		if ( !Challenges.DEBUG.enabled() ) return;
+		if ( action.equals( AC_TOGGLE_RANDOM ) ) {
+			fixedChances = !fixedChances;
+			if ( fixedChances ) balance = 0;
+		} else if ( action.equals( AC_TOGGLE_PITY ) ) {
+			noNeutralPity = !noNeutralPity;
+		}
+	}
+
+	@Override
 	public void wandUsed() {
-		if ( curEffect == firstEffect ) {
-			balance++;
-		} else if ( curEffect == secondEffect ) {
-			balance--;
+		if ( !fixedChances ) {
+			if ( curEffect == firstEffect ) {
+				balance++;
+			} else if ( curEffect == secondEffect ) {
+				balance--;
+			}
 		}
 		super.wandUsed();
 	}
@@ -143,7 +171,7 @@ public abstract class TriWand extends Wand {
 
 	public float weightNeutral() {
 		if ( level() >= 12 ) return 0;
-		if ( curEffect == neutralEffect ) return 0f;
+		if ( curEffect == neutralEffect && !noNeutralPity ) return 0f;
 		return (float) Math.pow( 0.85, level() );
 	}
 
@@ -244,6 +272,8 @@ public abstract class TriWand extends Wand {
 	private static final String CURRENT_EFFECT = "cureffect";
 	private static final String BALANCE = "balance";
 	private static final String AUGMENT = "augment";
+	private static final String CHANCE_TYPE = "chance_type";
+	private static final String PITY = "pity";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -253,6 +283,8 @@ public abstract class TriWand extends Wand {
 		else bundle.put( CURRENT_EFFECT, 2 );
 		bundle.put( BALANCE, balance );
 		bundle.put( AUGMENT, augment );
+		bundle.put( CHANCE_TYPE, fixedChances );
+		bundle.put( PITY, noNeutralPity );
 	}
 
 	@Override
@@ -265,6 +297,8 @@ public abstract class TriWand extends Wand {
 		balance = bundle.getInt( BALANCE );
 		// Restore after super.restoreFromBundle(), which calls upgrade(level) and clears augment.
 		augment = bundle.getFloat( AUGMENT );
+		fixedChances = bundle.getBoolean( CHANCE_TYPE );
+		noNeutralPity = bundle.getBoolean( PITY );
 	}
 
 	@Override
