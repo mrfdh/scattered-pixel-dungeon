@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -39,16 +40,17 @@ public class VialOfBlood extends Trinket {
 
 	@Override
 	public String statsDesc() {
+		boolean hideHeal = Challenges.ANALGESIA.enabled();
 		if (isIdentified()){
 			return Messages.get(this,
 					"stats_desc",
 					Messages.decimalFormat("#.##", 100*(totalHealMultiplier(buffedLvl())-1f)),
-					Integer.toString(maxHealPerTurn(buffedLvl())));
+					hideHeal ? "?" : Integer.toString(maxHealPerTurn(buffedLvl())));
 		} else {
 			return Messages.get(this,
 					"typical_stats_desc",
 					Messages.decimalFormat("#.##", 100*(totalHealMultiplier(0)-1f)),
-					Integer.toString(maxHealPerTurn(0)));
+					hideHeal ? "?" : Integer.toString(maxHealPerTurn(0)));
 		}
 	}
 

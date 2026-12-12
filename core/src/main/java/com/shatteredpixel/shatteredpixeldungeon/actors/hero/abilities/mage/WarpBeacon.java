@@ -83,10 +83,13 @@ public class WarpBeacon extends ArmorAbility {
 		if (hero.buff(WarpBeaconTracker.class) != null){
 			final WarpBeaconTracker tracker = hero.buff(WarpBeaconTracker.class);
 
+			String windowDesc = Messages.get(WarpBeacon.class, "window_desc", tracker.depth);
+			if (Dungeon.levelPack != null) windowDesc = Dungeon.levelPack.relabel(windowDesc, tracker.depth);
+
 			GameScene.show( new WndOptions(
 					new Image(hero.sprite),
 					Messages.titleCase(name()),
-					Messages.get(WarpBeacon.class, "window_desc", tracker.depth),
+					windowDesc,
 					Messages.get(WarpBeacon.class, "window_tele"),
 					Messages.get(WarpBeacon.class, "window_clear"),
 					Messages.get(WarpBeacon.class, "window_cancel")){

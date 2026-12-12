@@ -227,10 +227,11 @@ public class BeaconOfReturning extends Spell {
 		String desc = super.desc();
 		if (Dungeon.hero != null) {
 			BeaconTracker tracker = Dungeon.hero.buff(BeaconTracker.class);
-			if (tracker != null){
-				desc += "\n\n" + Messages.get(this, "desc_set", tracker.returnDepth);
-			} else if (returnDepth != -1) {
-				desc += "\n\n" + Messages.get(this, "desc_set", returnDepth);
+			int setDepth = tracker != null ? tracker.returnDepth : returnDepth;
+			if (setDepth != -1) {
+				String setDesc = Messages.get(this, "desc_set", setDepth);
+				if (Dungeon.levelPack != null) setDesc = Dungeon.levelPack.relabel(setDesc, setDepth);
+				desc += "\n\n" + setDesc;
 			}
 		}
 		return desc;
