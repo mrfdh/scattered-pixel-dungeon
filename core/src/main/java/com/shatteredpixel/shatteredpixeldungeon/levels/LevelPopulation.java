@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WellWater;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
@@ -315,7 +316,8 @@ public final class LevelPopulation {
 
 		Iterator<Blob> it = level.blobs.values().iterator();
 		while (it.hasNext()) {
-			if (it.next() instanceof WellWater) {
+			Blob blob = it.next();
+			if (blob instanceof WellWater || blob instanceof SacrificialFire) {
 				it.remove();
 			}
 		}

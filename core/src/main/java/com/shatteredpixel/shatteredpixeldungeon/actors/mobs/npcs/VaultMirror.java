@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -72,7 +73,7 @@ public class VaultMirror extends NPC {
 			switch (cls) {
 				case WARRIOR:
 					reward = new BrokenSeal().upgrade().identify(false);
-					((BrokenSeal)reward).setGlyph(Armor.Glyph.random());
+					((BrokenSeal)reward).setGlyph(Challenges.CURSE_ENCHANT.enabled() ? Armor.Glyph.randomCurse() : Armor.Glyph.random());
 					break;
 				case MAGE:
 					reward = new MagesStaff().upgrade(3).identify(false);

@@ -118,7 +118,7 @@ public class WndSadGhost extends Window {
 		}
 		
 		reward.identify(false);
-		Challenges.enforceCursed(reward, true, false);
+		Challenges.enforceCursed(reward, true, Challenges.CURSE_ENCHANT.enabled());
 		if (reward.doPickUp( Dungeon.hero )) {
 			GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) );
 		} else {
