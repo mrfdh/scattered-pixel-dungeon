@@ -1,6 +1,6 @@
 # Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
 
-Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). T1.1 and T1.2 done 2026-12-12.
+Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). T1.1, T1.2 and T1.3 done 2026-12-12.
 
 ## 1. Facts this plan is built on
 

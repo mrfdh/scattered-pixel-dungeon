@@ -927,6 +927,8 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T1.3 — Challenge selection UI (3 files)
 
+**T1.3 done** (2026-12-12): all three new files exist (`icons_TCPD.png`, `ui/ChallengesBar.java`, `windows/TextTitle.java`), and every T1.3-owned row in section (b) is resolved. Rows that were not ported (non-English locales, `ca`/`eu`/`fi`, `spell_icons.png`, `WndStartGame` retargeted to `HeroSelectScene`, `WndTabbed`, `ScrollPane`, `Window`, `IconButton`, `WndMessage`) and why are listed under `## T1.3` in `dropped.md`.
+
 - `core/src/main/assets/interfaces/icons_TCPD.png`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/ChallengesBar.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/TextTitle.java`
