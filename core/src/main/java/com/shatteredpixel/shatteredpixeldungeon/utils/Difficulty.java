@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.utils;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 
@@ -32,13 +33,13 @@ import java.util.HashSet;
 public enum Difficulty {
 	EASY_0(Integer.MIN_VALUE, "easy"),
 	NORMAL_1(4, "normal"),
-	HARD_2(8, "hard"),
-	VERY_HARD_3(12, "very_hard"),
-	INSANE_4(16, "insane"),
-	SUICIDE_5(20, "suicide"),
-	IMPOSSIBLE_6(24, "impossible"),
-	HELL_7(28, "hell"),
-	LUNATIC_8(32, "lunatic"),
+	HARD_2(8, "hard", Badges.Badge.DIFFICULTY_1),
+	VERY_HARD_3(12, "very_hard", Badges.Badge.DIFFICULTY_2),
+	INSANE_4(16, "insane", Badges.Badge.DIFFICULTY_3),
+	SUICIDE_5(20, "suicide", Badges.Badge.DIFFICULTY_4),
+	IMPOSSIBLE_6(24, "impossible", Badges.Badge.DIFFICULTY_5),
+	HELL_7(28, "hell", Badges.Badge.DIFFICULTY_6),
+	LUNATIC_8(32, "lunatic", Badges.Badge.DIFFICULTY_7),
 	LUNATIC_P_9(40, "lunatic_p"),
 	LUNATIC_PP_10(50, "lunatic_pp"),
 	LUNATIC_PPP_11(60, "lunatic_ppp"),
@@ -85,11 +86,16 @@ public enum Difficulty {
 
 	public float margin;
 	public String name;
-	//TODO(tcpd-port T4.1): the mod gave each difficulty from HARD up a Badges.Badge (CHAMPION_1..7); badges are re-based in T4.1
+	public Badges.Badge badge;
 
 	Difficulty(float margin, String name) {
+		this(margin, name, null);
+	}
+
+	Difficulty(float margin, String name, Badges.Badge badge) {
 		this.margin = margin;
 		this.name = name;
+		this.badge = badge;
 	}
 
 	public static float calculateDifficulty(Modifiers modifiers) {
