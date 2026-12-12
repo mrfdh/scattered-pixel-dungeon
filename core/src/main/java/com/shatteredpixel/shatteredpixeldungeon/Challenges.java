@@ -25,7 +25,10 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Revealing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
@@ -503,7 +506,6 @@ public enum Challenges implements Hero.Doom {
 	}
 
 	//TODO(tcpd-port T4.2): ascendingChance( Mob ) and maxAscension( Mob ) (Ascension buff, ASCENSION/REBIRTH), see D7
-	//TODO(tcpd-port T3.E): checkExterminators( boolean ) (Extermination and Revealing buffs, EXTERMINATION)
 
 	/**
 	 * @return the challenge icon for the modifiers currently selected for the next run
@@ -535,6 +537,29 @@ public enum Challenges implements Hero.Doom {
 			default:
 				return Icons.CHALLENGE_HELL3;
 		}
+	}
+
+	/**
+	 * EXTERMINATION: counts the targets still alive on the current level.
+	 * Mobs corrupted or otherwise turned to the hero's side no longer count.
+	 *
+	 * @param reveal also show the remaining targets to the hero for a turn
+	 */
+	public static int checkExterminators( boolean reveal ) {
+		int left = 0;
+		if ( EXTERMINATION.enabled() && Dungeon.level != null ) {
+			for (Mob m : Dungeon.level.mobs) {
+				if ( m.alignment != Char.Alignment.ALLY && m.buff( Extermination.class ) != null ) {
+					left++;
+					if ( reveal ) Buff.affect( m, Revealing.class, 1f );
+				}
+			}
+		}
+		return left;
+	}
+
+	public static int checkExterminators() {
+		return checkExterminators( false );
 	}
 
 	public static float nMobsMultiplier() {

@@ -136,7 +136,7 @@ One bullet per item: what, why.
 - `Statistics.amuletHighestFloor`: replaced by `amulet_highest` inside the pack bundle (`LevelPack.onLevelEntered` → `onAmuletAscent` hook). Upstream's own `Statistics.highestAscent` (ascension challenge) is untouched and still compares depths numerically.
 - `DefaultLevelPack.posNeeded/souNeeded/asNeeded` keep upstream's formulas (per vanilla depth); the mod's FORBIDDEN_RUNES halving in `souNeeded` is not ported, upstream v4 removes every second scroll of upgrade in `Level.create` instead (D6).
 - `LevelPack.previousShopFloor()` (scroll of passage): upstream v4 changed the passage target to "first floor of the region above"; kept as `LevelPack.passageDepth()`. `cursedTeleportBack()` → `randomDepthAbove()` (upstream v4 only looks 10 floors up). `randomFloor()` (mod `DistortionTrap`, picks a floor for its mob rotation): upstream's `Random.Int(25)` + `Dungeon.bossLevel(floor)` keeps working on vanilla depths (`bossLevel` now asks the pack), dropped. `nextBossFloor()` (only used by `MagicalPorter`) and `bossNextLevel()` (only used by `AltarRoom`): both targets deleted upstream, dropped. `petalsNeeded()` (`DriedRose`): upstream uses depth ints, nothing to do.
-- `InterlevelScene`: the mod's `waitingTime = 0f` on error and extra `reportException` call are debugging tweaks, not ported. The EXTERMINATION check in `descend()` is left as a `TODO(tcpd-port T3.E)`. The new-game loading screen still shows the sewers (the pack doesn't exist before `Dungeon.init`); harmless until HEADSTART is wired.
+- `InterlevelScene`: the mod's `waitingTime = 0f` on error and extra `reportException` call are debugging tweaks, not ported. The EXTERMINATION check was done by T3.E in `fall()`, where the mod had it. The new-game loading screen still shows the sewers (the pack doesn't exist before `Dungeon.init`); harmless until HEADSTART is wired.
 - `ShockBomb` (`Dungeon.scalingFactor()` → `FlashBangBomb`): upstream `FlashBangBomb` uses `Dungeon.scalingDepth()`, nothing to do. `RotGardenRoom`/`WornKey` (`Marker` key depth): keys stay ints, nothing to do. `TerrainFeaturesTilemap` (`chapterId()`): vanilla depth gives the right region, nothing to do.
 - `EntranceRoom`/`ExitRoom` `important = true`: belongs to the room-removal challenges in `RegularLevel` (T3.D), not ported here. The mod's "guide page 2 on sewers floor 2" check is left as upstream's `depth == 2`.
 - `SewerLevel.activateTransition` (surface exit with/without the amulet) moved to `LevelTransition.leaveToSurface`, called from `Level.activateTransition`, since the first floor of a pack is not always a sewer floor.
@@ -303,3 +303,39 @@ The mod removes `Terrain.TRAP`/`SECRET_TRAP`/`INACTIVE_TRAP` so that traps can s
 - Compile and headless generation only: trap triggering, overlay trap drawing, Dance Floor, Countdown and LINEAR teleport limits are not play-tested.
 - Custom tilemaps in enlarged rooms and the lengthened amulet floor are not checked visually.
 - Upstream-new special and quest rooms were not audited for scaled loot or enemies.
+
+## T3.E (population and spawning)
+
+- **Where it lives:** `levels/LevelPopulation` (initial placement, BLACKJACK/MIMICS heaps), `actors/mobs/MobSpawner` (respawn, rotations), `actors/mobs/MobResurrection` (REBIRTH).
+- **Deliberate differences from the mod:**
+  - Mob counts are `ceil(n * nMobsMultiplier)`. The mod did `n * ceil(multiplier)`, which turned x1.5 into x2.
+  - Without `REPOPULATION` the respawner keeps upstream's behaviour; the mod's per-tick `waitTime` loop is used only under `REPOPULATION`.
+  - Crowded floors (more than 16x mobs) keep upstream's no-spawn area around the entrance unless `EXHIBITIONISM`.
+  - `Level.randomRespawnCell`: the mod's `allowStacking` hunk (`STACKING` let mobs respawn onto occupied cells) and its Mind Vision allowance are dropped.
+  - `REBIRTH` never resurrects allies (corrupted enemies still can), NPCs or Mirror Wraiths.
+  - `EXTERMINATION` marks only the enemies of the initial population, mobs turned ally don't count, and no "level cleared" banner is shown when the last mob releases a stack.
+  - `BLACKJACK` leaves `unique` items where they are and only applies to the main branch.
+- **Retargeted to upstream-new content (D5):** `GnollExile` and `HermitCrab` lose their bonus drops under `MUTAGEN`/`EVOLUTION` like the other rare variants. The rare chance still includes the Rat Skull.
+- **Hooks in files owned by others:**
+  - `Challenges.checkExterminators`; `TcpdHero.transitionSealed` and `InterlevelScene.fall()` (EXTERMINATION); `GameScene.levelCleared()` (new).
+  - `RegularLevel.initRooms` (BLACKJACK room), `randomDropCell` (items may share a cell with a mob above 16x mobs), `fallCell` (corridors are used if every room is full).
+  - `MobSummonTrap.summonMob` now rolls for a champion, as the mod's `createMob` did (`STACKING_CHAMPIONS`).
+  - `HolderMimic.spawnAt` also checks `level.findMob`, because actors aren't initialized during level generation.
+  - `Legion.waveSize` uses `Dungeon.isFirstLevel()`; `Gold` and `EnergyCrystal` now extend `CurrencyItem`.
+
+### Not ported
+
+- `GameScene`: the mod placed dropped items with `fallCell` above 16x mobs. Upstream's `randomRespawnCell` falls back to the entrance, which is safe.
+- `Alchemize`: no change needed, selling stays gold-only.
+
+### Hand-offs
+
+- **T3.D:** mob counts in `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap` and `SummoningTrap` should use `Challenges.nMobsMultiplier()` (they're T3.D files in inventory (b)). `RegularLevel.createItems` (mimics) and `Level.create` (feelings) still test `Dungeon.depth > 1` for "not the first floor"; use `!Dungeon.isFirstLevel()`.
+- **T3.F:** `SECOND_TRY` / `THUNDERSTRUCK` were part of the mod's `Level.postCreate()`; the matching spot is after `createItems()` in `Level.create`. `LevelPopulation.afterItems` skips boss and branch floors.
+- **T4.2:** don't add a second resurrection hook. `MobResurrection` already holds the mod's `ascendingChance` / `maxAscension` (including `ASCENSION`'s 6 levels and `ForcedAscension`). Still yours: `ASCENSION` verification, the `ascended%d` name/description formatting and the "immortality" message.
+
+### Gaps for Phase 5
+
+- Quest branch floors built on `RegularLevel` also get `EXTERMINATION` marks and stacked mobs.
+- `INFINITY_MOBS` with `ELITE_CHAMPIONS` counts existing champions once per spawned mob, so level generation is quadratic in mob count.
+- Respawn, resurrection, stack splitting and the BLACKJACK/MIMICS play flow are not play-tested.

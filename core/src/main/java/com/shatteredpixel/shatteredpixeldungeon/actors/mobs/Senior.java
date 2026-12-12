@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SeniorSprite;
 import com.watabou.utils.Random;
@@ -34,6 +35,12 @@ public class Senior extends Monk {
 		lootChance = 1f;
 	}
 	
+	@Override
+	public float lootChance() {
+		//MUTAGEN / EVOLUTION: rare variants are common, so their drops aren't
+		return super.lootChance() * Challenges.rareLootChanceMultiplier();
+	}
+
 	@Override
 	public void move( int step, boolean travelling) {
 		// on top of the existing move bonus, senior monks get a further 1.66 cooldown reduction

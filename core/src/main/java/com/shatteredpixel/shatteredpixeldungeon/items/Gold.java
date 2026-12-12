@@ -31,12 +31,13 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Currency;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Gold extends Item {
+public class Gold extends CurrencyItem {
 
 	{
 		image = ItemSpriteSheet.GOLD;
@@ -90,6 +91,11 @@ public class Gold extends Item {
 	public Item random() {
 		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
 		return this;
+	}
+
+	@Override
+	public Currency currency() {
+		return Currency.GOLD;
 	}
 
 }

@@ -1659,6 +1659,17 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	// TCPD (T3.E): EXTERMINATION, the last target on the floor has died
+	public static void levelCleared() {
+		if (scene != null && Dungeon.hero.isAlive()) {
+			Banner cleared = new Banner( BannerSprites.get( BannerSprites.Type.LEVEL_CLEARED ) );
+			cleared.show( 0xFFFFFF, 0.3f, 2.5f );
+			scene.showBanner( cleared );
+
+			Sample.INSTANCE.play( Assets.Sounds.BOSS );
+		}
+	}
+
 	public static void handleCell( int cell ) {
 		cellSelector.select( cell, PointerEvent.LEFT );
 	}

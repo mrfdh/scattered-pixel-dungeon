@@ -21,10 +21,16 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stacking;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Challenge;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -36,13 +42,23 @@ public class MobSpawner extends Actor {
 		actPriority = BUFF_PRIO; //as if it were a buff.
 	}
 
+	//REPOPULATION: turns since the last spawn
+	private float waitTime = 0;
+	private static final String WAIT_TIME = "wait_time";
+
 	@Override
 	protected boolean act() {
 
-		if (Dungeon.level.mobCount() < Dungeon.level.mobLimit()) {
+		if (Challenges.REPOPULATION.enabled()) {
+			repopulate();
+			return true;
+		}
 
-			//must spawn a mob in at least a 12 tile path away, no spawn during duelist challenge either
-			if (Dungeon.hero.buff(Challenge.DuelParticipant.class) == null && Dungeon.level.spawnMob(12)){
+		int leftover = Dungeon.level.mobLimit() - Dungeon.level.mobCount();
+
+		if (leftover > 0) {
+
+			if (spawn(leftover)){
 				spend(Dungeon.level.respawnCooldown());
 			} else {
 				//try again in 1 turn
@@ -54,6 +70,66 @@ public class MobSpawner extends Actor {
 		}
 
 		return true;
+	}
+
+	//REPOPULATION / FRACTAL_HIVE: the emptier the level is, the faster it fills up again
+	private void repopulate(){
+		int limit = Dungeon.level.mobLimit();
+		if (limit <= 0) {
+			spend(Dungeon.level.respawnCooldown());
+			return;
+		}
+
+		int leftover = Math.min(limit - Dungeon.level.mobCount(), 1000);
+
+		float cooldown = Dungeon.level.respawnCooldown()
+				* GameMath.gate(0, 1.1f * (1 - leftover / (float) limit) - 0.1f, 1);
+
+		//FRACTAL_HIVE: spawns continue past the limit, at least every 25 turns
+		boolean fractal = Challenges.FRACTAL_HIVE.enabled();
+		if (fractal) {
+			cooldown = Math.min(cooldown, Level.TIME_TO_RESPAWN / 2f);
+		}
+
+		if (waitTime >= cooldown && (leftover > 0 || fractal) && spawn(leftover)) {
+			spend(Math.min(cooldown, TICK));
+			waitTime = 1;
+		} else {
+			spend(TICK);
+			waitTime++;
+		}
+	}
+
+	private boolean spawn( int leftover ){
+		//no spawning during duelist challenge
+		if (Dungeon.hero.buff(Challenge.DuelParticipant.class) != null) return false;
+
+		//must spawn a mob in at least a 12 tile path away
+		boolean allowNearHero = Challenges.EXHIBITIONISM.enabled() || Challenges.SMALL_LEVELS.enabled();
+		Mob mob = Dungeon.level.trySpawnMob(allowNearHero ? 0 : 12);
+		if (mob == null) return false;
+
+		if (Challenges.STACKING_SPAWN.enabled()) {
+			Buff.affect(mob, Stacking.class).count = Math.max(leftover, 1);
+		}
+		return true;
+	}
+
+	//delay before a newly created spawner acts for the first time
+	public float initialDelay(){
+		return Challenges.REPOPULATION.enabled() ? TICK : Dungeon.level.respawnCooldown();
+	}
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle(bundle);
+		bundle.put(WAIT_TIME, waitTime);
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle(bundle);
+		waitTime = bundle.getFloat(WAIT_TIME);
 	}
 
 	public void resetCooldown(){
@@ -71,6 +147,12 @@ public class MobSpawner extends Actor {
 
 	//returns a rotation of standard mobs, unshuffled.
 	private static ArrayList<Class<? extends Mob>> standardMobRotation( int depth ){
+		//INVASION: mobs from two floors further down appear early
+		if (Challenges.INVASION.enabled()) {
+			if (depth == 2) depth = 3;
+			else if (depth != 1 && depth < 25) depth += 2;
+		}
+
 		switch(depth){
 
 			// Sewers
@@ -216,6 +298,16 @@ public class MobSpawner extends Actor {
 	//has a chance to add a rarely spawned mobs to the rotation
 	public static void addRareMobs( int depth, ArrayList<Class<?extends Mob>> rotation ){
 
+		//INVASION: replaces the rare spawns with a chance of mobs from the next region
+		if (Challenges.INVASION.enabled()) {
+			if (depth < 21 && (depth + 2) % 5 == 0) {
+				//the double depth shift (here and in standardMobRotation) is intended
+				ArrayList<Class<? extends Mob>> invaders = standardMobRotation(depth + 1);
+				while (Random.Float() < 0.125f) rotation.add(Random.element(invaders));
+			}
+			return;
+		}
+
 		switch (depth){
 
 			// Sewers
@@ -242,9 +334,23 @@ public class MobSpawner extends Actor {
 		}
 	}
 
+	//chance for a mob to be replaced by its rare variant
+	public static float rareAltChance(){
+		//EVOLUTION: only the variants spawn. MUTAGEN: they are common
+		if (Challenges.EVOLUTION.enabled()) return 1;
+		float base = Challenges.MUTAGEN.enabled() ? 1 / 4f : 1 / 50f;
+		return base * RatSkull.exoticChanceMultiplier();
+	}
+
+	//MUTAGEN / EVOLUTION: whether a rare variant's guaranteed bonus drop is withheld
+	public static boolean suppressRareDrop(){
+		float mult = Challenges.rareLootChanceMultiplier();
+		return mult < 1 && Random.Float() >= mult;
+	}
+
 	//switches out regular mobs for their alt versions when appropriate
 	private static void swapMobAlts(ArrayList<Class<?extends Mob>> rotation) {
-		float altChance = 1 / 50f * RatSkull.exoticChanceMultiplier();
+		float altChance = rareAltChance();
 		for (int i = 0; i < rotation.size(); i++) {
 			if (Random.Float() < altChance) {
 				Class<? extends Mob> cl = rotation.get(i);

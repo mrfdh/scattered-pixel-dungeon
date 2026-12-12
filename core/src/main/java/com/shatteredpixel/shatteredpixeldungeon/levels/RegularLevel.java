@@ -91,6 +91,7 @@ import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -220,6 +221,9 @@ public abstract class RegularLevel extends Level {
 		if (Dungeon.shopOnLevel())
 			initRooms.add(new ShopRoom());
 
+		if (Challenges.BLACKJACK.enabled() && !Dungeon.bossLevel() && Dungeon.branch == 0)
+			initRooms.add(new BlackjackRoom());
+
 		//force max special rooms and add one more for large levels
 		int specials = specialRooms(feeling == Feeling.LARGE);
 		if (Challenges.SMALL_LEVELS.enabled()) specials /= 2;
@@ -293,16 +297,17 @@ public abstract class RegularLevel extends Level {
 	
 	@Override
 	public int mobLimit() {
-		if (Dungeon.depth <= 1){
-			if (!Statistics.amuletObtained) return 0;
-			else                            return 10;
+		if (Dungeon.isFirstLevel()){
+			if (Statistics.amuletObtained)               return LevelPopulation.scaledMobs(10);
+			else if (Challenges.REPOPULATION.enabled()) return LevelPopulation.scaledMobs(8);
+			else                                         return 0;
 		}
 
 		int mobs = 3 + Dungeon.depth % 5 + Random.Int(3);
 		if (feeling == Feeling.LARGE){
 			mobs = (int)Math.ceil(mobs * 1.33f);
 		}
-		return mobs;
+		return LevelPopulation.scaledMobs(mobs);
 	}
 	
 	private ArrayList<Mob> spawningMobs;
@@ -315,7 +320,8 @@ public abstract class RegularLevel extends Level {
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		int mobsToSpawn = Dungeon.depth == 1 ? 8 : mobLimit();
+		int mobsToSpawn = Dungeon.isFirstLevel() ? LevelPopulation.scaledMobs(8) : mobLimit();
+		HashSet<Mob> presentBefore = new HashSet<>(mobs);
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {
@@ -347,8 +353,21 @@ public abstract class RegularLevel extends Level {
 
 		PathFinder.buildDistanceMap(entrance(), entranceWalkable, 8);
 
+		//EXHIBITIONISM: enemies may be right next to the hero
+		if (Challenges.EXHIBITIONISM.enabled()) {
+			Arrays.fill(entranceFOV, false);
+			Arrays.fill(PathFinder.distance, Integer.MAX_VALUE);
+		}
+
+		if (LevelPopulation.replacesMobPlacement()) {
+			LevelPopulation.placeMobs(this, stdRooms, mobsToSpawn, entranceFOV);
+			mobsToSpawn = 0;
+		}
+
 		ArrayList<Mob> spawning = new ArrayList<>();
 		spawningMobs = spawning;
+		//consecutive rooms in which no space was found for a mob
+		int failures = 0;
 		try {
 			while (spawning.size() < mobsToSpawn){
 				Mob mob = createMob();
@@ -377,16 +396,17 @@ public abstract class RegularLevel extends Level {
 					|| !passable[mob.pos]
 					|| solid[mob.pos]
 					|| !roomToSpawn.canPlaceCharacter(cellToPoint(mob.pos), this)
-					|| mob.pos == exit()
+					|| mob.pos == exit() || mob.pos == entrance()
 					|| traps.get(mob.pos) != null || plants.get(mob.pos) != null
 					|| (!openSpace[mob.pos] && mob.properties().contains(Char.Property.LARGE))));
 
 			if (tries >= 0) {
+				failures = 0;
 				mobs.add(mob);
 				spawning.remove(mob);
 
 				//chance to add a second mob to this room, except on floor 1
-				if (Dungeon.depth > 1 && !spawning.isEmpty() && Random.Int(4) == 0){
+				if (!Dungeon.isFirstLevel() && !spawning.isEmpty() && Random.Int(4) == 0){
 					mob = spawning.get(0);
 
 					tries = 30;
@@ -398,7 +418,7 @@ public abstract class RegularLevel extends Level {
 							|| !passable[mob.pos]
 							|| solid[mob.pos]
 							|| !roomToSpawn.canPlaceCharacter(cellToPoint(mob.pos), this)
-							|| mob.pos == exit()
+							|| mob.pos == exit() || mob.pos == entrance()
 							|| traps.get(mob.pos) != null || plants.get(mob.pos) != null
 							|| (!openSpace[mob.pos] && mob.properties().contains(Char.Property.LARGE))));
 
@@ -407,8 +427,13 @@ public abstract class RegularLevel extends Level {
 						spawning.remove(mob);
 					}
 				}
+			} else if (++failures > stdRooms.size() + 100) {
+				//the level is full
+				break;
 			}
 		}
+
+		LevelPopulation.markExterminators(this, presentBefore);
 
 		for (Mob m : mobs){
 			if (map[m.pos] == Terrain.HIGH_GRASS || map[m.pos] == Terrain.FURROWED_GRASS) {
@@ -424,6 +449,8 @@ public abstract class RegularLevel extends Level {
 	public int randomRespawnCell( Char ch ) {
 		int count = 0;
 		int cell = -1;
+		//EXHIBITIONISM: mobs may spawn in view and in the entrance room, and favour the hero's room
+		boolean nearHero = Challenges.EXHIBITIONISM.enabled();
 
 		while (true) {
 
@@ -431,13 +458,13 @@ public abstract class RegularLevel extends Level {
 				return -1;
 			}
 
-			Room room = randomRoom( StandardRoom.class );
-			if (room == null || room == roomEntrance) {
+			Room room = nearHero ? randomHeroBiasedRoom( StandardRoom.class ) : randomRoom( StandardRoom.class );
+			if (room == null || (room == roomEntrance && !nearHero)) {
 				continue;
 			}
 
 			cell = pointToCell(room.random(1));
-			if (!heroFOV[cell]
+			if ((!heroFOV[cell] || nearHero)
 					&& Actor.findChar( cell ) == null
 					&& passable[cell]
 					&& !solid[cell]
@@ -450,6 +477,21 @@ public abstract class RegularLevel extends Level {
 		}
 	}
 	
+	//a random room of the given type, or the hero's room, which is twice as likely to come first
+	private Room randomHeroBiasedRoom( Class<?extends Room> type ) {
+		ArrayList<Room> candidates = new ArrayList<>(rooms);
+		Room heroRoom = room(Dungeon.hero.pos);
+		if (heroRoom != null) {
+			candidates.add(heroRoom);
+			candidates.add(heroRoom);
+		}
+		Random.shuffle(candidates);
+		for (Room r : candidates) {
+			if (type.isInstance(r) || r == heroRoom) return r;
+		}
+		return null;
+	}
+
 	@Override
 	public int randomDestination( Char ch ) {
 		

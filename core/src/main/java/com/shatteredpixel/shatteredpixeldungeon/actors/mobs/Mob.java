@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GreaterHaste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.InsomniaSlowdown;
@@ -50,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SwarmIntelTracker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stacking;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -1097,8 +1099,18 @@ public abstract class Mob extends Char {
 	@Override
 	public void die( Object cause ) {
 
-		if (MobChallengeHooks.onBeforeMobDie(this, cause)) {
+		//STACKING: dying releases the rest of the stack, so it has to be checked beforehand
+		Stacking stack = buff(Stacking.class);
+		boolean releasesStack = stack != null && stack.count > 0;
+
+		if (MobChallengeHooks.onBeforeMobDie(this, cause)
+				|| MobResurrection.tryResurrect(this, cause)) {
 			return;
+		}
+
+		//EXTERMINATION: this mob is still in the level's list, so it counts itself
+		if (!releasesStack && buff(Extermination.class) != null && Challenges.checkExterminators() <= 1) {
+			GameScene.levelCleared();
 		}
 
 		if (cause == Chasm.class){
