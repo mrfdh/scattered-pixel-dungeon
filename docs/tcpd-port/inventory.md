@@ -951,6 +951,8 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 
 ### T2.3 — Mod content & new classes (75 files)
 
+**T2.3 done** (2026-12-12): all new files are ported (Yog is dropped as dead code; see `## T2.3` in `dropped.md`): `LevelObject`, `DelayedMobSpawn`, 5 blobs, 23 buffs, `HolderMimic`, `HolderStatue`, `MirrorWraith`, `Blackjackkeeper`, `BlackjackRoom`, `PokerToken`, `CurrencyItem`, `Currency`, 3 traps, `DummyItem`, the 19 challenged curses, and assets/sprite-sheet/Chrome/Bestiary/strings plumbing. Challenge wiring (CURSE_ENCHANT, BLACKJACK, MIMICS, ...) is left to Phase 3.
+
 - `core/src/main/assets/environment/dance_floor.png`
 - `core/src/main/assets/music/pyrojoke.ogg`
 - `core/src/main/assets/sprites/blackjackkeeper.png`
