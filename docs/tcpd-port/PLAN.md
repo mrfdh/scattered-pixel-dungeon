@@ -1,0 +1,241 @@
+# Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
+
+Status: plan, not yet executed. Written 2026-12-11.
+
+## 1. Facts this plan is built on
+
+| | Base game (this repo) | Mod (`../TooCruelPixelDungeon`) |
+|---|---|---|
+| Version | SPD **v4.0.3** (`0fbf411d7`, branch `master`) | TCPD **1.1.0-dev4** (`c29bd78bc`, "Dev 4", 2022-03-22) |
+| Upstream base | – | merge-base with SPD = tag **`v1.1.2`** (`5d1a2dce6`, Jan 2022) |
+| Toolchain | Gradle 9.9.1, AGP 9.3.3, Java 11 target, compileSdk/targetSdk 37, minSdk 21, libGDX 1.14.2 | Gradle 7.3.3, AGP 7.0.4, Java 8, SDK 31, libGDX 1.10.0 |
+| Package | `com.shatteredpixel.shatteredpixeldungeon` | `ua.dreamfools.toocruelpixeldungeon(.dev)` |
+
+**Size of the two sides:**
+- **Mod delta** (`v1.1.2..tcpd/master`): 295 non-merge commits, 784 files, +29.9k / −8.0k lines. Java alone is 646 files, +27.7k / −7.3k. 126 files were added and 654 modified.
+- **Upstream delta** (`v1.1.2..v4.0.3`): 4,048 commits, 1,826 files, +194k / −53k lines. This covers new heroes (Duelist, Cleric), branches and level transitions, quests, trinkets, the score system, the Bestiary journal, and more.
+
+**Core of the mod.** `Challenges.java` stops being an int bitmask of 9 flags. It becomes an **enum of ~101 challenges/modifiers**, each with an id, a tier, a difficulty and requirements. A new `Modifiers.java` holds the enabled set as a `boolean[]` and serialises it as a base-36 BigInteger string. Related pieces:
+- `utils/Difficulty`, `ChallengesData` and `Deck`.
+- New UI: `WndChallenges` (rewritten), `ui/ChallengesBar`, `WndTabbed` changes, and `icons_TCPD.png`.
+- "Dynasties", which are shareable challenge sets: `DynastiesScene`, `WndDynastyInfo` and `WndDynastyStart`.
+- **Level packs** (`levels/levelpacks/*`: `LevelPack`, `DefaultLevelPack`, `LinearLevelPack`, `Marker`, `Chapter`). These replace the depth navigation in `Dungeon`.
+
+**Mod-owned additions** (low conflict, since they are new files):
+- 29 buffs (`actors/buffs`).
+- 19 weapon curses (`items/weapon/curses/challenged`).
+- Blobs: DanceFloor, DeadlyFluidGas, Desert, DewGas, StormGas.
+- Mobs: HolderMimic, HolderStatue, MirrorWraith, Yog, and the Blackjackkeeper NPC.
+- `BlackjackRoom`, `PokerToken`, `Currency`.
+- Tri-wands (`items/wands/tcpd`) and wand alchemy.
+- 3 traps.
+- Debug items (`debug/PotionOfDebug`, `ScrollOfDebug`).
+- Functional utilities in `SPD-classes/.../utils/function`, `ListUtils`, `Pair` and similar.
+- Assets: `items_tcpd.png`, `icons_TCPD.png`, `dashboard.png`, `dance_floor.png`, `blackjackkeeper.png`, `pyrojoke.ogg`.
+
+**Conflict hotspots.** These are files both sides changed heavily. Columns are lines changed by the mod / by upstream since v1.1.2:
+
+| File | Mod | Upstream |
+|---|---|---|
+| `Hero.java` | 1318 | 1239 |
+| `Level.java` | 1004 | 714 |
+| `Badges.java` | 755 | 997 |
+| `Dungeon.java` | 634 | 580 |
+| `Mob.java` | 506 | 1019 |
+| `RegularLevel.java` | 395 | 571 |
+| `SPDSettings.java` | 598 | 333 |
+| `Char.java` | 309 | 755 |
+| `GameScene.java` | 283 | 1224 |
+| `StatusPane.java` | 292 | 538 |
+| `InterlevelScene.java` | 114 | 620 |
+| `AlchemyScene.java` | 134 | 699 |
+| `MissileWeapon.java` | 119 | 692 |
+| `Generator.java` | 200 | 441 |
+| `Rankings.java` | 277 | 344 |
+
+**Mod-touched files that upstream deleted or moved.** Every one of these needs a decision (see D5):
+- **Moved:**
+  - `Bestiary` → `actors/mobs/MobSpawner` (the new `journal/Bestiary` is an unrelated class).
+  - `SkeletonKey` → `items/artifacts/SkeletonKey`. This is a different item.
+  - `MassGraveRoom`, `RotGardenRoom`, `BlacksmithRoom` → `rooms/quest/`.
+  - `VaultRoom` → `rooms/quest/vault/`.
+  - `EntranceRoom` → `rooms/standard/entrance/`.
+  - `ExitRoom` → `rooms/standard/exit/`.
+  - `WndStartGame` → `scenes/HeroSelectScene`.
+  - `AndroidGame` → `AndroidLauncher`.
+- **Deleted:** `WaterOfTransmutation`, `AnkhInvulnerability`, `Flashbang`, `ShockBomb`, `AlchemicalCatalyst`, `FeatherFall`, `MagicalPorter`, `StoneOfDisarming`, `AltarRoom`, `WndImp`. Upstream also dropped the `ca`/`eu`/`fi` translations.
+- **Name collision:** the mod adds `actors/buffs/Invulnerability.java`, which upstream now also has.
+- **Concept collision:** the mod has an `ASCENSION` challenge and an `Ascension` buff. Upstream has the amulet-ascent `AscensionChallenge` and a score system that weighs challenges.
+- **Upstream already has** "Badder Bosses" (`STRONGER_BOSSES`). The mod maps it to id 56 and edits the boss files.
+
+Upstream has **137 call sites** of the int-bitmask challenge API (`Dungeon.isChallenged(Challenges.X)`, `Dungeon.challenges`, `Challenges.activeChallenges()`). All of them, including the ones in v1.2–v4 content the mod never saw, must move to the enum API.
+
+## 2. Strategy: forward-port, not merge
+
+Merging 4k upstream commits into the mod would produce hundreds of conflicts in a single serial step that cannot be split up. Instead, **replay the mod's features onto v4.0.3, one subsystem at a time**, using the mod's diff as the spec. This approach:
+- splits into independent tasks for subagents,
+- keeps the build green after every task,
+- treats upstream's restructured code as the source of truth.
+
+How to see both sides from one repo:
+```sh
+git remote add tcpd ../TooCruelPixelDungeon && git fetch tcpd
+git diff v1.1.2 tcpd/master -- <path>      # what the mod changed in a file
+git diff v1.1.2 v4.0.3      -- <path>      # what upstream changed in the same file
+git show tcpd/master:<path>                # mod's full version of a file
+git log v1.1.2..tcpd/master --no-merges -- <path>   # mod commits for a file (intent / messages)
+```
+
+**Hook rule, to keep parallel work mergeable.** In hotspot files (`Hero`, `Mob`, `Char`, `Level`, `RegularLevel`, `GameScene`, `Dungeon`, `Item`, `Weapon`), add only **minimal one-line hooks** that call into mod-owned code. Examples: `Challenges.X.enabled()`, a static helper on `Challenges`/`Difficulty`, or a TCPD buff. Put the logic in new or mod-owned files. Never re-paste the mod's whole version of an upstream file.
+
+## 3. Decisions (defaults chosen; override before execution)
+
+| # | Decision | Default |
+|---|---|---|
+| D1 | Which mod revision to port | `tcpd/master` HEAD (1.1.0-dev4: nature wands, tri-wands, wand alchemy). Stable `v1.0.4` is older and predates the SPD 1.1.x merges. |
+| D2 | Where the work lives | This repo, branch `tcpd/port-v4` off `v4.0.3`. Feature branches are `tcpd/<task-id>`, merged back by the integrator. |
+| D3 | App identity | Name "Scattered Pixel Dungeon", package `io.mrfdh.scatteredpixeldungeon`. Debug builds get upstream's `.indev` suffix, so a debug build installs side by side with real SPD. The version name is something like `2.0.0-port.N`. |
+| D4 | Old TCPD save/settings compatibility | **Dropped.** Delete the `fromLegacy` paths, start a fresh save version, and don't try to load v1.1.2-era bundles. |
+| D5 | Mod tweaks to content upstream removed | Re-target the tweak to the replacement content where an obvious one exists (`MobSpawner`, moved rooms, `HeroSelectScene`). Otherwise **drop it and log it** in `docs/tcpd-port/dropped.md`. Do **not** resurrect deleted upstream items. |
+| D6 | Overlap with upstream's own challenges | Keep upstream's 9 as entries of the mod enum, with upstream behaviour. The mod's tweaks to them (e.g. its boss edits for STRONGER_BOSSES) are re-applied only if they don't fight upstream's reworked bosses. |
+| D7 | Mod `ASCENSION` vs upstream ascent | Keep both. Rename the mod's buff if it collides (`TcpdAscension`). Upstream's score multiplier uses the mod's `Difficulty` instead of the raw challenge count. |
+| D8 | New upstream content (Duelist, Cleric, trinkets, new quests/mobs) | Must respect challenges: NO_PERKS, HEADSTART/WARM_WELCOME kits, ANALGESIA, CURSED and so on (Phase 5). |
+| D9 | Translations | Port English strings only. Other locales fall back to English. Mod strings go in mod-specific `.properties` keys and never overwrite upstream translations. |
+| D10 | Update/news services | Release builds use `debugUpdates`/`debugNews`, or simply don't point at Shattered's feeds. |
+
+## 4. Phases and tasks
+
+Each task lists: **owner files** (exclusive while it runs), **depends on**, and **done when**. ∥ means the tasks can run in parallel.
+
+### Phase 0 — Setup and inventory (serial, 1 agent)
+**T0.1 Setup**
+1. Create branch `tcpd/port-v4` from `v4.0.3`, then add and fetch the `tcpd` remote.
+2. Verify `./gradlew :desktop:compileJava` passes on the untouched base.
+3. Commit this `docs/tcpd-port/` folder.
+
+**T0.2 Inventory.** Produce `docs/tcpd-port/inventory.md` with:
+- (a) Every one of the ~101 enum entries: id, tier, requirements, and the hunks or files implementing it. The preliminary list is in `challenge-inventory.md`, which the regex left incomplete, so also check indirect use through helper methods such as `_nMobsMult` and `isItemBlocked`.
+- (b) Every mod-modified upstream file, tagged `hook-only` / `rework` / `target-gone` (with its D5 resolution), and assigned to exactly one Phase 3 task.
+- (c) Mod changes that aren't challenges: UI, dynasties, badges, rankings, settings, changelog, and the debug items.
+
+Read-only. It also marks which mod commits are pure upstream merges, so those are ignored.
+
+### Phase 1 — Foundation (serial, 1 agent; everything else depends on it)
+**T1.1 Build identity and engine utils.**
+- Apply D3 to `build.gradle`, `android/build.gradle` and `desktop/build.gradle`. Port the launcher icons and the window title.
+- Port `SPD-classes` additions: `utils/function/*`, `ListUtils`, `Misc`, `Pair`, `UnorderedPair`, `AlphaManipulable`.
+  - Upstream may already provide these, or `java.util.function` may now be usable. minSdk is 21, so check whether AGP desugaring covers it; prefer upstream or JDK equivalents when they work.
+
+**T1.2 Challenge core.**
+- Port these to v4.0.3 APIs: the `Challenges` enum (all entries, behaviour hooks as no-op stubs where they touch code ported later), `Modifiers`, `utils/Difficulty`, `ChallengesData`, `Deck`.
+- Replace `Dungeon.challenges` with `Dungeon.modifiers` and the bundle key.
+- Update `GamesInProgress`, `SPDSettings` (persisting modifiers) and `Rankings` (modifiers string, upstream score uses `Difficulty`).
+- Convert **all 137 upstream call sites** to the enum API.
+- **Done when:** the game builds and runs, a run starts with upstream's 9 challenges working as before, and save/load round-trips the modifiers.
+
+**T1.3 Challenge selection UI.**
+- Port `WndChallenges` (tiers, requirements, descriptions, difficulty), `ChallengesBar`, `WndTabbed` changes, `Icons` with `icons_TCPD.png`, and the in-game challenge indicator.
+- Wire them into `HeroSelectScene`, which replaces `WndStartGame`.
+- Port the English strings.
+- **Done when:** every challenge can be toggled and shown, requirement locking works, and the indicator works in game.
+
+### Phase 2 — Shared mod systems (∥ after Phase 1)
+- **T2.1 Level packs × upstream branches/transitions (highest risk).**
+  - **Owner files:** `Dungeon` (level navigation parts), `InterlevelScene`, `levels/levelpacks/*`, `LevelTransition` usage, and `Level` entrance/exit code.
+  - Re-implement `LevelPack`/`DefaultLevelPack`/`LinearLevelPack`/`Marker`/`Chapter` on top of upstream's `Dungeon.depth`/`branch` and `LevelTransition` model. Don't revert upstream's model.
+  - Upstream's quest branches (blacksmith mines, v2.2+) and the ascent must keep working.
+  - **Done when:** a normal descent from 1 to 26, the ascent, the blacksmith mine branch and pit falls all work with packs on. The pack-dependent challenges (FORBIDDEN_RUNES, COUNTDOWN, LINEAR, WARM_WELCOME, HEADSTART) have their hook points available.
+- **T2.2 Champions.**
+  - **Owner files:** `ChampionEnemy` (the mod rewrote it at 1357 lines; upstream changed only 106), `ISwarm`.
+  - Covers champion decks, elite champions, and DUNGEON_OF_CHAMPIONS.
+  - Must handle new upstream mob types: bosses, quest mobs, and the Cleric/Duelist interactions.
+- **T2.3 Mod content and new classes.**
+  - **Blobs:** `LevelObject`, `levelobjects/DelayedMobSpawn`, and all the new blobs and effects.
+  - **Mobs and NPC:** HolderMimic, HolderStatue, MirrorWraith, Yog, Blackjackkeeper and its sprite, `BlackjackRoom`, `PokerToken`, `CurrencyItem`, `Currency`.
+  - **Traps:** the 3 new traps.
+  - **Items:** `DummyItem`, `AlchemyPredicate`, and the 19 challenged weapon curses.
+  - **Assets:** the sprite sheets (`items_tcpd.png`, sprite index constants).
+  - Register everything in `Generator`, `ItemSpriteSheet` and the Bestiary journal (`journal/Bestiary`) where needed. Don't wire in the challenges themselves yet.
+- **T2.4 Wands.**
+  - Covers tri-wands (`items/wands/tcpd/*`), wand alchemy recipes and the nature-wand modifier.
+  - **Owner files:** `AlchemyScene` and the `Recipe` registration, both of which upstream rewrote.
+- **T2.5 Meta UI.**
+  - Dynasties: `DynastiesScene`, `WndDynasty*`, `NamesGenerator`, `MarkovNameGen`.
+  - Title scene buttons (`ChangesButton`, `PrefsButton`), the TCPD changelog (`Cruel_Changes`), `utils/Screenshot` and the About credits.
+  - **Owner files:** `TitleScene`, `ChangesScene`.
+- **T2.6 Debug tooling.** Port `PotionOfDebug`/`ScrollOfDebug` (debug builds only). Testers need these early, so this can start right after T1.2.
+
+### Phase 3 — Challenge behaviour (∥ in two waves)
+Each task implements the listed challenges by porting their hunks as hooks. Within a wave, ownership of the hotspot files is disjoint. Uncheck each challenge in `inventory.md` once it works.
+
+**Wave A** (after Phase 1 plus T2.3/T2.6):
+- **T3.A Items and equipment.**
+  - **Owner files:** `items/**` except wands/tcpd, plus `Generator`.
+  - **Challenges:** ON_DIET, FAMINE, FAITH_ARMOR, PHARMACOPHOBIA, BARREN_LAND, CURSED, CURSE_MAGNET, CURSE_ENCHANT, RETIERED, UNTIERED, LIMITED_UPGRADES, LOBOTOMY, THOUGHTLESS, ANALGESIA (item-side), MOONSHINE_WANDS.
+- **T3.B Hero, status and UI.**
+  - **Owner files:** `Hero`, `HeroClass`, `Talent`, `StatusPane`, `Toolbar`, `WndHero`, `BuffIndicator`.
+  - **Challenges:** BLOODBAG, BARRIER_BREAKER, PLAGUE, INTOXICATION, BLINDNESS, DARKNESS (hero-side), LEGION, SCORCHED_EARTH, TOUCH_THE_GRASS, RACING_THE_DEATH, NO_PERKS, AMNESIA, MARATHON, ON_A_BEAT, SPIRITUAL_CONNECTION, ANALGESIA (UI-side), WARM_WELCOME, HEADSTART.
+- **T3.C Mobs and AI.**
+  - **Owner files:** `Mob`, `Char`, boss classes, `CharSprite`, `WndInfoMob`, `AttackIndicator`.
+  - **Challenges:** SWARM_INTELLIGENCE, INSOMNIA, MIRROR_OF_RAGE, TUMBLER, REVENGE, REVENGE_FURY, ARROWHEAD, ROOM_LOCK, SAVING_GRACE, KING_OF_A_HILL, HAIL_TO_THE_KING, HEART_OF_HIVE, SHARED_PAIN (`killers/SharedPain`), MANIFESTING_MYRIADS, AGNOSIA, CRAB_RAVE, BIOCHIP, ECTOPLASM, STRONGER_BOSSES (subject to D6).
+
+**Wave B** (after Wave A merges and T2.1/T2.2):
+- **T3.D Level generation, traps and painters.**
+  - **Owner files:** `RegularLevel`, `RegularPainter`, builders, `Trap` and its subclasses, rooms, and the per-region `*Level`.
+  - **Challenges:** SMALL_LEVELS, BIG/BIGGER/HUGE_LEVELS, BIG/BIGGER_ROOMS, LINEAR, EXTREME_CAUTION, EXTREME_DANGER, INDIFFERENT_DESIGN, CHAOTIC_CONSTRUCTION, REPEATER, DUPLICATOR, CONCEALMENT, TRAP_TESTING_FACILITY, DESERT, EXHIBITIONISM, DANCE_FLOOR, HUMPPA, THE_LAST_WALTZ, COUNTDOWN.
+- **T3.E Population and spawning.**
+  - **Owner files:** `Level` (spawning/respawn parts), `MobSpawner`, `Shopkeeper`, `Bones`.
+  - **Challenges:** HORDE, STACKING, STACKING_SPAWN, STACKING_CHAMPIONS, REPOPULATION, FRACTAL_HIVE, RESURRECTION, REBIRTH, INVASION, MUTAGEN, EVOLUTION, EXTERMINATION, INFINITY_MOBS, MIMICS, MIMICS_2, MIMICS_GRIND, BLACKJACK, GRINDING_3, CHAMPION_ENEMIES/ELITE_CHAMPIONS spawn rates.
+  - `Level` is shared with T3.D, so T3.E rebases onto T3.D, or the integrator merges the two in sequence.
+
+Any challenges left over in `inventory.md` after both waves go to a sweep task, **T3.F**.
+
+### Phase 4 — Meta systems (∥ with Wave B)
+- **T4.1** Badges: the mod's 755-line change against upstream's 997, re-based onto upstream's badge set. Also Rankings display and `WndRanking` showing modifiers, and Bones.
+- **T4.2** The Ascension decision (D7) and score integration.
+
+### Phase 5 — Upstream-new content compatibility (after Phase 3)
+- **T5.1** Audit every challenge against content added after v1.1.2:
+  - Duelist and Cleric, with their subclasses, armor abilities and talents.
+  - Weapon abilities.
+  - Trinkets and the trinket catalyst.
+  - The blacksmith, imp and ghost quest reworks.
+  - New mobs and the bosses' badder variants.
+  - Journal/Bestiary entries for mod mobs.
+  - New level feelings.
+
+  Output: a list of gaps, then fix them in small follow-up tasks.
+
+### Phase 6 — QA and release (serial)
+- **T6.1 Smoke matrix.** Run the desktop debug build and play scripted checks with the debug items, in four configurations:
+  1. no challenges,
+  2. upstream 9 only,
+  3. each tier at max,
+  4. random dynasties.
+
+  Check save/load mid-run, ascent, and each region boss.
+- **T6.2 (optional) Headless generation test.** Add a `core` JUnit test using `gdx-backend-headless`. For each challenge × 3 seeds, generate depths 1–26 and assert there's no exception and every level is connected. This catches most crashes from level-gen challenges cheaply. Asset-dependent code (Messages, textures) may need stubbing; time-box it to half a day.
+- **T6.3** Android build on Waydroid: install, start a run, save/resume, rotate, and background/foreground.
+- **T6.4** Update the changelog and README build notes. Write `dropped.md` up to date.
+
+## 5. Rules every subagent follows
+1. Work on your own feature branch or worktree, based on the current `tcpd/port-v4`. Touch only your **owner files** plus new files. If you need a change in a file you don't own, add a minimal hook and note it in your report, or stop and report.
+2. Port **intent, not text**. Read the mod hunk (`git diff v1.1.2 tcpd/master -- f`) and the mod commit messages, then write the change against v4.0.3's current code. Use upstream code style: tabs, the GPL header on new files, and `Messages.get` keys.
+3. The build must stay green: `./gradlew :core:compileJava :desktop:compileJava` before every commit. Run `./gradlew desktop:debug` for a smoke test where behaviour changed.
+4. Use small commits, prefixed with `[tcpd-port T<id>]`. Don't push. Don't touch `master`.
+5. Record every dropped or retargeted mod change in `docs/tcpd-port/dropped.md`, and every newly working challenge in `inventory.md`.
+6. Report at the end:
+   - files touched outside ownership,
+   - challenges done or partial,
+   - anything left as a stub,
+   - commands run and their result.
+
+**Integrator (main session).** It sequences the phases, merges feature branches into `tcpd/port-v4` in the order above, resolves hook-level conflicts, and re-runs the build after each merge.
+
+## 6. Agent count and order (rough)
+```
+T0 (1) → T1.1→T1.2→T1.3 (1, serial) → T2.1 ∥ T2.2 ∥ T2.3 ∥ T2.4 ∥ T2.5 ∥ T2.6 (≤6)
+       → Wave A: T3.A ∥ T3.B ∥ T3.C (3)  → Wave B: T3.D ∥ T3.E ∥ T4.1 ∥ T4.2 (4)
+       → T3.F, T5.1 (+ fix-ups) → T6.x
+```
+The critical path is T1.2 (the enum conversion) and T2.1 (level packs). Give those to the strongest model and the highest effort. The rest are mostly mechanical.
