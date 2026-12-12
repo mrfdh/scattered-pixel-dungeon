@@ -168,7 +168,7 @@ Requirements column lists required challenges (`Requirement.Enabled`); TCPD decl
 | `HUGE_LEVELS` (World Inside Out) | 38 | 5 | 0 | `BIGGER_LEVELS` | Effect of Plan Overfulfillment is tippled additionally | `Countdown.timeMultiplier()`; via `Challenges.nMobsMultiplier()` → `RegularLevel`, `Legion`, `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap`, `SummoningTrap`; via `Challenges.nTrapsMultiplier()` → `RegularLevel`; via `Challenges.nRoomsMult()` → `RegularLevel`, `Level`, `LastLevel` | No | **T3.D** | [ ] |
 | `BIG_ROOMS` (Enlargement) | 53 | 5 | 0 | — | 2x bigger regular rooms; 2x more traps and enemies | via `Challenges.nMobsMultiplier()` → `RegularLevel`, `Legion`, `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap`, `SummoningTrap`; via `Challenges.nTrapsMultiplier()` → `RegularLevel`; via `Challenges.nRoomsMult()` → `RegularLevel`, `Level`, `LastLevel`; via `Challenges.roomSizeMult()` → `RegularLevel`, `Level`, `LastLevel`, `StandardRoom`, `PoolRoom`, `CircleBasinRoom` | No | **T3.D** | [ ] |
 | `BIGGER_ROOMS` (Large Enlargement) | 54 | 5 | 0 | `BIG_ROOMS` | Effect of Enlargement is doubled | via `Challenges.nMobsMultiplier()` → `RegularLevel`, `Legion`, `PoolRoom`, `StatueRoom`, `AquariumRoom`, `DistortionTrap`, `SummoningTrap`; via `Challenges.nTrapsMultiplier()` → `RegularLevel`; via `Challenges.roomSizeMult()` → `RegularLevel`, `Level`, `LastLevel`, `StandardRoom`, `PoolRoom`, `CircleBasinRoom`; via `Challenges.nRoomsMult()` → `RegularLevel`, `Level`, `LastLevel` | No | **T3.D** | [ ] |
-| `DEBUG` (Debug mode) _[new vs prelim]_ | 99 | 5 | -9001 | — | Scroll of Debug, some items, and Amulet of Yendor | `HeroClass.initHero()`, `TriWand` (actions(), statsDesc()) | No | **T2.6** | [ ] |
+| `DEBUG` (Debug mode) _[new vs prelim]_ | 99 | 5 | -9001 | — | Scroll of Debug, some items, and Amulet of Yendor | `HeroClass.initHero()`, `TriWand` (actions(), statsDesc()) | No | **T2.6** | [x] |
 
 ## (b) Modified Upstream Files (653 files)
 
@@ -1049,6 +1049,8 @@ All **126** files added in `v1.1.2..tcpd/master`, grouped by owning task from `P
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndDynastyStart.java`
 
 ### T2.6 — Debug tooling (2 files)
+
+**T2.6 done** (2026-12-12): `PotionOfDebug.java` and `ScrollOfDebug.java` ported against v4.0.3 APIs along with helper `DebugTools.java`, debug-only gating on `Challenges.DEBUG` / `WndChallenges` / `HeroClass`, and debug `Amulet.AC_DESCEND`. Deferred integrations (`T2.1` level packs, `T2.2` champions, `T2.3` currency/challenged curses, `T3.D` trap terrain) are marked with `TODO(tcpd-port ...)` and logged under `## T2.6` in `dropped.md`.
 
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/debug/PotionOfDebug.java`
 - `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/debug/ScrollOfDebug.java`
