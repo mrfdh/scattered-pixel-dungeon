@@ -39,7 +39,16 @@ public class ChallengesData implements Bundlable {
 	public ChampionEnemy.NormalChampionsDeck kingOfAHillChampionsDeck;
 	public ChampionEnemy.EliteChampionsDeck hailToTheKingChampions;
 
+	//number of champions spawned by the champion challenges so far, every 3rd one is an elite with ELITE_CHAMPIONS
+	public int championsRolled = 0;
+
+	/** Counts a new champion spawn, and returns true if it should be an elite champion (every 3rd). */
+	public boolean nextChampionIsElite() {
+		return ++championsRolled % 3 == 0;
+	}
+
 	public void init() {
+		championsRolled = 0;
 		normalChampionsDeck = new ChampionEnemy.NormalChampionsDeck();
 		eliteChampionsDeck = new ChampionEnemy.EliteChampionsDeck();
 		kingOfAHillChampionsDeck = new ChampionEnemy.NormalChampionsDeck();
@@ -50,6 +59,7 @@ public class ChallengesData implements Bundlable {
 	public static final String CHAMPION_DECK_ELITE = "champion_deck_elite";
 	public static final String KING_DECK_NORMAL = "king_deck_normal";
 	public static final String KING_DECK_ELITE = "king_deck_elite";
+	public static final String CHAMPIONS_ROLLED = "champions_rolled";
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
@@ -57,6 +67,7 @@ public class ChallengesData implements Bundlable {
 		eliteChampionsDeck = (ChampionEnemy.EliteChampionsDeck) bundle.get( CHAMPION_DECK_ELITE );
 		kingOfAHillChampionsDeck = (ChampionEnemy.NormalChampionsDeck) bundle.get( KING_DECK_NORMAL );
 		hailToTheKingChampions = (ChampionEnemy.EliteChampionsDeck) bundle.get( KING_DECK_ELITE );
+		championsRolled = bundle.getInt( CHAMPIONS_ROLLED );
 
 		if ( normalChampionsDeck == null ) normalChampionsDeck = new ChampionEnemy.NormalChampionsDeck();
 		if ( eliteChampionsDeck == null ) eliteChampionsDeck = new ChampionEnemy.EliteChampionsDeck();
@@ -70,5 +81,6 @@ public class ChallengesData implements Bundlable {
 		bundle.put( CHAMPION_DECK_ELITE, eliteChampionsDeck );
 		bundle.put( KING_DECK_NORMAL, kingOfAHillChampionsDeck );
 		bundle.put( KING_DECK_ELITE, hailToTheKingChampions );
+		bundle.put( CHAMPIONS_ROLLED, championsRolled );
 	}
 }

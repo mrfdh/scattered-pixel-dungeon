@@ -82,7 +82,8 @@ public enum Challenges implements Hero.Doom {
 	CHAMPION_ENEMIES( "champion_enemies", 19, 1, 2f, reqs( 90 ) ) {
 		@Override
 		public String description() {
-			return super.description() + "\n" + ChampionEnemy.description( ChampionEnemy.EXTRA_NORMAL_CHAMPIONS );
+			return super.description() + "\n" + Messages.get( Challenges.class, "champion_enemies_extra" )
+					+ "\n" + ChampionEnemy.description( ChampionEnemy.EXTRA_NORMAL_CHAMPIONS );
 		}
 	},
 	STRONGER_BOSSES( "stronger_bosses", 56, 1, 2f ),

@@ -44,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.TormentedSpirit;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
@@ -145,8 +146,9 @@ public abstract class ChampionEnemy extends Buff {
 	/**
 	 * Determines whether a character is eligible to hold a ChampionEnemy buff.
 	 * Excludes the hero, NPCs, allies/summons (including Cleric/Duelist summons), neutral/disguised mobs,
-	 * mimics, bosses/minibosses/boss minions, static/object scenery, and quest-branch mobs
-	 * (Blacksmith mines and Imp vault).
+	 * mimics, bosses/minibosses/boss minions, static/object scenery (statues, bees, demon spawners),
+	 * quest mobs (the minibosses of the Ghost/Wandmaker quests carry the MINIBOSS property, plus tormented spirits) and the Blacksmith mine/crystal
+	 * vault branch mobs (everything in a `.quest.` package, plus the mining level's wisps/guards/spinners).
 	 */
 	public static boolean canBeChampion( Char ch ) {
 		if ( !(ch instanceof Mob) ) return false;
@@ -161,7 +163,10 @@ public abstract class ChampionEnemy extends Buff {
 				|| Char.hasProp( m, Char.Property.STATIC ) ) {
 			return false;
 		}
-		if ( m instanceof CrystalWisp
+		if ( m instanceof Statue
+				|| m instanceof Bee
+				|| m instanceof TormentedSpirit
+				|| m instanceof CrystalWisp
 				|| m instanceof GnollGuard
 				|| m instanceof FungalSpinner ) {
 			return false;
@@ -260,6 +265,9 @@ public abstract class ChampionEnemy extends Buff {
 			return;
 		}
 
+		// Upstream's countdown: every rolled mob ticks it down, a champion spawns once it runs out.
+		Dungeon.mobsToChampion--;
+
 		// Keep upstream's protection against out-of-depth early-floor standout champions
 		// unless DUNGEON_OF_CHAMPIONS is active
 		if ( !Challenges.DUNGEON_OF_CHAMPIONS.enabled() ) {
@@ -269,13 +277,12 @@ public abstract class ChampionEnemy extends Buff {
 			if ( m instanceof Bat && Dungeon.scalingDepth() <= 9 ) return;
 		}
 
-		int mobCount = Math.max( 0, (int) Dungeon.mobsToChampion ) + 1;
-		Dungeon.mobsToChampion = mobCount;
+		boolean elites = Challenges.ELITE_CHAMPIONS.enabled();
 
 		int existingChamps = 0;
-		if ( Challenges.ELITE_CHAMPIONS.enabled() ) {
+		if ( elites ) {
 			if ( existing == null ) {
-				// Avoid forcing 100% guarantee if caller did not supply an existing mob list
+				// Avoid forcing a champion if the caller did not supply an existing mob list
 				existingChamps = 1;
 			} else {
 				for (Mob e : existing) {
@@ -291,21 +298,20 @@ public abstract class ChampionEnemy extends Buff {
 			}
 		}
 
-		int added = 0;
-
-		// Every 8th enemy is a champion by default
-		int nthChampion = 8;
-
-		if ( Challenges.ELITE_CHAMPIONS.enabled() ) {
-			// 100% champion spawn chance when no champions are left, otherwise every 5th enemy
-			nthChampion = existingChamps == 0 ? 1 : 5;
+		// Regular: 1/8 of enemies, scaling to 1/6 as depth increases (upstream).
+		// ELITE_CHAMPIONS: 1/5 of enemies, and a champion is guaranteed while none exist.
+		float interval = elites ? 5f : 8f - Math.min( 20, Dungeon.scalingDepth() - 1 ) / 10f;
+		boolean due = Dungeon.mobsToChampion <= 0;
+		if ( due ) {
+			Dungeon.mobsToChampion += interval;
 		}
 
+		int added = 0;
 		boolean elite = false;
 
-		if ( mobCount % nthChampion == 0 ) {
-			// Every 3rd qualifying champion roll is an elite champion
-			if ( Challenges.ELITE_CHAMPIONS.enabled() && mobCount % 3 == 0 ) {
+		if ( due || (elites && existingChamps == 0) ) {
+			// Every 3rd champion is an elite champion
+			if ( elites && Dungeon.extraData.nextChampionIsElite() ) {
 				Buff.append( m, randomElite() );
 				elite = true;
 				added += 2;
