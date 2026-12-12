@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
@@ -328,7 +329,12 @@ public class Toolbar extends Component {
 						GameScene.toggleInvPane();
 					} else {
 						if (!GameScene.cancel()) {
-							GameScene.show(new WndBag(Dungeon.hero.belongings.backpack));
+							// TCPD (T3.B): ON_A_BEAT swaps the quick bag and the backpack
+							if (Challenges.ON_A_BEAT.enabled()) {
+								GameScene.show(new WndQuickBag(null));
+							} else {
+								GameScene.show(new WndBag(Dungeon.hero.belongings.backpack));
+							}
 						}
 					}
 				}
@@ -351,7 +357,12 @@ public class Toolbar extends Component {
 			
 			@Override
 			protected boolean onLongClick() {
-				GameScene.show(new WndQuickBag(null));
+				// TCPD (T3.B)
+				if (Challenges.ON_A_BEAT.enabled() && SPDSettings.interfaceSize() != 2) {
+					GameScene.show(new WndBag(Dungeon.hero.belongings.backpack));
+				} else {
+					GameScene.show(new WndQuickBag(null));
+				}
 				return true;
 			}
 
@@ -722,6 +733,11 @@ public class Toolbar extends Component {
 			btnInventory.centerY());
 	}
 	
+	// TCPD (T3.B): briefly shows an item on the inventory button
+	public void showItem( Item item ) {
+		btnInventory.showFading( new ItemSprite( item ) );
+	}
+
 	private static CellSelector.Listener informer = new CellSelector.Listener() {
 		@Override
 		public void onSelect( Integer cell ) {
@@ -742,6 +758,7 @@ public class Toolbar extends Component {
 		
 		private Image base;
 		private Image icon;
+		private FadingImage overlay; // TCPD (T3.B)
 		
 		public Tool( int x, int y, int width, int height ) {
 			super();
@@ -783,6 +800,15 @@ public class Toolbar extends Component {
 				icon.x = x + (width()- icon.width())/2f;
 				icon.y = y + (height()- icon.height())/2f;
 			}
+		}
+
+		// TCPD (T3.B)
+		public void showFading( Image image ){
+			if (overlay == null) overlay = new FadingImage();
+			add( overlay );
+			overlay.show( image );
+			overlay.x = x + (width() - overlay.width) / 2f;
+			overlay.y = y + (height() - overlay.height) / 2f;
 		}
 
 		public void alpha( float value ){

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -76,6 +77,7 @@ public class StatusPane extends Component {
 
 	private BusyIndicator busy;
 	private CircleArc counter;
+	private CircleArc timeCounter; // TCPD (T3.B): MARATHON
 
 	private boolean large;
 
@@ -210,6 +212,13 @@ public class StatusPane extends Component {
 		counter = new CircleArc(18, 4.25f);
 		counter.color( 0x808080, true );
 		counter.show(this, busy.center(), 0f);
+
+		// TCPD (T3.B)
+		timeCounter = new CircleArc(10, 4.25f);
+		timeCounter.color( 0xFF0000, true );
+		timeCounter.show(this, busy.center(), 0f);
+		timeCounter.visible = false;
+		TurnTimer.sceneStarted();
 	}
 
 	@Override
@@ -312,6 +321,10 @@ public class StatusPane extends Component {
 		}
 
 		counter.point(busy.center());
+		timeCounter.point(busy.center()); // TCPD (T3.B)
+
+		// TCPD (T3.B): all of the hero's stats are hidden
+		if (Challenges.ANALGESIA.enabled()) buffs.visible = buffs.active = false;
 	}
 	
 	private static final int[] warningColors = new int[]{0x660000, 0xCC0000, 0x660000};
@@ -413,6 +426,39 @@ public class StatusPane extends Component {
 		}
 
 		counter.setSweep((1f - Actor.now()%1f)%1f);
+
+		// TCPD (T3.B)
+		if (TurnTimer.enabled()) {
+			TurnTimer.update();
+			timeCounter.visible = Dungeon.hero.ready;
+			timeCounter.setSweep(TurnTimer.elapsedPart() % 1f);
+		}
+		if (Challenges.ANALGESIA.enabled()) hideStats();
+	}
+
+	// TCPD (T3.B): ANALGESIA, applied on top of the usual values
+	private void hideStats() {
+		if (Dungeon.hero.isAlive()) avatar.resetColor();
+
+		hp.scale.x = 1;
+		hp.color( 0x000000 );
+		shieldHP.scale.x = 0;
+		Dot.scale.x = 0;
+		exp.scale.x = 0;
+
+		hpText.text( "??/??" );
+		expText.text( "??/??" );
+		level.text( large ? "lv. ??" : "??" );
+		level.measure();
+		level.x = large ? x + (30f - level.width()) / 2f : x + heroPaneExtraWidth + 25.5f - level.width() / 2f;
+		PixelScene.align(level);
+
+		if (large) {
+			hpText.measure();
+			hpText.x = hp.x + (128 - hpText.width())/2f;
+			expText.measure();
+			expText.x = hp.x + (128 - expText.width())/2f;
+		}
 	}
 
 	public void updateAvatar(){
@@ -434,6 +480,7 @@ public class StatusPane extends Component {
 		compass.alpha(value);
 		busy.alpha(value);
 		counter.alpha(value);
+		timeCounter.alpha(value); // TCPD (T3.B)
 	}
 
 	public void showStarParticles(){

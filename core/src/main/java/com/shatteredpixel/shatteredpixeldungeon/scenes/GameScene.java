@@ -1317,7 +1317,7 @@ public class GameScene extends PixelScene {
 
 	// TCPD (T2.3)
 	public static void showItem( Item item ) {
-		//TODO(tcpd-port T3.B): wire to Toolbar fading item indicator once FadingImage is ported
+		if (scene != null) scene.toolbar.showItem( item ); // TCPD (T3.B)
 	}
 
 	public static void pickUpJournal( Item item, int pos ) {

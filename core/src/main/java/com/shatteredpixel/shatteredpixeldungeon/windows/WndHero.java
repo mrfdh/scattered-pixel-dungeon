@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -98,6 +99,7 @@ public class WndHero extends WndTabbed {
 		add( new IconTab( Icons.get(Icons.TALENT) ) {
 			protected void select( boolean value ) {
 				super.select( value );
+				if (blocked(1)) bg.brightness( 0.5f ); // TCPD (T3.B)
 				if (selected) lastIdx = 1;
 				if (selected) StatusPane.talentBlink = 0;
 				talents.visible = talents.active = selected;
@@ -106,6 +108,7 @@ public class WndHero extends WndTabbed {
 		add( new IconTab( Icons.get(Icons.BUFFS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
+				if (blocked(2)) bg.brightness( 0.5f ); // TCPD (T3.B)
 				if (selected) lastIdx = 2;
 				buffs.visible = buffs.active = selected;
 			}
@@ -117,7 +120,19 @@ public class WndHero extends WndTabbed {
 		talents.pane.scrollTo(0, talents.pane.content().height() - talents.pane.height());
 		talents.layout();
 
-		select( lastIdx );
+		select( blocked(lastIdx) ? 0 : lastIdx ); // TCPD (T3.B)
+	}
+
+	// TCPD (T3.B): tabs which challenges disable
+	private static boolean blocked( int tab ){
+		return (tab == 1 && Challenges.NO_PERKS.enabled())
+				|| (tab == 2 && Challenges.ANALGESIA.enabled());
+	}
+
+	@Override
+	public void select( Tab tab ) {
+		if (blocked(tabs.indexOf(tab))) return;
+		super.select( tab );
 	}
 
 	@Override
@@ -158,7 +173,9 @@ public class WndHero extends WndTabbed {
 
 			IconTitle title = new IconTitle();
 			title.icon( HeroSprite.avatar(hero) );
-			if (hero.name().equals(hero.className()))
+			if (Challenges.ANALGESIA.enabled()) // TCPD (T3.B): no hero level
+				title.label( hero.className().toUpperCase( Locale.ENGLISH ) );
+			else if (hero.name().equals(hero.className()))
 				title.label( Messages.get(this, "title", hero.lvl, hero.className() ).toUpperCase( Locale.ENGLISH ) );
 			else
 				title.label((hero.name() + "\n" + Messages.get(this, "title", hero.lvl, hero.className())).toUpperCase(Locale.ENGLISH));
@@ -189,17 +206,29 @@ public class WndHero extends WndTabbed {
 			pos = title.bottom() + 2*GAP;
 
 			int strBonus = hero.STR() - hero.STR;
+			if (Challenges.ANALGESIA.enabled()) { // TCPD (T3.B)
+				statSlot( Messages.get(this, "str"), "??" );
+				statSlot( Messages.get(this, "health"), "??/??" );
+				statSlot( Messages.get(this, "exp"), "??/??" );
+			} else {
 			if (strBonus > 0)           statSlot( Messages.get(this, "str"), hero.STR + " + " + strBonus );
 			else if (strBonus < 0)      statSlot( Messages.get(this, "str"), hero.STR + " - " + -strBonus );
 			else                        statSlot( Messages.get(this, "str"), hero.STR() );
 			if (hero.shielding() > 0)   statSlot( Messages.get(this, "health"), hero.HP + "+" + hero.shielding() + "/" + hero.HT );
 			else                        statSlot( Messages.get(this, "health"), (hero.HP) + "/" + hero.HT );
 			statSlot( Messages.get(this, "exp"), hero.exp + "/" + hero.maxExp() );
+			}
 
 			pos += GAP;
 
-			statSlot( Messages.get(this, "gold"), Statistics.goldCollected );
-			statSlot( Messages.get(this, "depth"), Statistics.deepestFloor );
+			// TCPD (T3.B)
+			if (Challenges.AMNESIA.enabled()) {
+				statSlot( Messages.get(this, "gold"), "??" );
+				statSlot( Messages.get(this, "depth"), "??" );
+			} else {
+				statSlot( Messages.get(this, "gold"), Statistics.goldCollected );
+				statSlot( Messages.get(this, "depth"), Dungeon.levelPack.displayName(Statistics.deepestFloor, 0) );
+			}
 			if (Dungeon.daily){
 				if (!Dungeon.dailyReplay) {
 					statSlot(Messages.get(this, "daily_for"), "_" + Dungeon.customSeedText + "_");

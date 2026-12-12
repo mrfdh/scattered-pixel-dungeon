@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.ui.TurnTimer;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -108,6 +109,8 @@ public class TcpdHero {
 	 */
 	public static void spend( Hero hero, float time, int cell ) {
 		if (time > 0) {
+			//MARATHON: the hero acted, so the countdown restarts
+			TurnTimer.reset();
 			RacingTheDeath racing = hero.buff( RacingTheDeath.class );
 			if (racing != null) racing.tick( cell );
 		}
