@@ -244,6 +244,39 @@ public abstract class LevelPack implements Bundlable {
 		return Random.Int(5 - floorThisSet) < asLeftThisSet;
 	}
 
+	//one drop on floors 1-3 of the pack's starting chapter (shifted under HEADSTART)
+	private boolean firstChapterEarlyDrop(){
+		Marker first = marker(firstDepth());
+		Marker cur = marker(Dungeon.depth);
+		if (first == null || cur == null || cur.boss() || cur.chapter() != first.chapter()){
+			return false;
+		}
+		return Random.Int(4 - cur.chapterProgression()) == 0;
+	}
+
+	public boolean intStoneNeeded(){
+		return !Dungeon.LimitedDrops.INT_STONE.dropped() && firstChapterEarlyDrop();
+	}
+
+	public boolean trinketCataNeeded(){
+		return !Dungeon.LimitedDrops.TRINKET_CATA.dropped() && firstChapterEarlyDrop();
+	}
+
+	public boolean labRoomNeeded(){
+		//one laboratory each visited floor set, in floor 3 or 4, 1/2 chance each floor
+		int depth = Dungeon.depth;
+		Marker first = marker(firstDepth());
+		int skippedChapters = first != null && first.chapter().region() > 0 ? first.chapter().region() - 1 : 0;
+		int expectedLabs = 1 + depth / 5 - skippedChapters;
+		if (expectedLabs > Dungeon.LimitedDrops.LAB_ROOM.count){
+			int floorThisRegion = depth % 5;
+			if (floorThisRegion >= 4 || (floorThisRegion == 3 && Random.Int(2) == 0)){
+				return true;
+			}
+		}
+		return false;
+	}
+
 	//endregion
 
 	//region events
