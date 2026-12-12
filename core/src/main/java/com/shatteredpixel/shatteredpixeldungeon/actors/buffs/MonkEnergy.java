@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.messages.HiddenStats;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -342,10 +343,10 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			public String desc() {
 				if (Buff.affect(Dungeon.hero, MonkEnergy.class).abilitiesEmpowered(Dungeon.hero)){
 					//1.5x hero unarmed damage (rounds the result)
-					return Messages.get(this, "empower_desc", 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
+					return HiddenStats.get(this, "empower_desc", 2, 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
 				} else {
 					//1.5x hero unarmed damage (rounds the result)
-					return Messages.get(this, "desc", 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
+					return HiddenStats.get(this, "desc", 2, 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
 				}
 
 			}
@@ -539,10 +540,10 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			public String desc() {
 				if (Buff.affect(Dungeon.hero, MonkEnergy.class).abilitiesEmpowered(Dungeon.hero)){
 					//9x hero unarmed damage
-					return Messages.get(this, "empower_desc", 9, 9*(Dungeon.hero.STR()-8));
+					return HiddenStats.get(this, "empower_desc", 2, 9, 9*(Dungeon.hero.STR()-8));
 				} else {
 					//6x hero unarmed damage
-					return Messages.get(this, "desc", 6, 6*(Dungeon.hero.STR()-8));
+					return HiddenStats.get(this, "desc", 2, 6, 6*(Dungeon.hero.STR()-8));
 				}
 			}
 

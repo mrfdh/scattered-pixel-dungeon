@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.SpiritForm;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.messages.HiddenStats;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -164,24 +165,26 @@ public class RingOfForce extends Ring {
 	@Override
 	public String statsInfo() {
 		float tier = tier(Dungeon.hero != null ? Dungeon.hero.STR() : 10);
+		//TCPD (T5.2h): under UNTIERED the ring's level includes strength too, see buffedLvl()
+		int hidden = Challenges.UNTIERED.enabled() ? 6 : 2;
 		if (isIdentified()) {
 			int level = soloBuffedBonus();
 			//if cursed, we allow a negative to be at the start of the bonus dmg range, but use abs to prevent it at th end
-			String info = Messages.get(this, "stats",
+			String info = HiddenStats.get(this, "stats", hidden,
 					min(level, tier), max(level, tier),
 					level, Math.abs(level),
 					level, Math.abs(3*level));
 
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				level = combinedBuffedBonus(Dungeon.hero);
-				info += "\n\n" + Messages.get(this, "combined_stats",
+				info += "\n\n" + HiddenStats.get(this, "combined_stats", hidden,
 						min(level, tier), max(level, tier),
 						level, Math.abs(level),
 						level, Math.abs(3*level));
 			}
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats",
+			return HiddenStats.get(this, "typical_stats", 2,
 					min(1, tier), max(1, tier),
 					1, 1,
 					1, 3);
@@ -192,6 +195,7 @@ public class RingOfForce extends Ring {
 	public String upgradeStat1(int level) {
 		if (cursed && cursedKnown) level = Math.min(-1, level-3);
 		float tier = tier(Dungeon.hero != null ? Dungeon.hero.STR() : 10);
+		if (Challenges.ANALGESIA.enabled()) return "??-??"; // TCPD (T5.2h)
 		return min(level+1, tier) + "-" + max(level+1, tier);
 	}
 
@@ -207,6 +211,7 @@ public class RingOfForce extends Ring {
 		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.DUELIST){
 			float tier = tier(Dungeon.hero != null ? Dungeon.hero.STR() : 10);
 			int bonus = Math.round(3+tier+(level*((4+2*tier)/8f)));
+			if (Challenges.ANALGESIA.enabled()) return "??-??"; // TCPD (T5.2h)
 			return (min(level+1, tier) + bonus) + "-" + (max(level+1, tier) + bonus);
 		} else {
 			return null;
@@ -288,9 +293,9 @@ public class RingOfForce extends Ring {
 			float tier = tier(Dungeon.hero.STR());
 			int dmgBoost = Math.round(3+tier+(level*((4+2*tier)/8f)));
 			if (isIdentified()) {
-				info += "\n\n" + Messages.get(this, "ability_desc", min(level, tier)+dmgBoost, max(level, tier)+dmgBoost);
+				info += "\n\n" + HiddenStats.get(this, "ability_desc", 2, min(level, tier)+dmgBoost, max(level, tier)+dmgBoost);
 			} else {
-				info += "\n\n" + Messages.get(this, "typical_ability_desc",  min(level, tier)+dmgBoost, max(level, tier)+dmgBoost);
+				info += "\n\n" + HiddenStats.get(this, "typical_ability_desc", 2, min(level, tier)+dmgBoost, max(level, tier)+dmgBoost);
 			}
 		}
 
