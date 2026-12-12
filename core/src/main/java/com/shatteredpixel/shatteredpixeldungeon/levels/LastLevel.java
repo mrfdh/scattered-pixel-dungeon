@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -122,7 +123,9 @@ public class LastLevel extends Level {
 	@Override
 	protected boolean build() {
 
-		setSize(16, 64);
+		//Mod: longer or shorter amulet floor with the level and room size challenges
+		int h = Math.round(64 * Challenges.nRoomsMult() * Challenges.roomSizeMult());
+		setSize(16, Math.min(TcpdLevelGen.SIZE_LIMIT / 16, h));
 		Arrays.fill( map, Terrain.CHASM );
 
 		final int MID = width/2;

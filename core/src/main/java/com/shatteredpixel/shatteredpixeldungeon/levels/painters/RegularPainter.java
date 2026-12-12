@@ -543,7 +543,9 @@ public abstract class RegularPainter extends Painter {
 			}
 
 			l.setTrap( trap, trapPos );
-			if (l.map[trapPos] != Terrain.EMPTY && Challenges.CONCEALMENT.enabled()){
+			//(the same cell can be listed twice, so it may already hold a trap tile)
+			if (l.map[trapPos] != Terrain.EMPTY && !TrapTerrain.isTrapTerrain(l.map[trapPos])
+					&& Challenges.CONCEALMENT.enabled()){
 				//Mod: trap sits on top of whatever is already there
 				trap.overlay = true;
 			} else {
