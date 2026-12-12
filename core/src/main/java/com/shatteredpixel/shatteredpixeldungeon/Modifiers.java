@@ -54,7 +54,6 @@ public class Modifiers implements Bundlable {
 	private static final String CHALLENGES = "challenges";
 	private static final String DYNASTY = "dynasty";
 	public boolean[] challenges;
-	//TODO(tcpd-port T2.5): dynasties; the id is persisted, but there is no Dynasty lookup (getDynasty()) yet
 	public String dynastyId;
 
 	public Modifiers() {
@@ -87,6 +86,10 @@ public class Modifiers implements Bundlable {
 			if ( !la ) diff.added.add( chal );
 		}
 		return diff;
+	}
+
+	public Rankings.Dynasty getDynasty() {
+		return Rankings.INSTANCE.getDynasty( dynastyId );
 	}
 
 	public Modifiers setDynasty( String dynastyId ) {

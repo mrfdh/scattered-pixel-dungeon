@@ -40,7 +40,9 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Difficulty;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
+import com.shatteredpixel.shatteredpixeldungeon.utils.NamesGenerator;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -53,6 +55,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.UUID;
@@ -68,6 +72,7 @@ public enum Rankings {
 	public static final String RANKINGS_FILE = "rankings.dat";
 	
 	public ArrayList<Record> records;
+	public HashMap<String, Dynasty> dynasties;
 	public int lastRecord;
 	public int totalNumber;
 	public int wonNumber;
@@ -145,6 +150,16 @@ public enum Rankings {
 			return;
 		}
 
+		Dynasty dyn = Dungeon.modifiers.getDynasty();
+		if (dyn != null) {
+			dyn.records.add( rec );
+			if (!win) {
+				dyn.finished = true;
+			} else {
+				rec.score = Math.round( rec.score * dyn.scoreMultiplier() );
+			}
+		}
+
 		records.add( rec );
 		
 		Collections.sort( records, scoreComparator );
@@ -177,6 +192,12 @@ public enum Rankings {
 		if (crystal != null){
 			tempStore.restoreHeroBelongings(Dungeon.hero, null);
 		}
+	}
+
+	public Dynasty getDynasty( String id ) {
+		if (id == null || id.isEmpty()) return null;
+		if (dynasties == null) load();
+		return dynasties.get( id );
 	}
 
 	private int score( boolean win ) {
@@ -389,6 +410,7 @@ public enum Rankings {
 	}
 	
 	private static final String RECORDS	= "records";
+	private static final String DYNASTIES = "dynasties";
 	private static final String LATEST	= "latest";
 	private static final String TOTAL	= "total";
 	private static final String WON     = "won";
@@ -400,6 +422,7 @@ public enum Rankings {
 	public void save() {
 		Bundle bundle = new Bundle();
 		bundle.put( RECORDS, records );
+		if (dynasties != null) bundle.put( DYNASTIES, dynasties.values() );
 		bundle.put( LATEST, lastRecord );
 		bundle.put( TOTAL, totalNumber );
 		bundle.put( WON, wonNumber );
@@ -432,12 +455,19 @@ public enum Rankings {
 		}
 		
 		records = new ArrayList<>();
+		dynasties = new HashMap<>();
 		
 		try {
 			Bundle bundle = FileUtils.bundleFromFile( RANKINGS_FILE );
 			
 			for (Bundlable record : bundle.getCollection( RECORDS )) {
 				records.add( (Record)record );
+			}
+			if (bundle.contains( DYNASTIES )) {
+				for (Bundlable dynasty : bundle.getCollection( DYNASTIES )) {
+					Dynasty dyn = (Dynasty) dynasty;
+					dynasties.put( dyn.id, dyn );
+				}
 			}
 			lastRecord = bundle.getInt( LATEST );
 			
@@ -472,13 +502,44 @@ public enum Rankings {
 				}
 			}
 
+			updateDynasties();
+
 		} catch (IOException e) {
 		}
+	}
+
+	public void updateDynasties() {
+		if (dynasties == null) return;
+		HashSet<String> active = new HashSet<>();
+		boolean needSave = false;
+		for (GamesInProgress.Info info : GamesInProgress.checkAll()) {
+			if (info.modifiers != null && info.modifiers.dynastyId != null && !info.modifiers.dynastyId.isEmpty()) {
+				active.add( info.modifiers.dynastyId );
+			}
+		}
+
+		for (Dynasty dynasty : dynasties.values()) {
+			if (dynasty.finished) continue;
+			if (!active.contains( dynasty.id )) {
+				dynasty.finished = true;
+				needSave = true;
+			}
+		}
+
+		for (Dynasty dynasty : new HashSet<>( dynasties.values() )) {
+			if (!dynasty.finished) continue;
+			if (dynasty.length() < 2) {
+				dynasties.remove( dynasty.id );
+				needSave = true;
+			}
+		}
+		if (needSave) save();
 	}
 
 	//clears all loaded data
 	public void unload(){
 		records = null;
+		dynasties = null;
 		lastRecord = totalNumber = wonNumber = 0;
 		latestDaily = null;
 	}
@@ -607,6 +668,104 @@ public enum Rankings {
 		}
 	}
 
+	public static class Dynasty implements Bundlable {
+
+		private static final String RECORDS  = "records";
+		private static final String FINISHED = "finished";
+		private static final String EPIC     = "epic";
+		private static final String SURFACE  = "surface";
+		private static final String NAME     = "name";
+		private static final String ID       = "id";
+
+		public ArrayList<Record> records = new ArrayList<>();
+		public boolean epic;
+		public boolean surface;
+		public boolean finished;
+		public String name;
+		public String id;
+
+		public Dynasty() {
+			id = UUID.randomUUID().toString();
+		}
+
+		public int score() {
+			int score = 0;
+			for (Record record : records) {
+				score += record.score;
+			}
+			return score;
+		}
+
+		public float scoreMultiplier() {
+			int len = Math.max(1, length());
+			if (epic) {
+				return (float) Math.pow(1.25f, len - 1);
+			} else {
+				return 1 + (0.1f * (len - 1));
+			}
+		}
+
+		public float maxDifficulty() {
+			float max = 0;
+			for (Record record : records) {
+				max = Math.max(max, Difficulty.calculateDifficulty(record.modifiers()));
+			}
+			return max;
+		}
+
+		public int length() {
+			int l = records.size();
+			if (l > 0 && !records.get(l - 1).win) {
+				l--;
+			}
+			return l;
+		}
+
+		public HeroClass mostUsedClass() {
+			if (records.isEmpty()) return HeroClass.WARRIOR;
+			HashMap<HeroClass, Integer> amounts = new HashMap<>();
+
+			for (Record record : records) {
+				amounts.put(record.heroClass, amounts.containsKey(record.heroClass) ? amounts.get(record.heroClass) + 1 : 1);
+			}
+
+			int max = -1;
+			HeroClass maxClass = records.get(0).heroClass;
+			for (HeroClass heroClass : amounts.keySet()) {
+				if (amounts.get(heroClass) > max) {
+					max = amounts.get(heroClass);
+					maxClass = heroClass;
+				}
+			}
+			return maxClass;
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			records = new ArrayList<>();
+			for (Bundlable record : bundle.getCollection(RECORDS)) {
+				records.add((Record) record);
+			}
+			finished = bundle.getBoolean(FINISHED);
+			surface = bundle.getBoolean(SURFACE);
+			epic = bundle.getBoolean(EPIC);
+			name = bundle.getString(NAME);
+			id = bundle.getString(ID);
+
+			if (name == null || name.isEmpty()) name = NamesGenerator.dynastyName(epic);
+		}
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			bundle.put(RECORDS, records);
+			bundle.put(FINISHED, finished);
+			bundle.put(SURFACE, surface);
+			bundle.put(EPIC, epic);
+			bundle.put(NAME, name);
+			bundle.put(ID, id);
+		}
+	}
+
 	public static final Comparator<Record> scoreComparator = new Comparator<Rankings.Record>() {
 		@Override
 		public int compare( Record lhs, Record rhs ) {
@@ -623,6 +782,26 @@ public enum Rankings {
 			} else {
 				return result;
 			}
+		}
+	};
+
+	public static final Comparator<Dynasty> dynastyComparator = new Comparator<Rankings.Dynasty>() {
+		@Override
+		public int compare(Dynasty lhs, Dynasty rhs) {
+			int result = (int) Math.signum(rhs.records.size() - lhs.records.size());
+			if (result == 0) {
+				int ls = lhs.score();
+				int rs = rhs.score();
+				if (ls > 0 && rs > 0) result = (int) Math.signum(rs - ls);
+				else if (ls < 0 && rs > 0) result = 1;
+				else if (rs < 0 && ls > 0) result = -1;
+				if (result == 0) {
+					String lid = lhs.records.isEmpty() ? lhs.id : lhs.records.get(0).gameID;
+					String rid = rhs.records.isEmpty() ? rhs.id : rhs.records.get(0).gameID;
+					result = (int) Math.signum(rid.hashCode() - lid.hashCode());
+				}
+			}
+			return result;
 		}
 	};
 }
