@@ -73,7 +73,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	protected boolean usableOnItem(Item item) {
 		//all melee weapons, except pickaxe when in a mining level
 		if (item instanceof MeleeWeapon){
-			return !(item instanceof Pickaxe && Dungeon.level instanceof MiningLevel);
+			return !(item instanceof Pickaxe && (Dungeon.level instanceof MiningLevel || Challenges.CHAOS_WIZARD.enabled()));
 
 		//all missile weapons except untipped darts
 		} else if (item instanceof MissileWeapon){
