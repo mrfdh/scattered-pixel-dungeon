@@ -21,9 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Agnosia;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -149,9 +152,16 @@ public class AttackIndicator extends Tag {
 			sprite = null;
 		}
 		
-		sprite = Reflection.newInstance(lastTarget.spriteClass);
-		active = true;
-		sprite.linkVisuals(lastTarget);
+		if (Challenges.AGNOSIA.enabled()) {
+			Agnosia agnosia = Buff.affect(lastTarget, Agnosia.class);
+			sprite = Reflection.newInstance(agnosia.spriteClass);
+			sprite.color(agnosia.color);
+			active = true;
+		} else {
+			sprite = Reflection.newInstance(lastTarget.spriteClass);
+			active = true;
+			sprite.linkVisuals(lastTarget);
+		}
 		sprite.idle();
 		sprite.paused = true;
 		sprite.visible = bg.visible;
