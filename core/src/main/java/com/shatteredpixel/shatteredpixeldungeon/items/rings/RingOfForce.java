@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.rings;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -62,9 +63,9 @@ public class RingOfForce extends Ring {
 		int max = level;
 		//scales from 1-1 to 1-3 bonus dmg per lvl, based on weapon tier
 		if (wep instanceof MeleeWeapon){
-			max = (int)(level * (((MeleeWeapon) wep).tier+1)/2f);
+			max = (int)(level * (((MeleeWeapon) wep).buffedTier()+1)/2f);
 		} else if (wep instanceof MissileWeapon){
-			max = (int)(level * (((MissileWeapon) wep).tier+1)/2f);
+			max = (int)(level * (((MissileWeapon) wep).buffedTier()+1)/2f);
 		}
 
 		if (max >= min) {
@@ -90,13 +91,27 @@ public class RingOfForce extends Ring {
 	
 	// *** Weapon-like properties ***
 
-	private static float tier(int str){
+	private static float baseTier(int str){
 		float tier = Math.max(1, (str - 8)/2f);
 		//each str point after 20 is half as effective
 		if (tier > 6){
 			tier = 6 + (tier - 6) / 2f;
 		}
 		return tier;
+	}
+
+	private static float tier(int str){
+		if (Challenges.UNTIERED.enabled()) return 1;
+		return baseTier(str);
+	}
+
+	@Override
+	public int buffedLvl() {
+		int bonus = 0;
+		if (Challenges.UNTIERED.enabled() && Dungeon.hero != null) {
+			bonus = (int) baseTier(Dungeon.hero.STR()) - 1;
+		}
+		return super.buffedLvl() + bonus;
 	}
 
 	public static int damageRoll( Hero hero ){

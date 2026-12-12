@@ -36,14 +36,14 @@ public class Kunai extends MissileWeapon {
 		hitSound = Assets.Sounds.HIT_STAB;
 		hitSoundPitch = 1.1f;
 		
-		tier = 3;
+		tier(3);
 		baseUses = 8;
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  4 * tier +                      //12 base, down from 15
-				tier*lvl;                       //scaling unchanged
+		return  4 * buffedTier() +                      //12 base, down from 15
+				buffedTier()*lvl;                       //scaling unchanged
 	}
 	
 	@Override

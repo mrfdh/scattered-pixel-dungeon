@@ -38,20 +38,20 @@ public class Tomahawk extends MissileWeapon {
 		hitSound = Assets.Sounds.HIT_SLASH;
 		hitSoundPitch = 0.9f;
 
-		tier = 4;
+		tier(4);
 		baseUses = 5;
 	}
 
 	@Override
 	public int min(int lvl) {
-		return  Math.round(1.5f * tier) +   //6 base, down from 8
+		return  Math.round(1.5f * buffedTier()) +   //6 base, down from 8
 				lvl;                        //scaling unchanged
 	}
 	
 	@Override
 	public int max(int lvl) {
-		return  Math.round(4f * tier) +     //16 base, down from 20
-				(tier-1)*lvl;               //3 scaling, down from 4
+		return  Math.round(4f * buffedTier()) +     //16 base, down from 20
+				(buffedTier()-1)*lvl;               //3 scaling, down from 4
 	}
 
 	public float minBleed(){

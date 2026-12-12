@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClericArmor;
@@ -52,6 +53,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.SmallRation;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
@@ -418,8 +420,7 @@ public class Generator {
 					WandOfRegrowth.class,
 					// TCPD (T2.4)
 					BasisWand.class };
-			// TODO(tcpd-port T3.A): when Challenges.MOONSHINE_WANDS.enabled() is wired into Generator/Wandmaker,
-			// boost BasisWand weight in WAND (e.g. 39 -> 50% of deck, matching TCPD's 44/88) on reset.
+			// TCPD (T3.A): BasisWand weight is boosted to 39 (50% of deck) on reset when MOONSHINE_WANDS is enabled
 			WAND.defaultProbs = new float[]{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0 };
 			WAND.probs = WAND.defaultProbs.clone();
 			
@@ -643,7 +644,14 @@ public class Generator {
 	private static HashMap<Category,Float> defaultCatProbs = new LinkedHashMap<>();
 	private static HashMap<Category,Float> categoryProbs = new LinkedHashMap<>();
 
+	// TCPD (T3.A)
+	private static void updateChallengeProbs() {
+		Category.WAND.defaultProbs[Category.WAND.defaultProbs.length - 1] =
+				Challenges.MOONSHINE_WANDS.enabled() ? 39 : 0;
+	}
+
 	public static void fullReset() {
+		updateChallengeProbs();
 		usingFirstDeck = Random.Int(2) == 0;
 		generalReset();
 		for (Category cat : Category.values()) {
@@ -664,6 +672,7 @@ public class Generator {
 	}
 
 	public static void reset(Category cat){
+		if (cat == Category.WAND) updateChallengeProbs();
 		if (cat.defaultProbs != null) {
 			if (cat.defaultProbs2 != null){
 				cat.using2ndProbs = !cat.using2ndProbs;
@@ -717,6 +726,9 @@ public class Generator {
 	}
 	
 	public static Item random( Category cat ) {
+		if (cat == Category.FOOD && Challenges.FAMINE.enabled()){
+			return new SmallRation();
+		}
 		switch (cat) {
 			case ARMOR:
 				return randomArmor();
@@ -765,6 +777,10 @@ public class Generator {
 	//overrides any deck systems and always uses default probs
 	// except for artifacts, which must always use a deck
 	public static Item randomUsingDefaults( Category cat ){
+		if (cat == Category.FOOD && Challenges.FAMINE.enabled()){
+			return new SmallRation();
+		}
+		if (cat == Category.WAND) updateChallengeProbs();
 		if (cat == Category.WEAPON){
 			return randomWeapon(true);
 		} else if (cat == Category.MISSILE){

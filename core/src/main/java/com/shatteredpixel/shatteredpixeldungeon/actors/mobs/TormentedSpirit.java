@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -72,6 +73,7 @@ public class TormentedSpirit extends Wraith {
 		if (prize.level() == 0 && Random.Int(2) == 0){
 			prize.upgrade();
 		}
+		Challenges.enforceCursed(prize, false, false);
 
 		Dungeon.level.drop(prize, pos).sprite.drop();
 

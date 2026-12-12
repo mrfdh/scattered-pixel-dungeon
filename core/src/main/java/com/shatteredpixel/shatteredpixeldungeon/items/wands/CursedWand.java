@@ -1168,7 +1168,7 @@ public class CursedWand {
 			do {
 				result = Generator.randomUsingDefaults(Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR,
 						Generator.Category.RING, Generator.Category.ARTIFACT));
-			} while (result.cursed);
+			} while (result.cursed && !Challenges.CURSED.enabled());
 			if (result.isUpgradable()) result.upgrade();
 			result.cursed = result.cursedKnown = true;
 			if (origin instanceof Wand){

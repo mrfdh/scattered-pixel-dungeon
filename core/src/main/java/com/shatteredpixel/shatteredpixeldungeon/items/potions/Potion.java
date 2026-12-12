@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.potions;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -205,6 +206,10 @@ public class Potion extends Item {
 			image = ItemSpriteSheet.POTION_CRIMSON;
 			color = "crimson";
 		}
+		if (Challenges.LOBOTOMY.enabled()) {
+			image = ItemSpriteSheet.POTION_SILVER;
+			color = "unknown";
+		}
 	}
 
 	@Override
@@ -351,6 +356,7 @@ public class Potion extends Item {
 	}
 	
 	public void setKnown() {
+		if (Challenges.LOBOTOMY.enabled()) return;
 		if (!anonymous) {
 			if (!isKnown()) {
 				handler.know(this);
@@ -366,6 +372,7 @@ public class Potion extends Item {
 	
 	@Override
 	public Item identify( boolean byHero ) {
+		if (Challenges.LOBOTOMY.enabled()) return this;
 		super.identify(byHero);
 
 		if (!isKnown()) {

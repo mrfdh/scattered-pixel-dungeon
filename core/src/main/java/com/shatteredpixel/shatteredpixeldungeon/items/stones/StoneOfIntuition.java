@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -131,6 +132,10 @@ public class StoneOfIntuition extends InventoryStone {
 						Catalog.countUse(StoneOfIntuition.class);
 						if (curUser.buff(IntuitionUseTracker.class) == null) {
 							Buff.affect(curUser, IntuitionUseTracker.class);
+							if (Challenges.isItemAutouse(StoneOfIntuition.this)) {
+								curItem.detach(curUser.belongings.backpack);
+								Dungeon.level.drop(new StoneOfIntuition(), curUser.pos);
+							}
 						} else {
 							curItem.detach(curUser.belongings.backpack);
 							curUser.buff(IntuitionUseTracker.class).detach();
@@ -219,6 +224,14 @@ public class StoneOfIntuition extends InventoryStone {
 			
 			resize(WIDTH, 100);
 			
+		}
+
+		@Override
+		public void onBackPressed() {
+			super.onBackPressed();
+			if (Challenges.isItemAutouse(StoneOfIntuition.this) && !anonymous) {
+				StoneOfIntuition.this.confirmCancelation();
+			}
 		}
 
 	}

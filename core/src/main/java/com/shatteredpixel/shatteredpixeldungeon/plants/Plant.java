@@ -221,11 +221,24 @@ public abstract class Plant implements Bundlable {
 
 		@Override
 		public String desc() {
+			if (Challenges.LOBOTOMY.enabled()) return Messages.get(PlaceHolder.class, "desc");
 			String desc = Messages.get(plantClass, "desc");
 			if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.WARDEN){
 				desc += "\n\n" + Messages.get(plantClass, "warden_desc");
 			}
 			return desc;
+		}
+
+		@Override
+		public int image() {
+			if (Challenges.LOBOTOMY.enabled()) return ItemSpriteSheet.SEED_SUNGRASS;
+			return super.image();
+		}
+
+		@Override
+		public String name() {
+			if (Challenges.LOBOTOMY.enabled()) return Messages.get(PlaceHolder.class, "name");
+			return super.name();
 		}
 
 		@Override

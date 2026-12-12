@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
@@ -259,13 +260,13 @@ public class ShopRoom extends SpecialRoom {
 			break;
 		}
 		w.enchant(null);
-		w.cursed = false;
+		w.cursed = Challenges.CURSED.enabled();
 		w.level(0);
 		w.identify(false);
 		itemsToSpawn.add(w);
 
 		m.enchant(null);
-		m.cursed = false;
+		m.cursed = Challenges.CURSED.enabled();
 		m.level(0);
 		m.identify(false);
 		itemsToSpawn.add(m);
@@ -350,8 +351,8 @@ public class ShopRoom extends SpecialRoom {
 			default:
 				rare = new Stylus();
 		}
-		rare.cursed = false;
-		rare.cursedKnown = true;
+		rare.cursed = Challenges.CURSED.enabled();
+		rare.cursedKnown = !Challenges.CURSED.enabled();
 		itemsToSpawn.add( rare );
 
 		//use a new generator here to prevent items in shop stock affecting levelgen RNG (e.g. sandbags)

@@ -33,7 +33,7 @@ public class Cudgel extends MeleeWeapon {
 		hitSound = Assets.Sounds.HIT_CRUSH;
 		hitSoundPitch = 1.2f;
 
-		tier = 1;
+		tier(1);
 		ACC = 1.40f; //40% boost to accuracy
 
 		bones = false;
@@ -41,8 +41,8 @@ public class Cudgel extends MeleeWeapon {
 
 	@Override
 	public int max(int lvl) {
-		return  4*(tier+1) +    //8 base, down from 10
-				lvl*(tier+1);   //scaling unchanged
+		return  4*(buffedTier()+1) +    //8 base, down from 10
+				lvl*(buffedTier()+1);   //scaling unchanged
 	}
 
 	@Override

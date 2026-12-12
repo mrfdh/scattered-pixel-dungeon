@@ -152,6 +152,9 @@ public enum HeroClass {
 			}
 		}
 
+		// TCPD (T3.A)
+		Challenges.applyCurseEnchantStart( hero );
+
 		// TCPD (T2.6)
 		DebugTools.initHero( hero );
 

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -29,7 +30,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
@@ -57,6 +61,46 @@ public abstract class InventoryStone extends Runestone {
 		}
 	}
 	
+	protected void confirmCancelation() {
+		GameScene.show( new WndOptions( new ItemSprite(this),
+				Messages.titleCase(name()),
+				Messages.get(InventoryStone.class, "warning"),
+				Messages.get(InventoryStone.class, "yes"),
+				Messages.get(InventoryStone.class, "no") ) {
+			@Override
+			protected void onSelect( int index ) {
+				switch (index) {
+					case 0:
+						curItem.detach(curUser.belongings.backpack);
+						curUser.spendAndNext( 1f );
+						break;
+					case 1:
+						activate(curUser.pos);
+						break;
+				}
+			}
+			public void onBackPressed() {}
+		} );
+	}
+
+	@Override
+	public boolean doPickUp(Hero hero, int pos) {
+		if (super.doPickUp(hero, pos)) {
+			if (Challenges.isItemAutouse(this)) {
+				Game.runOnRenderThread(() -> {
+					Item target = quantity > 0 ? this : hero.belongings.getItem(getClass());
+					if (target instanceof InventoryStone) {
+						curUser = hero;
+						curItem = target;
+						((InventoryStone) target).activate(curUser.pos);
+					}
+				});
+			}
+			return true;
+		}
+		return false;
+	}
+
 	@Override
 	protected void activate(int cell) {
 		GameScene.selectItem( itemSelector );
@@ -117,6 +161,8 @@ public abstract class InventoryStone extends Runestone {
 
 				((InventoryStone)curItem).onItemSelected( item );
 				
+			} else if (Challenges.isItemAutouse(curItem) && !((InventoryStone)curItem).anonymous) {
+				((InventoryStone)curItem).confirmCancelation();
 			}
 		}
 	};

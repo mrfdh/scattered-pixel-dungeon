@@ -43,14 +43,14 @@ public class Sickle extends MeleeWeapon {
 		hitSound = Assets.Sounds.HIT_SLASH;
 		hitSoundPitch = 1f;
 
-		tier = 2;
+		tier(2);
 		ACC = 0.68f; //32% penalty to accuracy
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  Math.round(6.67f*(tier+1)) +    //20 base, up from 15
-				lvl*(tier+1);                   //scaling unchanged
+		return  Math.round(6.67f*(buffedTier()+1)) +    //20 base, up from 15
+				lvl*(buffedTier()+1);                   //scaling unchanged
 	}
 
 	@Override

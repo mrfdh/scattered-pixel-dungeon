@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
@@ -58,6 +59,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.function.Lazy;
 
 import java.util.ArrayList;
 
@@ -245,18 +247,19 @@ public class MeleeWeapon extends Weapon {
 		return baseChargeUse(hero, target);
 	}
 
-	public int tier;
+	private int tier;
+	private Lazy<Integer> tierBonus = tierBonus(0, this::tier);
 
 	@Override
 	public int min(int lvl) {
-		return  tier +  //base
-				lvl;    //level scaling
+		return  buffedTier() +  //base
+				lvl;            //level scaling
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  5*(tier+1) +    //base
-				lvl*(tier+1);   //level scaling
+		return  5*(buffedTier()+1) +    //base
+				lvl*(buffedTier()+1);   //level scaling
 	}
 
 	// TCPD (T2.3)
@@ -266,7 +269,7 @@ public class MeleeWeapon extends Weapon {
 	}
 
 	public int STRReq(int lvl){
-		int req = STRReq(tier, lvl);
+		int req = STRReq(strTier(), lvl);
 		if (masteryPotionBonus){
 			req -= 2;
 		}
@@ -276,6 +279,9 @@ public class MeleeWeapon extends Weapon {
 	private static boolean evaluatingTwinUpgrades = false;
 	@Override
 	public int buffedLvl() {
+		int lvl = super.buffedLvl();
+		if (Challenges.UNTIERED.enabled()) lvl -= tierBonus.get();
+		if (enchantment != null) lvl += enchantment.levelBonus();
 		if (!evaluatingTwinUpgrades && Dungeon.hero != null && isEquipped(Dungeon.hero) && Dungeon.hero.hasTalent(Talent.TWIN_UPGRADES)){
 			KindOfWeapon other = null;
 			if (Dungeon.hero.belongings.weapon() != this) other = Dungeon.hero.belongings.weapon();
@@ -287,14 +293,60 @@ public class MeleeWeapon extends Weapon {
 				evaluatingTwinUpgrades = false;
 
 				//weaker weapon needs to be 2/1/0 tiers lower, based on talent level
-				if ((tier + (3 - Dungeon.hero.pointsInTalent(Talent.TWIN_UPGRADES))) <= ((MeleeWeapon) other).tier
-						&& otherLevel > super.buffedLvl()) {
+				if ((buffedTier() + (3 - Dungeon.hero.pointsInTalent(Talent.TWIN_UPGRADES))) <= ((MeleeWeapon) other).buffedTier()
+						&& otherLevel > lvl) {
 					return otherLevel;
 				}
 
 			}
 		}
-		return super.buffedLvl();
+		return lvl;
+	}
+
+	public int buffedTier() {
+		int t = tier() + tierBonus.get();
+		if (enchantment != null) {
+			t += enchantment.tierBonus();
+		}
+		return Math.max(1, t);
+	}
+
+	public int tier() {
+		return tier;
+	}
+
+	public int strTier() {
+		if (Challenges.UNTIERED.enabled())
+			return tier();
+		return buffedTier();
+	}
+
+	public void tier(int tier) {
+		this.tier = tier;
+		this.tierBonus = tierBonus(0, this::tier);
+	}
+
+	@Override
+	public boolean isSimilar(Item item) {
+		return super.isSimilar(item) && ((MeleeWeapon) item).buffedTier() == buffedTier();
+	}
+
+	private static final String TIER = "tier";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(TIER, tier());
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		if (bundle.contains(TIER)) {
+			tier(bundle.getInt(TIER));
+		} else {
+			tierBonus = tierBonus(0, this::tier);
+		}
 	}
 
 	@Override
@@ -316,8 +368,8 @@ public class MeleeWeapon extends Weapon {
 		String info = super.info();
 
 		if (levelKnown) {
-			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_known", tier, augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
-			if (Dungeon.hero != null) {
+			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_known", buffedTier(), augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
+			if (Dungeon.hero != null && !Challenges.ANALGESIA.enabled()) {
 				if (STRReq() > Dungeon.hero.STR()) {
 					info += " " + Messages.get(Weapon.class, "too_heavy");
 				} else if (Dungeon.hero.STR() > STRReq()) {
@@ -325,8 +377,8 @@ public class MeleeWeapon extends Weapon {
 				}
 			}
 		} else {
-			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_unknown", tier, min(0), max(0), STRReq(0));
-			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR()) {
+			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_unknown", buffedTier(), min(0), max(0), STRReq(0));
+			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR() && !Challenges.ANALGESIA.enabled()) {
 				info += " " + Messages.get(MeleeWeapon.class, "probably_too_heavy");
 			}
 		}
@@ -401,7 +453,7 @@ public class MeleeWeapon extends Weapon {
 
 	@Override
 	public int value() {
-		int price = 20 * tier;
+		int price = 20 * buffedTier();
 		if (hasGoodEnchant()) {
 			price *= 1.5f;
 			if (enchantment instanceof Crystal){

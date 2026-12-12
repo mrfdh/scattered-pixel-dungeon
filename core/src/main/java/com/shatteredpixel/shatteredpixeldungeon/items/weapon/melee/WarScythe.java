@@ -33,14 +33,14 @@ public class WarScythe extends MeleeWeapon {
 		hitSound = Assets.Sounds.HIT_SLASH;
 		hitSoundPitch = 0.9f;
 
-		tier = 5;
+		tier(5);
 		ACC = 0.8f; //20% penalty to accuracy
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  Math.round(6.67f*(tier+1)) +    //40 base, up from 30
-				lvl*(tier+1);                   //scaling unchanged
+		return  Math.round(6.67f*(buffedTier()+1)) +    //40 base, up from 30
+				lvl*(buffedTier()+1);                   //scaling unchanged
 	}
 
 	@Override

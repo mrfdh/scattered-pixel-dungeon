@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -59,6 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.function.Lazy;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -93,7 +95,8 @@ abstract public class MissileWeapon extends Weapon {
 	//used to reduce durability from the source weapon stack, rather than the one being thrown.
 	public MissileWeapon parent;
 	
-	public int tier;
+	private int tier;
+	private Lazy<Integer> tierBonus = tierBonus(0, this::tier);
 
 	protected int usesToID(){
 		return 10; //half of a melee weapon
@@ -110,7 +113,7 @@ abstract public class MissileWeapon extends Weapon {
 	
 	@Override
 	public int min(int lvl) {
-		return  2 * tier +                      //base
+		return  2 * buffedTier() +              //base
 				lvl;                            //level scaling
 	}
 	
@@ -125,12 +128,12 @@ abstract public class MissileWeapon extends Weapon {
 	
 	@Override
 	public int max(int lvl) {
-		return  5 * tier +                      //base
-				tier*lvl;                       //level scaling
+		return  5 * buffedTier() +              //base
+				buffedTier()*lvl;               //level scaling
 	}
 	
 	public int STRReq(int lvl){
-		int req = STRReq(tier, lvl) - 1; //1 less str than normal for their tier
+		int req = STRReq(strTier(), lvl) - 1; //1 less str than normal for their tier
 		if (masteryPotionBonus){
 			req -= 2;
 		}
@@ -142,8 +145,34 @@ abstract public class MissileWeapon extends Weapon {
 		if (parent != null) {
 			return parent.buffedLvl();
 		} else {
-			return super.buffedLvl();
+			int lvl = super.buffedLvl();
+			if (Challenges.UNTIERED.enabled()) lvl -= tierBonus.get();
+			if (enchantment != null) lvl += enchantment.levelBonus();
+			return lvl;
 		}
+	}
+
+	public int buffedTier() {
+		int t = tier() + tierBonus.get();
+		if (enchantment != null) {
+			t += enchantment.tierBonus();
+		}
+		return Math.max(1, t);
+	}
+
+	public int tier() {
+		return tier;
+	}
+
+	public int strTier() {
+		if (Challenges.UNTIERED.enabled())
+			return tier();
+		return buffedTier();
+	}
+
+	public void tier(int tier) {
+		this.tier = tier;
+		this.tierBonus = tierBonus(0, this::tier);
 	}
 
 	public Item upgrade( boolean enchant ) {
@@ -187,7 +216,7 @@ abstract public class MissileWeapon extends Weapon {
 	}
 
 	public boolean isSimilar( Item item ) {
-		return trueLevel() == item.trueLevel() && getClass() == item.getClass() && setID == (((MissileWeapon) item).setID);
+		return trueLevel() == item.trueLevel() && getClass() == item.getClass() && setID == (((MissileWeapon) item).setID) && ((MissileWeapon) item).buffedTier() == buffedTier();
 	}
 	
 	@Override
@@ -414,7 +443,7 @@ abstract public class MissileWeapon extends Weapon {
 			//30% chance to be cursed
 			//10% chance to be enchanted
 			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
+			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier() || Challenges.CURSED.enabled()) {
 				enchant(Enchantment.randomCurse());
 				cursed = true;
 			} else if (effectRoll >= 1f - (0.1f * ParchmentScrap.enchantChanceMultiplier())){
@@ -690,8 +719,8 @@ abstract public class MissileWeapon extends Weapon {
 		String info = super.info();
 
 		if (levelKnown) {
-			info += "\n\n" + Messages.get(MissileWeapon.class, "stats_known", tier, augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
-			if (Dungeon.hero != null) {
+			info += "\n\n" + Messages.get(MissileWeapon.class, "stats_known", buffedTier(), augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
+			if (Dungeon.hero != null && !Challenges.ANALGESIA.enabled()) {
 				if (STRReq() > Dungeon.hero.STR()) {
 					info += " " + Messages.get(Weapon.class, "too_heavy");
 				} else if (Dungeon.hero.STR() > STRReq()) {
@@ -699,13 +728,13 @@ abstract public class MissileWeapon extends Weapon {
 				}
 			}
 		} else {
-			info += "\n\n" + Messages.get(MissileWeapon.class, "stats_unknown", tier, min(0), max(0), STRReq(0));
-			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR()) {
+			info += "\n\n" + Messages.get(MissileWeapon.class, "stats_unknown", buffedTier(), min(0), max(0), STRReq(0));
+			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR() && !Challenges.ANALGESIA.enabled()) {
 				info += " " + Messages.get(MissileWeapon.class, "probably_too_heavy");
 			}
 		}
 
-		if (enchantment != null && (cursedKnown || !enchantment.curse())){
+		if (enchantment != null && (cursedKnown || !enchantment.curse() || Challenges.CURSE_ENCHANT.enabled())){
 			info += "\n\n" + Messages.capitalize(Messages.get(Weapon.class, "enchanted", enchantment.name()));
 			if (enchantHardened) info += " " + Messages.get(Weapon.class, "enchant_hardened");
 			info += " " + enchantment.desc();
@@ -759,7 +788,7 @@ abstract public class MissileWeapon extends Weapon {
 	
 	@Override
 	public int value() {
-		int price = 5 * tier * quantity;
+		int price = 5 * buffedTier() * quantity;
 		if (hasGoodEnchant()) {
 			price *= 1.5;
 		}
@@ -780,6 +809,7 @@ abstract public class MissileWeapon extends Weapon {
 	private static final String SPAWNED = "spawned";
 	private static final String DURABILITY = "durability";
 	private static final String EXTRA_LEFT = "extra_left";
+	private static final String TIER = "tier";
 	
 	@Override
 	public void storeInBundle(Bundle bundle) {
@@ -788,6 +818,7 @@ abstract public class MissileWeapon extends Weapon {
 		bundle.put(SPAWNED, spawnedForEffect);
 		bundle.put(DURABILITY, durability);
 		bundle.put(EXTRA_LEFT, extraThrownLeft);
+		bundle.put(TIER, tier());
 	}
 	
 	private static boolean bundleRestoring = false;
@@ -819,6 +850,11 @@ abstract public class MissileWeapon extends Weapon {
 		spawnedForEffect = bundle.getBoolean(SPAWNED);
 		durability = bundle.getFloat(DURABILITY);
 		extraThrownLeft = bundle.getBoolean(EXTRA_LEFT);
+		if (bundle.contains(TIER)) {
+			tier(bundle.getInt(TIER));
+		} else {
+			tierBonus = tierBonus(0, this::tier);
+		}
 	}
 
 	public static class PlaceHolder extends MissileWeapon {

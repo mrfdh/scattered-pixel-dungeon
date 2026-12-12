@@ -31,7 +31,7 @@ public class ThrowingHammer extends MissileWeapon {
 		hitSound = Assets.Sounds.HIT_CRUSH;
 		hitSoundPitch = 0.8f;
 		
-		tier = 5;
+		tier(5);
 		baseUses = 12;
 		sticky = false;
 	}
@@ -43,7 +43,7 @@ public class ThrowingHammer extends MissileWeapon {
 
 	@Override
 	public int max(int lvl) {
-		return  4 * tier +                  //20 base, down from 25
-				(tier) * lvl;               //scaling unchanged
+		return  4 * buffedTier() +                  //20 base, down from 25
+				(buffedTier()) * lvl;               //scaling unchanged
 	}
 }

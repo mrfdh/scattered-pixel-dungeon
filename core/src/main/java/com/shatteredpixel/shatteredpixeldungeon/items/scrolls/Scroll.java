@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -55,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
@@ -160,6 +162,10 @@ public abstract class Scroll extends Item {
 			image = ItemSpriteSheet.SCROLL_KAUNAN;
 			rune = "KAUNAN";
 		}
+		if (Challenges.LOBOTOMY.enabled()) {
+			image = ItemSpriteSheet.SCROLL_UNKNOWN;
+			rune = "unknown";
+		}
 	}
 	
 	@Override
@@ -193,6 +199,24 @@ public abstract class Scroll extends Item {
 	
 	public abstract void doRead();
 
+	@Override
+	public boolean doPickUp(Hero hero, int pos) {
+		if (super.doPickUp(hero, pos)) {
+			if (Challenges.isItemAutouse(this)) {
+				Game.runOnRenderThread(() -> {
+					Item target = quantity > 0 ? this : hero.belongings.getItem(getClass());
+					if (target instanceof Scroll) {
+						curUser = hero;
+						curItem = target;
+						((Scroll) target).doRead();
+					}
+				});
+			}
+			return true;
+		}
+		return false;
+	}
+
 	public void readAnimation() {
 		Invisibility.dispel();
 		curUser.spend( TIME_TO_READ );
@@ -213,6 +237,7 @@ public abstract class Scroll extends Item {
 	}
 	
 	public void setKnown() {
+		if (Challenges.LOBOTOMY.enabled()) return;
 		if (!anonymous) {
 			if (!isKnown()) {
 				handler.know(this);
@@ -228,6 +253,7 @@ public abstract class Scroll extends Item {
 	
 	@Override
 	public Item identify( boolean byHero ) {
+		if (Challenges.LOBOTOMY.enabled()) return this;
 		super.identify(byHero);
 
 		if (!isKnown()) {

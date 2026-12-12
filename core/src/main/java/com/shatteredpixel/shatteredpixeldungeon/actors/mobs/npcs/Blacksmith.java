@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -397,6 +398,7 @@ public class Blacksmith extends NPC {
 					((Armor) i).inscribe(null);
 				}
 				i.cursed = false;
+				Challenges.enforceCursed(i, true, false);
 			}
 
 			// 30% base chance to be enchanted, stored separately so status isn't revealed early

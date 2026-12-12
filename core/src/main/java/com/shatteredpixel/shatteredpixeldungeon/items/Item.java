@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -52,7 +53,9 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
+import com.watabou.utils.function.Supplier;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -82,6 +85,8 @@ public class Item implements Bundlable {
 	public boolean dropsDownHeap = false;
 	
 	private int level = 0;
+
+	protected long randomSeed = Random.Long();
 
 	public boolean levelKnown = false;
 	
@@ -135,6 +140,17 @@ public class Item implements Bundlable {
 		}
 	}
 	
+	public <T> T runWithRandom( int offset, Supplier<T> code ) {
+		Random.pushGenerator( randomSeed + offset );
+		T value = code.get();
+		Random.popGenerator();
+		return value;
+	}
+
+	public void copyRandomSeed( Item other ) {
+		this.randomSeed = other.randomSeed;
+	}
+
 	public void doDrop( Hero hero ) {
 		hero.spendAndNext(TIME_TO_DROP);
 		int pos = hero.pos;
@@ -159,7 +175,9 @@ public class Item implements Bundlable {
 		GameScene.cancel();
 		curUser = hero;
 		curItem = this;
-		
+
+		if (Challenges.isActionBanned(this, action)) return;
+
 		if (action.equals( AC_DROP )) {
 			
 			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
@@ -395,6 +413,8 @@ public class Item implements Bundlable {
 	public Item level( int value ){
 		level = value;
 
+		limitLevel();
+
 		updateQuickslot();
 
 		return this;
@@ -404,9 +424,17 @@ public class Item implements Bundlable {
 		
 		this.level++;
 
+		limitLevel();
+
 		updateQuickslot();
 		
 		return this;
+	}
+
+	protected void limitLevel() {
+		if (Challenges.LIMITED_UPGRADES.enabled() && !(this instanceof Amulet)) {
+			level = Math.min( level, Challenges.LEVEL_LIMIT );
+		}
 	}
 	
 	final public Item upgrade( int n ) {
@@ -445,6 +473,9 @@ public class Item implements Bundlable {
 	}
 	
 	public boolean isUpgradable() {
+		if (Challenges.LIMITED_UPGRADES.enabled()) {
+			return level < Challenges.LEVEL_LIMIT;
+		}
 		return true;
 	}
 	
@@ -562,6 +593,7 @@ public class Item implements Bundlable {
 		
 		item.quantity = 0;
 		item.level = level;
+		item.randomSeed = randomSeed;
 		return item;
 	}
 	
@@ -585,6 +617,7 @@ public class Item implements Bundlable {
 	private static final String QUICKSLOT		= "quickslotpos";
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
+	private static final String RANDOM_SEED     = "random_seed";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -598,6 +631,7 @@ public class Item implements Bundlable {
 		}
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
+		bundle.put( RANDOM_SEED, randomSeed );
 	}
 	
 	@Override
@@ -624,6 +658,7 @@ public class Item implements Bundlable {
 
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
+		if (bundle.contains(RANDOM_SEED))       randomSeed = bundle.getLong( RANDOM_SEED );
 	}
 
 	public int targetingPos( Hero user, int dst ){

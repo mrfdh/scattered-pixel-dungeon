@@ -116,6 +116,7 @@ public class SecretMazeRoom extends SecretRoom {
 		if (Random.Int(3) == 0){
 			prize.upgrade();
 		}
+		Challenges.enforceCursed(prize, false, true);
 		
 		level.drop(prize, level.pointToCell(bestDistP)).type = Heap.Type.CHEST;
 		

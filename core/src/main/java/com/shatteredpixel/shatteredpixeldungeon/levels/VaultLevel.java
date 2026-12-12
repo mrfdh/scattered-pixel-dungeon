@@ -421,6 +421,7 @@ public class VaultLevel extends CityLevel {
 		} else {
 			loot.identify(false);
 		}
+		Challenges.enforceCursed(loot, true, false);
 
 		return loot;
 	}

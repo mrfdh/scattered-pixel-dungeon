@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -202,6 +203,7 @@ public class SentryRoom extends SpecialRoom {
 		if (Random.Int(3) == 0){
 			prize.upgrade();
 		}
+		Challenges.enforceCursed(prize, false, true);
 
 		return prize;
 	}

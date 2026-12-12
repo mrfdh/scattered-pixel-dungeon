@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -103,7 +104,9 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
+import com.watabou.utils.function.Lazy;
 import com.watabou.utils.function.Predicate;
+import com.watabou.utils.function.Supplier;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -473,7 +476,7 @@ abstract public class Weapon extends KindOfWeapon {
 			//30% chance to be cursed
 			//10% chance to be enchanted
 			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
+			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier() || Challenges.CURSED.enabled()) {
 				enchant(Enchantment.randomCurse());
 				cursed = true;
 			} else if (effectRoll >= 1f - (0.1f * ParchmentScrap.enchantChanceMultiplier())){
@@ -485,6 +488,33 @@ abstract public class Weapon extends KindOfWeapon {
 		return this;
 	}
 	
+	// TCPD (T3.A): deterministic tier modifier for RETIERED / UNTIERED
+	protected Lazy<Integer> tierBonus( int offset, Supplier<Integer> curTier ) {
+		return Lazy.of( () -> runWithRandom( offset, () -> {
+			int bonus = 0;
+			int t = curTier.get();
+			if (Challenges.UNTIERED.enabled()) {
+				bonus = 1 - t;
+			} else if (Challenges.RETIERED.enabled()) {
+				if (t != 1) {
+					switch (Random.Int( 4 )) {
+						case 0:
+							// 25% chance for tier + 1 (capped at tier 5)
+							if (t < 5) bonus++;
+							break;
+						case 1:
+							// 25% chance for tier to remain the same
+							break;
+						default:
+							// 50% chance for tier - 1
+							bonus--;
+					}
+				}
+			}
+			return bonus;
+		} ) );
+	}
+
 	// TCPD (T2.3): enchantments can have equip-time effects (e.g. BuffEnchantment)
 	@Override
 	public void activate( Char ch ) {
@@ -506,6 +536,7 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public Weapon enchant( Enchantment ench ) {
+		if (Challenges.CURSE_ENCHANT.enabled() && (ench == null || !ench.curse())) ench = Enchantment.randomCurse();
 		if (ench == null || !ench.curse()) curseInfusionBonus = false;
 		// TCPD (T2.3)
 		boolean equipped = Dungeon.hero != null && isEquipped( Dungeon.hero );
@@ -776,9 +807,10 @@ abstract public class Weapon extends KindOfWeapon {
 			return randomCurse(Arrays.asList(toIgnore));
 		}
 
-		// TCPD (T2.3)
+		// TCPD (T2.3/T3.A)
 		public static Enchantment randomCurse( Collection<Class<? extends Enchantment>> toIgnore ){
-			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(curses));
+			Class<?>[] arr = Challenges.CURSE_ENCHANT.enabled() ? betterCurses : curses;
+			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(arr));
 			enchants.removeAll(toIgnore);
 			if (enchants.isEmpty()) {
 				return random();
