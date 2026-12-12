@@ -127,6 +127,7 @@ public enum Rankings {
 		rec.score       = calculateScore();
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
+		rec.modifiers   = new Modifiers(Dungeon.modifiers);
 
 		Badges.validateHighScore( rec.score );
 		
@@ -388,7 +389,13 @@ public enum Rankings {
 
 		Statistics.restoreFromBundle(data.getBundle(STATS));
 		
-		Dungeon.modifiers = data.contains(MODIFIERS) ? (Modifiers)data.get(MODIFIERS) : new Modifiers();
+		if (data.contains(MODIFIERS)) {
+			Dungeon.modifiers = (Modifiers) data.get(MODIFIERS);
+		} else if (rec.modifiers != null) {
+			Dungeon.modifiers = new Modifiers(rec.modifiers);
+		} else {
+			Dungeon.modifiers = new Modifiers();
+		}
 
 		Dungeon.initialVersion = data.getInt(GAME_VERSION);
 
@@ -583,8 +590,13 @@ public enum Rankings {
 		public String date;
 		public String version;
 
+		public Modifiers modifiers;
+
 		//the challenges and modifiers this run was played with
 		public Modifiers modifiers(){
+			if (modifiers != null){
+				return modifiers;
+			}
 			if (gameData != null && gameData.contains(MODIFIERS)){
 				return (Modifiers) gameData.get(MODIFIERS);
 			}
@@ -637,6 +649,7 @@ public enum Rankings {
 				date = version = null;
 			}
 
+			if (bundle.contains(MODIFIERS)) modifiers = (Modifiers) bundle.get(MODIFIERS);
 			if (bundle.contains(DATA))  gameData = bundle.getBundle(DATA);
 			if (bundle.contains(ID))   gameID = bundle.getString(ID);
 			
@@ -663,6 +676,7 @@ public enum Rankings {
 			bundle.put( DATE, date );
 			bundle.put( VERSION, version );
 
+			if (modifiers != null) bundle.put( MODIFIERS, modifiers );
 			if (gameData != null) bundle.put( DATA, gameData );
 			bundle.put( ID, gameID );
 		}
@@ -776,9 +790,9 @@ public enum Rankings {
 				return -1;
 			}
 
-			int result = (int)Math.signum( rhs.score - lhs.score );
+			int result = Integer.compare( rhs.score, lhs.score );
 			if (result == 0) {
-				return (int)Math.signum( rhs.gameID.hashCode() - lhs.gameID.hashCode());
+				return Integer.compare( rhs.gameID.hashCode(), lhs.gameID.hashCode() );
 			} else {
 				return result;
 			}

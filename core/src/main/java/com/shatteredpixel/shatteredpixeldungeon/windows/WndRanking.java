@@ -205,6 +205,11 @@ public class WndRanking extends WndTabbed {
 
 			if (Dungeon.hero == null){
 				pos = statSlot( this, Messages.get(this, "score"), num.format( record.score ), pos );
+				Modifiers mods = record.modifiers();
+				if (mods != null && mods.isChallenged()){
+					pos = statSlot( this, Messages.get(WndChallenges.class, "title"),
+							Messages.decimalFormat("#.#", Difficulty.calculateDifficulty(mods)), pos );
+				}
 				pos += GAP;
 
 				Image errorIcon = Icons.WARNING.get();
@@ -476,22 +481,39 @@ public class WndRanking extends WndTabbed {
 
 			camera = WndRanking.this.camera;
 
-			Modifiers modifiers = Dungeon.modifiers;
+			Modifiers modifiers = Dungeon.modifiers != null ? Dungeon.modifiers : record.modifiers();
 
 			Challenges[] enabled = Challenges.values();
 			Arrays.sort(enabled, (a, b) -> a.tier != b.tier ? Integer.compare(a.tier, b.tier) : Integer.compare(a.ordinal(), b.ordinal()));
 
-			RenderedTextBlock difficulty = PixelScene.renderTextBlock(
-					Messages.get(WndChallenges.class, "difficulty",
-							Messages.get(Difficulty.class, Difficulty.align(modifiers).name),
-							Difficulty.calculateDifficulty(modifiers)), 8);
+			String diffName = Messages.get(Difficulty.class, Difficulty.align(modifiers).name);
+			String diffText = Messages.get(WndChallenges.class, "difficulty", diffName, Difficulty.calculateDifficulty(modifiers));
+			if (modifiers.isCheesed()){
+				diffText = Messages.get(WndChallenges.class, "difficulty_mod", diffText);
+			}
+			RenderedTextBlock difficulty = PixelScene.renderTextBlock(diffText, 8);
 			difficulty.maxWidth(WIDTH);
-			difficulty.setPos((WIDTH - difficulty.width())/2f, 1);
-			PixelScene.align(difficulty);
-			add(difficulty);
+			difficulty.align(RenderedTextBlock.CENTER_ALIGN);
+			float top;
+			if (difficulty.height() > 24){
+				ScrollPane diffScroll = new ScrollPane(new Component());
+				add(diffScroll);
+				diffScroll.setRect(0, 1, WIDTH, 24);
+				difficulty.setPos((WIDTH - difficulty.width())/2f, 0);
+				PixelScene.align(difficulty);
+				diffScroll.content().add(difficulty);
+				diffScroll.content().setSize(WIDTH, difficulty.height() + 2);
+				diffScroll.scrollTo(0, 0);
+				top = diffScroll.bottom();
+			} else {
+				difficulty.setPos((WIDTH - difficulty.width())/2f, 1);
+				PixelScene.align(difficulty);
+				add(difficulty);
+				top = difficulty.bottom();
+			}
 
 			ChallengesBar bar = new ChallengesBar();
-			bar.setRect(0, difficulty.bottom() + 3, WIDTH, 7);
+			bar.setRect(0, top + 3, WIDTH, 7);
 			bar.update(modifiers);
 			add(bar);
 

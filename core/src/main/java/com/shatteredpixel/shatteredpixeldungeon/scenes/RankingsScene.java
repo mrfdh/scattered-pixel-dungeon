@@ -23,7 +23,9 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -40,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Difficulty;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndDailies;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndRanking;
@@ -219,8 +222,12 @@ public class RankingsScene extends PixelScene {
 		private RenderedTextBlock desc;
 		private Image steps;
 		private BitmapText depth;
+		private Image chalice;
+		private BitmapText difficulty;
 		private Image classIcon;
 		private BitmapText level;
+		private boolean hasDepth;
+		private boolean hasChallenges;
 		
 		public Record( int pos, boolean latest, Rankings.Record rec ) {
 			this( pos, latest, rec, false );
@@ -261,6 +268,7 @@ public class RankingsScene extends PixelScene {
 				level.hardlight( TEXT_LOSE[odd] );
 
 				if (rec.depth != 0){
+					hasDepth = true;
 					depth.text( Integer.toString(rec.depth) );
 					depth.measure();
 					steps.copy(Icons.STAIRS.get());
@@ -274,6 +282,17 @@ public class RankingsScene extends PixelScene {
 					shield.hardlight(0.4f, 0.4f, 0.7f);
 				}
 
+			}
+
+			Modifiers mods = rec.modifiers();
+			if (mods != null && mods.isChallenged()){
+				hasChallenges = true;
+				difficulty.text( Messages.decimalFormat("#.#", Difficulty.calculateDifficulty(mods)) );
+				difficulty.measure();
+				difficulty.hardlight( rec.win ? TEXT_WIN[odd] : TEXT_LOSE[odd] );
+				chalice.copy( Challenges.icon(mods).get() );
+				add(chalice);
+				add(difficulty);
 			}
 
 			if (rec.daily){
@@ -314,6 +333,10 @@ public class RankingsScene extends PixelScene {
 			depth = new BitmapText( PixelScene.pixelFont);
 
 			steps = new Image();
+
+			difficulty = new BitmapText( PixelScene.pixelFont);
+
+			chalice = new Image();
 			
 			classIcon = new Image();
 			add( classIcon );
@@ -346,15 +369,31 @@ public class RankingsScene extends PixelScene {
 			level.y = classIcon.y + (classIcon.height - level.height()) / 2f + 1;
 			align(level);
 
-			steps.x = x + width - 32 + (16 - steps.width())/2f;
-			steps.y = shield.y + (16 - steps.height())/2f;
-			align(steps);
+			float rightEdge = x + width - 16;
 
-			depth.x = steps.x + (steps.width - depth.width()) / 2f;
-			depth.y = steps.y + (steps.height - depth.height()) / 2f + 1;
-			align(depth);
+			if (hasDepth){
+				rightEdge -= 16;
+				steps.x = rightEdge + (16 - steps.width())/2f;
+				steps.y = shield.y + (16 - steps.height())/2f;
+				align(steps);
 
-			desc.maxWidth((int)(steps.x - (x + 16 + GAP)));
+				depth.x = steps.x + (steps.width - depth.width()) / 2f;
+				depth.y = steps.y + (steps.height - depth.height()) / 2f + 1;
+				align(depth);
+			}
+
+			if (hasChallenges){
+				rightEdge -= 16;
+				chalice.x = rightEdge + (16 - chalice.width())/2f;
+				chalice.y = shield.y + (16 - chalice.height())/2f;
+				align(chalice);
+
+				difficulty.x = chalice.x + (chalice.width - difficulty.width()) / 2f;
+				difficulty.y = chalice.y + (chalice.height - difficulty.height()) / 2f + 1;
+				align(difficulty);
+			}
+
+			desc.maxWidth((int)Math.max(20, rightEdge - (x + 16 + GAP)));
 			desc.setPos(x + 16 + GAP, shield.y + (shield.height - desc.height()) / 2f + 1);
 			align(desc);
 		}
