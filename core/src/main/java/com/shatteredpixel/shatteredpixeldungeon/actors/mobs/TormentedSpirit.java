@@ -54,6 +54,14 @@ public class TormentedSpirit extends Wraith {
 		return 10 + Math.round(1.5f*level);
 	}
 
+	private boolean cleansed = false;
+
+	//MIRROR_OF_RAGE: a cleansed spirit was not killed, so it leaves no Mirror Wraith behind
+	@Override
+	public boolean canAscend() {
+		return !cleansed && super.canAscend();
+	}
+
 	public void cleanse(){
 		Sample.INSTANCE.play( Assets.Sounds.GHOST );
 		yell(Messages.get(this, "thank_you"));
@@ -77,6 +85,7 @@ public class TormentedSpirit extends Wraith {
 
 		Dungeon.level.drop(prize, pos).sprite.drop();
 
+		cleansed = true;
 		destroy();
 		sprite.die();
 		sprite.tint(1, 1, 1, 1);
