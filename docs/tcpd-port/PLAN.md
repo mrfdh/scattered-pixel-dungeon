@@ -1,6 +1,6 @@
 # Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
 
-Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) profiled 2026-12-12: full `pos()` refactor **not ported** for now (see §1a). Phase 3 Wave A (T3.A–T3.C), Wave B (T3.D, T3.E) and Phase 4 (T4.1, T4.2) merged 2026-12-12 (compile-checked only; see `dropped.md` "Wave B integration" for leftovers). T3.F sweep merged 2026-12-12: all 104 challenges ticked (compile-checked only, not play-tested). Open user decision: CHAOS_WIZARD on Duelist/Cleric (`dropped.md` T3.F). Next: Phase 5 (T5.1), after quotas reset.
+Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) profiled 2026-12-12: full `pos()` refactor **not ported** for now (see §1a). Phase 3 Wave A (T3.A–T3.C), Wave B (T3.D, T3.E) and Phase 4 (T4.1, T4.2) merged 2026-12-12 (compile-checked only; see `dropped.md` "Wave B integration" for leftovers). T3.F sweep merged 2026-12-12: all 104 challenges ticked (compile-checked only, not play-tested). CHAOS_WIZARD on Duelist/Cleric decided 2026-12-12: keep as is (`dropped.md` T3.F). Phase 5 (T5.1) started 2026-12-12.
 
 ## 1. Facts this plan is built on
 
@@ -205,7 +205,7 @@ Each task implements the listed challenges by porting their hunks as hooks. With
   - `Level` is shared with T3.D, so T3.E rebases onto T3.D, or the integrator merges the two in sequence.
 
 Any challenges left over in `inventory.md` after both waves go to a sweep task, **T3.F**.
-- **T3.F scope (after Wave B, 2026-12-12):** the 8 tier-5 modifiers ARCHERY_SCHOOL, SNIPER_TRAINING, CHAOS_WIZARD, GRINDING, GRINDING_2 (deprecated), SLIDING, THUNDERSTRUCK, SECOND_TRY; HORDE scaling in `PoolRoom`, `StatueRoom`, `AquariumRoom`; `depth > 1` first-floor checks in `Level.create`/`createItems` → `!Dungeon.isFirstLevel()`; the mod's removal of bones on the last shop and boss levels; open question: CHAOS_WIZARD on Duelist (weapon abilities) and Cleric (tome) — needs a user decision, see `dropped.md` T3.B.
+- **T3.F scope (after Wave B, 2026-12-12):** the 8 tier-5 modifiers ARCHERY_SCHOOL, SNIPER_TRAINING, CHAOS_WIZARD, GRINDING, GRINDING_2 (deprecated), SLIDING, THUNDERSTRUCK, SECOND_TRY; HORDE scaling in `PoolRoom`, `StatueRoom`, `AquariumRoom`; `depth > 1` first-floor checks in `Level.create`/`createItems` → `!Dungeon.isFirstLevel()`; the mod's removal of bones on the last shop and boss levels; CHAOS_WIZARD on Duelist (weapon abilities) and Cleric (tome): kept as is (user decision 2026-12-12, see `dropped.md` T3.F).
 
 ### Phase 4 — Meta systems (∥ with Wave B)
 - **T4.1** Badges: the mod's 755-line change against upstream's 997, re-based onto upstream's badge set. Also Rankings display and `WndRanking` showing modifiers, and Bones.

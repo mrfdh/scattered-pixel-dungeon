@@ -228,7 +228,7 @@ Gaps between the parallel Phase 2 branches, closed after the merge.
 
 ### Gaps for Phase 5
 
-- CHAOS_WIZARD removes the melee weapon, so Duelist loses weapon abilities (keeps the spikes) and Cleric keeps the tome. Intended behaviour is unclear.
+- ~~CHAOS_WIZARD removes the melee weapon, so Duelist loses weapon abilities and Cleric keeps the tome.~~ Decided 2026-12-12: keep as is (the Duelist loses weapon abilities, the Champion subclass and the weapon talents; Monk, armor abilities and two cursed wands remain; same precedent as the Mage's Battlemage).
 - NO_PERKS also locks the Cleric's talent spells.
 - INTOXICATION: `PotionOfMastery` and `PotionOfDivineInspiration` override `drink()` and do not intoxicate (the mod's hooks do not reach them either).
 - AMNESIA / ANALGESIA do not hide anything in upstream-new UI (e.g. `InventoryPane` item details).
@@ -386,7 +386,7 @@ The mod removes `Terrain.TRAP`/`SECRET_TRAP`/`INACTIVE_TRAP` so that traps can s
 
 - **`Bones` removal on `LastShopLevel` and boss levels dropped:** inspecting `tcpd/master` history shows all `Bones.get()` calls in `LastShopLevel`, `SewerBossLevel`, `PrisonBossLevel`, `CavesBossLevel`, `CityBossLevel`, and `HallsBossLevel` were commented out in commit `eefd62310` ("Reworked level system") alongside `Bones.java` and `Hero.die()` purely because `Marker` replaced `int depth`, not as an intentional gameplay exclusion. Since T4.1 kept upstream v4.0.3's Hero's Remains active (with the `Dungeon.modifiers.isCheesed()` anti-cheese guard), boss and last-shop remains are kept as upstream's.
 - **`HORDE` scaling in `PoolRoom`, `StatueRoom`, `AquariumRoom` already present:** verified that T3.D (`d0e06cf04`) already wired `TcpdLevelGen.roomMobs()` (which uses `Challenges.nMobsMultiplier()`) and `TcpdLevelGen.addRoomMobs()` (with `NoReward` caps) into all three rooms, matching `SummoningTrap` and `DistortionTrap`. The Wave B integration note came from T3.E's earlier parallel hand-off.
-- **`CHAOS_WIZARD` on upstream-new heroes (open user decision):** implemented the mod's default behaviour uniformly for all 6 heroes without inventing extra mechanics:
+- **`CHAOS_WIZARD` on upstream-new heroes (decided 2026-12-12: keep as is, same as the mod's Mage losing Battlemage):** implemented the mod's default behaviour uniformly for all 6 heroes without inventing extra mechanics:
   - **Duelist:** starting `Rapier` (`hero.belongings.weapon`) is removed and replaced with a random identified cursed wand, and the starting `ThrowingSpike`s (`MissileWeapon` → `KindOfWeapon`) are converted into a second random identified cursed wand on `Item.collect()`; both stale quickslots are cleared. Because all weapons (`KindOfWeapon`) are blocked/converted, Duelist cannot use weapon abilities at all under `CHAOS_WIZARD`.
   - **Cleric:** starting `Cudgel` (`hero.belongings.weapon`) is removed and replaced with a random identified cursed wand, while the `HolyTome` (`Artifact`, not a `KindOfWeapon`) is kept and remains in quickslot 0 (parallel to Rogue keeping `CloakOfShadows` and Warrior keeping `BrokenSeal`).
 - **v4.0.3 adaptations & mod bug fixes:**
