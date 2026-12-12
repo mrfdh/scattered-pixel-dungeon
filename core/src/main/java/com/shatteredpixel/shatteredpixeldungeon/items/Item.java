@@ -227,6 +227,9 @@ public class Item implements Bundlable {
 			return true;
 		}
 
+		// TCPD (T3.F)
+		if (Challenges.isChaosWizardWeapon(this)) return Challenges.collectChaosWizardReplacement(this, container);
+
 		ArrayList<Item> items = container.items;
 
 		if (items.contains( this )) {

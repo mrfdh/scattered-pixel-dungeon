@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
@@ -84,6 +85,9 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	}
 
 	public static boolean uncursable( Item item ){
+		if (item instanceof Wand && Challenges.CHAOS_WIZARD.enabled()) {
+			return false;
+		}
 		if (item.isEquipped(Dungeon.hero) && Dungeon.hero.buff(Degrade.class) != null) {
 			return true;
 		} if ((item instanceof EquipableItem || item instanceof Wand || item instanceof Trinket) && ((!item.isIdentified() && !item.cursedKnown) || item.cursed)){
@@ -119,6 +123,9 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		
 		boolean procced = false;
 		for (Item item : items) {
+			if (item instanceof Wand && Challenges.CHAOS_WIZARD.enabled()) {
+				continue;
+			}
 			if (item != null) {
 				item.cursedKnown = true;
 				if (item.cursed) {

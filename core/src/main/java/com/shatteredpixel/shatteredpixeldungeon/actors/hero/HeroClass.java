@@ -168,8 +168,26 @@ public enum HeroClass {
 
 	}
 
-	// TCPD (T3.B): extra starting items and changes from challenges, for every class
+	// TCPD (T3.B / T3.F): extra starting items and changes from challenges, for every class
 	private static void initChallenges( Hero hero ) {
+		if (Challenges.CHAOS_WIZARD.enabled()) {
+			if (hero.belongings.weapon != null) {
+				Dungeon.quickslot.clearItem(hero.belongings.weapon);
+				if (hero.belongings.weapon instanceof MagesStaff) {
+					((MagesStaff) hero.belongings.weapon).onDetach();
+				}
+				hero.belongings.weapon = null;
+				Item wand = Generator.random(Generator.Category.WAND).identify();
+				wand.cursed = wand.cursedKnown = true;
+				wand.collect();
+			}
+			for (int s = 0; s < QuickSlot.SIZE; s++) {
+				Item item = Dungeon.quickslot.getItem(s);
+				if (item != null && !hero.belongings.contains(item)) {
+					Dungeon.quickslot.clearSlot(s);
+				}
+			}
+		}
 		if (Challenges.CURSE_ENCHANT.enabled()) {
 			if (hero.belongings.weapon instanceof Weapon) ((Weapon) hero.belongings.weapon).enchant();
 			if (hero.belongings.armor != null) hero.belongings.armor.inscribe();
@@ -184,13 +202,6 @@ public enum HeroClass {
 		}
 		if (Challenges.WARM_WELCOME.enabled()) {
 			new Firebloom.Seed().collect();
-		}
-		if (Challenges.CHAOS_WIZARD.enabled() && hero.belongings.weapon != null) {
-			Dungeon.quickslot.clearItem(hero.belongings.weapon);
-			hero.belongings.weapon = null;
-			Item wand = Generator.random(Generator.Category.WAND).identify();
-			wand.cursed = wand.cursedKnown = true;
-			wand.collect();
 		}
 		if (Challenges.THUNDERSTRUCK.enabled()) {
 			Buff.affect(hero, Arrowhead.class).set(9001);
@@ -269,7 +280,7 @@ public enum HeroClass {
 		bow.identify().collect();
 
 		// TCPD (T3.B)
-		if (Challenges.CURSE_ENCHANT.enabled()) {
+		if (Challenges.CURSE_ENCHANT.enabled() && hero.belongings.contains(bow)) {
 			bow.enchant();
 			bow.activate(hero);
 		}

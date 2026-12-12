@@ -35,11 +35,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.debug.DebugTools;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SmallRation;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
@@ -51,6 +53,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnc
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMysticalEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.InventoryStone;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.killers.SharedPain;
@@ -699,6 +702,22 @@ public enum Challenges implements Hero.Doom {
 			}
 		}
 		return false;
+	}
+
+	// TCPD (T3.F): CHAOS_WIZARD helper for minimal 1-line hook in Item.collect
+	public static boolean isChaosWizardWeapon( Item item ) {
+		return CHAOS_WIZARD.enabled() && (item instanceof KindOfWeapon || item instanceof RingOfForce);
+	}
+
+	public static boolean collectChaosWizardReplacement( Item item, Bag container ) {
+		Wand wand = (Wand) Generator.random( Generator.Category.WAND );
+		wand.cursed = true;
+		if ( item.isIdentified() ) wand.identify();
+		Bag dest = Dungeon.hero != null ? Dungeon.hero.belongings.backpack : container;
+		if ( !wand.collect( dest ) && Dungeon.hero != null && Dungeon.level != null ) {
+			Dungeon.level.drop( wand, Dungeon.hero.pos ).sprite.drop();
+		}
+		return true;
 	}
 
 	// TCPD (T3.A): CURSED & CURSE_ENCHANT helpers for minimal 1-line hooks in non-item files
