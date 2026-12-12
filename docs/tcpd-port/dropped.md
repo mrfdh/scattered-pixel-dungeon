@@ -418,3 +418,8 @@ The mod never saw the Cleric, so these are new rules, not ports.
 
 ### Skipped
 - **Body form under `CURSE_ENCHANT` (part of T5.1a F-07):** no bypass exists. Every enchant and inscribe call forces a curse, so only curses can be discovered and offered. The stronger weapon curses stay out of body form's list: unarmed attacks proc the effect on a throwaway weapon, and some of them (e.g. `Reborn`, `Universal`, `Legendary`) assume a real equipped weapon.
+
+## T5.2b (small crash guards)
+
+- **CHAOS_WIZARD and the blacksmith `Pickaxe`:** the pickaxe is exempt from the weapon block (mining only needs it in the backpack), but it cannot be equipped or used for its weapon ability under CHAOS_WIZARD, and Scroll of Transmutation refuses it (every other weapon is blocked, so `changeWeapon()` would loop).
+- **`ElementalStrike` with a mod challenged curse:** uses the generic unenchanted cone and a "cursed" description; no per-curse effects were invented.
