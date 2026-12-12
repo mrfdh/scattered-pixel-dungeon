@@ -217,6 +217,13 @@ public abstract class Actor implements Bundlable {
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			add( blob );
 		}
+
+		// TCPD (T2.3)
+		if (Dungeon.level.objects != null) {
+			for (LevelObject obj : Dungeon.level.objects) {
+				add( obj );
+			}
+		}
 		
 		current = null;
 	}

@@ -25,6 +25,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.DewGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -97,16 +100,17 @@ public class CircularTriWand extends TriWand {
 		@Override
 		public void onZap( Ballistica target ) {
 			neutralEffect.onZap( target );
-			// TODO(tcpd-port T2.3): trigger DewGas.storm(target.collisionPos) and
-			// StormGas.setStrength(strength(buffedLvl())) once DewGas & StormGas are merged.
+			DewGas dew = (DewGas) Dungeon.level.blobs.get( DewGas.class );
+			if ( dew != null ) dew.storm( target.collisionPos );
+			StormGas storm = (StormGas) Dungeon.level.blobs.get( StormGas.class );
+			if ( storm != null ) storm.setStrength( strength( buffedLvl() ) );
 		}
 
 		@Override
 		public String desc() {
 			int str = strength( buffedVisiblyUpgraded() );
-			// TODO(tcpd-port T2.3): delegate to StormGas.min(str) / StormGas.max(str) once StormGas is merged.
-			int min = Math.round( str * 0.8f );
-			int max = Math.round( str * 1.1f );
+			int min = StormGas.min( str );
+			int max = StormGas.max( str );
 			return Messages.get( this, "desc", min, max );
 		}
 	}
@@ -261,8 +265,7 @@ public class CircularTriWand extends TriWand {
 
 		@Override
 		public void onZap( Ballistica target ) {
-			// TODO(tcpd-port T2.3): GameScene.add(Blob.seed(target.collisionPos, 50 + 10 * buffedLvl(), DewGas.class));
-			Dungeon.level.pressCell( target.collisionPos );
+			GameScene.add( Blob.seed( target.collisionPos, 50 + 10 * buffedLvl(), DewGas.class ) );
 		}
 
 		@Override

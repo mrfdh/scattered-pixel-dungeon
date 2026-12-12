@@ -49,9 +49,11 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.effects.MovingVisual;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Ripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
+import com.shatteredpixel.shatteredpixeldungeon.effects.TilesOutlines;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
@@ -186,6 +188,8 @@ public class GameScene extends PixelScene {
 	private Group levelWallVisuals;
 	private Group customWalls;
 	private Group ripples;
+	// TCPD (T2.3)
+	private Group lowEffects;
 	private Group plants;
 	private Group traps;
 	private Group heaps;
@@ -258,6 +262,10 @@ public class GameScene extends PixelScene {
 
 		ripples = new Group();
 		terrain.add( ripples );
+
+		// TCPD (T2.3)
+		lowEffects = new Group();
+		add( lowEffects );
 
 		DungeonTileSheet.setupVariance(Dungeon.level.map.length, Dungeon.seedCurDepth());
 		
@@ -1201,6 +1209,19 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	// TCPD (T2.3)
+	public static boolean lowEffect( Visual effect ) {
+		if (scene != null) {
+			scene.lowEffects.add( effect );
+			return true;
+		}
+		return false;
+	}
+
+	public static TilesOutlines tilesOutlines() {
+		return scene != null ? (TilesOutlines)scene.lowEffects.recycle( TilesOutlines.class ) : null;
+	}
+
 	public static void effect( Visual effect ) {
 		if (scene != null) scene.effects.add( effect );
 	}
@@ -1260,6 +1281,11 @@ public class GameScene extends PixelScene {
 	public static synchronized SpellSprite spellSprite() {
 		return (SpellSprite)scene.spells.recycle( SpellSprite.class );
 	}
+
+	// TCPD (T2.3)
+	public static synchronized MovingVisual movingVisual() {
+		return scene != null ? (MovingVisual)scene.spells.recycle( MovingVisual.class ) : null;
+	}
 	
 	public static synchronized Emitter emitter() {
 		if (scene != null) {
@@ -1287,6 +1313,11 @@ public class GameScene extends PixelScene {
 	
 	public static void pickUp( Item item, int pos ) {
 		if (scene != null) scene.toolbar.pickup( item, pos );
+	}
+
+	// TCPD (T2.3)
+	public static void showItem( Item item ) {
+		//TODO(tcpd-port T3.B): wire to Toolbar fading item indicator once FadingImage is ported
 	}
 
 	public static void pickUpJournal( Item item, int pos ) {

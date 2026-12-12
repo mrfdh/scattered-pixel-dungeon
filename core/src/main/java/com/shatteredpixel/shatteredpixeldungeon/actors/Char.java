@@ -899,7 +899,10 @@ public abstract class Char extends Actor {
 			Buff.detach( this, Frost.class );
 		}
 		if (this.buff(MagicalSleep.class) != null){
-			Buff.detach(this, MagicalSleep.class);
+			// TCPD (T2.3): some effects (BetterDisplacing) put the target to sleep and ignore the hit that does it
+			MagicalSleep sleep = this.buff(MagicalSleep.class);
+			if (sleep.ignoreNextHit) sleep.ignoreNextHit = false;
+			else Buff.detach(this, MagicalSleep.class);
 		}
 		if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
 			damage *= 1.67f;

@@ -41,7 +41,15 @@ public class Chrome {
 		TAB_SET,
 		TAB_SELECTED,
 		TAB_UNSELECTED,
-		BLANK
+		BLANK,
+		// TCPD (T2.3)
+		TOAST_EMPTY,
+		OUTLINE,
+		OUTLINE_THIN;
+
+		public NinePatch get(){
+			return Chrome.get(this);
+		}
 	}
 	
 	public static NinePatch get( Type type ) {
@@ -78,6 +86,13 @@ public class Chrome {
 			return new NinePatch( Asset, 75, 22, 8, 13, 3, 7, 3, 5 );
 		case BLANK:
 			return new NinePatch( Asset, 45, 0, 1, 1, 0, 0, 0, 0 );
+		// TCPD (T2.3)
+		case TOAST_EMPTY:
+			return new NinePatch( Asset, 109, 1, 16, 16, 5 );
+		case OUTLINE:
+			return new NinePatch( Asset, 0, 22, 9, 9, 3 );
+		case OUTLINE_THIN:
+			return new NinePatch( Asset, 10, 22, 3, 3, 1 );
 		default:
 			return null;
 		}

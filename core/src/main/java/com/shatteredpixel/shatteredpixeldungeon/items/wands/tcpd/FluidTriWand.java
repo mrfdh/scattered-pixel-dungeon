@@ -25,9 +25,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.DeadlyFluidGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SpikyRoots;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.EarthParticle;
@@ -148,9 +148,7 @@ public class FluidTriWand extends TriWand {
 			Char ch = Actor.findChar( cell );
 			if ( ch != null && ch != curUser ) {
 				wandProc( ch, chargesPerCast() );
-				// TODO(tcpd-port T2.3): replace Roots fallback with SpikyRoots:
-				// Buff.affect(ch, SpikyRoots.class).set(strength(buffedLvl()), damage(buffedLvl()));
-				Buff.prolong( ch, Roots.class, strength( buffedLvl() ) );
+				Buff.affect( ch, SpikyRoots.class ).set( strength( buffedLvl() ), damage( buffedLvl() ) );
 			}
 		}
 
@@ -185,9 +183,8 @@ public class FluidTriWand extends TriWand {
 		@Override
 		public String desc() {
 			int str = strength( visiblyUpgraded() );
-			// TODO(tcpd-port T2.3): delegate to DeadlyFluidGas.min(str) / DeadlyFluidGas.max(str) once merged.
-			int min = Math.round( str * 0.8f );
-			int max = Math.round( str * 1.2f );
+			int min = DeadlyFluidGas.min( str );
+			int max = DeadlyFluidGas.max( str );
 			return Messages.get( this, "desc", min, max );
 		}
 
@@ -195,11 +192,9 @@ public class FluidTriWand extends TriWand {
 		protected void affectCell( int cell ) {
 			super.affectCell( cell );
 
-			// TODO(tcpd-port T2.3): replace ToxicGas fallback with DeadlyFluidGas:
-			// DeadlyFluidGas g = Blob.seed(cell, seedAmount(buffedLvl()), DeadlyFluidGas.class);
-			// g.setStrength(strength(buffedLvl()));
-			// GameScene.add(g);
-			GameScene.add( Blob.seed( cell, seedAmount( buffedLvl() ), ToxicGas.class ) );
+			DeadlyFluidGas g = Blob.seed( cell, seedAmount( buffedLvl() ), DeadlyFluidGas.class );
+			g.setStrength( strength( buffedLvl() ) );
+			GameScene.add( g );
 		}
 
 		public int strength( int level ) {

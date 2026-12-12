@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.NoReward;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -146,6 +147,13 @@ public class Statue extends Mob {
 		return damage;
 	}
 	
+	// TCPD (T2.3)
+	public void wakeup(){
+		if (state == PASSIVE) {
+			state = HUNTING;
+		}
+	}
+
 	@Override
 	public void beckon( int cell ) {
 		if (state != PASSIVE){
@@ -156,7 +164,7 @@ public class Statue extends Mob {
 	@Override
 	public void die( Object cause ) {
 		//silently duplicated in this case, so don't drop original weapon
-		if (buff(Corrupting.CorruptingTracker.class) == null) {
+		if (buff(Corrupting.CorruptingTracker.class) == null && buff(NoReward.class) == null) { // TCPD (T2.3): NoReward
 			weapon.identify(false);
 			Dungeon.level.drop(weapon, pos).sprite.drop();
 		}

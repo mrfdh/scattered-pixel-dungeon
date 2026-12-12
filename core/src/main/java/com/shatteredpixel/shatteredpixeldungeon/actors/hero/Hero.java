@@ -139,6 +139,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Erratic;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Legendary;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Possessed;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Zealot;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Flail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
@@ -224,6 +228,11 @@ public class Hero extends Char {
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;
 
+	// TCPD (T2.3): an out of control hero has its control intercepted by some external logic (Zealot curse)
+	public int outOfControl = 0;
+	// TCPD (T2.3): the hero's turn is being handled asynchronously (e.g. a thrown arrow), do not act until next()
+	public boolean waitUntilNext = false;
+
 	//reference to the enemy the hero is currently in the process of attacking
 	private Char attackTarget;
 	
@@ -283,6 +292,8 @@ public class Hero extends Char {
 		if (buff != null){
 			strBonus += buff.boost();
 		}
+
+		strBonus += Legendary.strBonus(this); // TCPD (T2.3)
 
 		if (hasTalent(Talent.STRONGMAN)){
 			strBonus += (int)Math.floor(STR * (0.03f + 0.05f*pointsInTalent(Talent.STRONGMAN)));
@@ -843,7 +854,8 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean act() {
-		
+		if (waitUntilNext) return false; // TCPD (T2.3)
+
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
 
@@ -876,6 +888,11 @@ public class Hero extends Char {
 			return false;
 		}
 		
+		// TCPD (T2.3): Possessed / Zealot weapon curses take over the hero's actions
+		HeroAction cursedAction = Possessed.heroAct( this );
+		if (cursedAction != null) curAction = cursedAction;
+		if (curAction == null) Zealot.randomAction( this );
+
 		boolean actResult;
 		if (curAction == null) {
 			
@@ -932,7 +949,11 @@ public class Hero extends Char {
 				
 			} else if (curAction instanceof HeroAction.Alchemy) {
 				actResult = actAlchemy( (HeroAction.Alchemy)curAction );
-				
+
+			} else if (curAction instanceof HeroAction.Nothing) { // TCPD (T2.3)
+				actResult = true;
+				curAction = null;
+
 			} else {
 				actResult = false;
 			}
@@ -954,7 +975,13 @@ public class Hero extends Char {
 		canSelfTrample = true;
 
 		AttackIndicator.updateState();
-		
+
+		// TCPD (T2.3)
+		if (outOfControl > 0) {
+			next();
+			return;
+		}
+
 		GameScene.ready();
 		//check statistics to see if vault warned?
 		//or just used shared prefs?
@@ -1004,6 +1031,11 @@ public class Hero extends Char {
 		resting = false;
 	}
 	
+	// TCPD (T2.3)
+	public void clearPath() {
+		path = null;
+	}
+
 	public void resume() {
 		curAction = lastAction;
 		lastAction = null;
@@ -1488,6 +1520,7 @@ public class Hero extends Char {
 				Buff.affect(this, Talent.AggressiveBarrierCooldown.class, 50f);
 
 			}
+			attackTarget = Erratic.switchEnemy(this, attackTarget); // TCPD (T2.3)
 			//attack target cleared on onAttackComplete
 			sprite.attack( attackTarget.pos );
 
@@ -1932,6 +1965,9 @@ public class Hero extends Char {
 	public boolean handle( int cell ) {
 		
 		if (cell == -1) {
+			return false;
+		}
+		if (outOfControl > 0) { // TCPD (T2.3)
 			return false;
 		}
 
@@ -2686,6 +2722,7 @@ public class Hero extends Char {
 
 	@Override
 	public void next() {
+		waitUntilNext = false; // TCPD (T2.3)
 		if (isAlive())
 			super.next();
 	}

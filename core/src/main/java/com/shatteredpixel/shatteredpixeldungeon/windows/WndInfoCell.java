@@ -173,12 +173,16 @@ public class WndInfoCell extends Window {
 		add(info);
 
 		for (Blob blob : Dungeon.level.blobs.values()) {
+			// TCPD (T2.3): cell-aware tileDesc
 			if ((Dungeon.level.heroFOV[cell] || blob.alwaysVisible)
-					&& blob.volume > 0 && blob.cur[cell] > 0 && blob.tileDesc() != null) {
-				if (desc.length() > 0) {
-					desc += "\n\n";
+					&& blob.volume > 0 && blob.cur[cell] > 0) {
+				String blobDesc = blob.tileDesc(cell);
+				if (blobDesc != null) {
+					if (desc.length() > 0) {
+						desc += "\n\n";
+					}
+					desc += blobDesc;
 				}
-				desc += blob.tileDesc();
 			}
 		}
 		

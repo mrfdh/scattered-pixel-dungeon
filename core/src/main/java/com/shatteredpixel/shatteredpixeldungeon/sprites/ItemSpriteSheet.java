@@ -23,6 +23,10 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.Misc;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ItemSpriteSheet {
 
@@ -34,30 +38,14 @@ public class ItemSpriteSheet {
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
 	public static TextureFilm film = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
-
-	// TCPD (T2.4)
+	// TCPD (T2.3/T2.4): sprites at index >= TCPD live in sprites/items_tcpd.png (same grid as items.png, index - TCPD)
 	public static TextureFilm film_TCPD = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
-	public static final int TCPD = xy(1, 33);
+	public static final int TCPD = WIDTH * 32; //== xy(1, 33), the first row below items.png's 32 rows
 
-	private static int xy(int x, int y){
-		return xy(0, x, y);
-	}
+	private static final Map<Integer, Float> angles = new HashMap<>();
 
-	private static int xy(int offset, int x, int y){
-		x -= 1; y -= 1;
-		return x + WIDTH*y + offset;
-	}
-
-	private static void assignItemRect( int item, int width, int height ){
-		TextureFilm targetFilm = film;
-		int idx = item;
-		if (item >= TCPD) {
-			targetFilm = film_TCPD;
-			idx = item - TCPD;
-		}
-		int x = (idx % WIDTH) * SIZE;
-		int y = (idx / WIDTH) * SIZE;
-		targetFilm.add( idx, x, y, x+width, y+height);
+	public static float weaponAngle( int sprite ) {
+		return Misc.or( angles.get( sprite ), 45f );
 	}
 
 	public static String texture( int sprite ) {
@@ -79,6 +67,27 @@ public class ItemSpriteSheet {
 			return film_TCPD;
 		}
 		return film;
+	}
+
+	private static int xy(int x, int y){
+		return xy(0, x, y);
+	}
+
+	private static int xy(int offset, int x, int y){
+		x -= 1; y -= 1;
+		return x + WIDTH*y + offset;
+	}
+
+	private static void assignItemRect( int item, int width, int height ){
+		int idx = frame(item);
+		int x = (idx % WIDTH) * SIZE;
+		int y = (idx / WIDTH) * SIZE;
+		film(item).add( idx, x, y, x+width, y+height);
+	}
+
+	private static void assignItemRect( int item, int width, int height, float angle ){
+		assignItemRect( item, width, height );
+		angles.put( item, angle );
 	}
 
 	private static final int PLACEHOLDERS   =                               xy(1, 1);   //18 slots
@@ -262,7 +271,7 @@ public class ItemSpriteSheet {
 	static{
 		assignItemRect(WORN_SHORTSWORD, 13, 13);
 		assignItemRect(CUDGEL,          15, 15);
-		assignItemRect(GLOVES,          12, 16);
+		assignItemRect(GLOVES,          12, 16, 0);
 		assignItemRect(RAPIER,          13, 14);
 		assignItemRect(DAGGER,          12, 13);
 		assignItemRect(MAGES_STAFF,     15, 16);
@@ -295,7 +304,7 @@ public class ItemSpriteSheet {
 		assignItemRect(SWORD,           14, 14);
 		assignItemRect(MACE,            15, 15);
 		assignItemRect(SCIMITAR,        13, 16);
-		assignItemRect(ROUND_SHIELD,    16, 16);
+		assignItemRect(ROUND_SHIELD,    16, 16, 0);
 		assignItemRect(SAI,             16, 16);
 		assignItemRect(WHIP,            14, 14);
 	}
@@ -331,8 +340,8 @@ public class ItemSpriteSheet {
 		assignItemRect(WAR_HAMMER,  16, 16);
 		assignItemRect(GLAIVE,      16, 16);
 		assignItemRect(GREATAXE,    12, 16);
-		assignItemRect(GREATSHIELD, 12, 16);
-		assignItemRect(GAUNTLETS,   13, 15);
+		assignItemRect(GREATSHIELD, 12, 16, 0);
+		assignItemRect(GAUNTLETS,   13, 15, 0);
 		assignItemRect(WAR_SCYTHE,  14, 15);
 	}
 
@@ -853,19 +862,31 @@ public class ItemSpriteSheet {
 		assignItemRect(HALLS_PAGE,  10, 11);
 	}
 
-	// TCPD (T2.4)
-	private static final int WANDS_TCPD                 =                   xy(TCPD, 1, 4); //16 slots
-	public static final int WAND_MAGIC_MISSILE_TCPD     = WANDS_TCPD+0;
-	public static final int WAND_FLUID                  = WANDS_TCPD+1;
-	public static final int WAND_CIRCULAR               = WANDS_TCPD+2;
-	public static final int WAND_THERMAL                = WANDS_TCPD+3;
-	public static final int WAND_DISINTEGRATION_TCPD    = WANDS_TCPD+4;
+	// TCPD (T2.3/T2.4)
+	private static final int PLACEHOLDERS_TCPD =                            xy(TCPD, 1, 1);  //16 slots
+
+	private static final int MISC_TCPD      =                               xy(TCPD, 1, 2);  //16 slots
+	public static final int POKER_TOKEN     = MISC_TCPD+0;
+	public static final int SCROLL_UNKNOWN  = MISC_TCPD+1;
+	public static final int EXOTIC_UNKNOWN  = MISC_TCPD+2;
 	static {
-		assignItemRect(WAND_MAGIC_MISSILE_TCPD,  14, 13);
-		assignItemRect(WAND_FLUID,               15, 15);
-		assignItemRect(WAND_CIRCULAR,            15, 13);
-		assignItemRect(WAND_THERMAL,             14, 14);
-		assignItemRect(WAND_DISINTEGRATION_TCPD, 15, 16);
+		assignItemRect( POKER_TOKEN,    15, 13 );
+		assignItemRect( SCROLL_UNKNOWN, 15, 14 );
+		assignItemRect( EXOTIC_UNKNOWN, 15, 14 );
+	}
+
+	private static final int WANDS_TCPD     =                               xy(TCPD, 1, 4);  //16 slots
+	public static final int WAND_MAGIC_MISSILE_TCPD  = WANDS_TCPD+0;
+	public static final int WAND_FLUID               = WANDS_TCPD+1;
+	public static final int WAND_CIRCULAR            = WANDS_TCPD+2;
+	public static final int WAND_THERMAL             = WANDS_TCPD+3;
+	public static final int WAND_DISINTEGRATION_TCPD = WANDS_TCPD+4;
+	static {
+		assignItemRect( WAND_MAGIC_MISSILE_TCPD,  14, 13 );
+		assignItemRect( WAND_FLUID,               15, 15 );
+		assignItemRect( WAND_CIRCULAR,            15, 13 );
+		assignItemRect( WAND_THERMAL,             14, 14 );
+		assignItemRect( WAND_DISINTEGRATION_TCPD, 15, 16 );
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

@@ -26,7 +26,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
@@ -38,6 +37,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.DocumentPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfWealth;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
@@ -45,12 +46,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Currency;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.function.Predicate;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,12 +66,23 @@ public class Heap implements Bundlable {
 	public enum Type {
 		HEAP,
 		FOR_SALE,
-		CHEST,
-		LOCKED_CHEST,
-		CRYSTAL_CHEST,
-		TOMB,
-		SKELETON,
-		REMAINS
+		CHEST( true ),
+		LOCKED_CHEST( true ),
+		CRYSTAL_CHEST( true ),
+		TOMB( true ),
+		SKELETON( true ),
+		REMAINS( true );
+
+		// TCPD (T2.3): heaps that must be opened (not simply picked up)
+		public final boolean needUnlock;
+
+		Type() {
+			needUnlock = false;
+		}
+
+		Type( boolean needUnlock ) {
+			this.needUnlock = needUnlock;
+		}
 	}
 	public Type type = Type.HEAP;
 	
@@ -78,6 +93,9 @@ public class Heap implements Bundlable {
 	public boolean haunted = false;
 	public boolean autoExplored = false; //used to determine if this heap should count for exploration bonus
 	public boolean hidden = false; //sets alpha to 15%
+	// TCPD (T2.3): a heap that has been paid for / is priced in a specific currency
+	public boolean paid = false;
+	public Currency currency = Currency.GOLD;
 	
 	public LinkedList<Item> items = new LinkedList<>();
 	
@@ -106,6 +124,7 @@ public class Heap implements Bundlable {
 		}
 
 		type = Type.HEAP;
+		if (paid) type = Type.FOR_SALE; // TCPD (T2.3)
 		ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(hero, 1);
 		if (bonus != null && !bonus.isEmpty()) {
 			items.addAll(0, bonus);
@@ -126,6 +145,22 @@ public class Heap implements Bundlable {
 		return this;
 	}
 	
+	// TCPD (T2.3)
+	public boolean canUnlock() {
+		if (type == Type.LOCKED_CHEST)
+			return Notes.keyCount( new GoldenKey( Dungeon.depth ) ) > 0;
+		if (type == Type.CRYSTAL_CHEST)
+			return Notes.keyCount( new CrystalKey( Dungeon.depth ) ) > 0;
+		return true;
+	}
+
+	public Item get( Predicate<Item> filter ) {
+		for (Item item : items) {
+			if (filter.test( item )) return item;
+		}
+		return null;
+	}
+
 	public int size() {
 		return items.size();
 	}
@@ -373,7 +408,7 @@ public class Heap implements Bundlable {
 			case FOR_SALE:
 				Item i = peek();
 				if (size() == 1) {
-					return Messages.get(this, "for_sale", Shopkeeper.sellPrice(i), i.title());
+					return currency.forSaleText(i); // TCPD (T2.3)
 				} else {
 					return i.title();
 				}
@@ -418,6 +453,15 @@ public class Heap implements Bundlable {
 		}
 	}
 
+	// TCPD (T2.3)
+	public void copyTo( Heap h ) {
+		h.items = new LinkedList<>( items );
+		h.type = type;
+		h.paid = paid;
+		h.currency = currency;
+		h.haunted = haunted;
+	}
+
 	private static final String POS		= "pos";
 	private static final String SEEN	= "seen";
 	private static final String TYPE	= "type";
@@ -425,6 +469,9 @@ public class Heap implements Bundlable {
 	private static final String HAUNTED	= "haunted";
 	private static final String AUTO_EXPLORED	= "auto_explored";
 	private static final String HIDDEN	= "hidden";
+	// TCPD (T2.3)
+	private static final String PAID	= "paid";
+	private static final String CURRENCY= "currency";
 	
 	@SuppressWarnings("unchecked")
 	@Override
@@ -451,6 +498,9 @@ public class Heap implements Bundlable {
 		haunted = bundle.getBoolean( HAUNTED );
 		autoExplored = bundle.getBoolean( AUTO_EXPLORED );
 		hidden = bundle.getBoolean( HIDDEN );
+		// TCPD (T2.3)
+		paid = bundle.getBoolean( PAID );
+		currency = bundle.contains( CURRENCY ) ? bundle.getEnum( CURRENCY, Currency.class ) : Currency.GOLD;
 	}
 
 	@Override
@@ -462,6 +512,9 @@ public class Heap implements Bundlable {
 		bundle.put( HAUNTED, haunted );
 		bundle.put( AUTO_EXPLORED, autoExplored );
 		bundle.put( HIDDEN, hidden );
+		// TCPD (T2.3)
+		bundle.put( PAID, paid );
+		bundle.put( CURRENCY, currency );
 	}
 	
 }

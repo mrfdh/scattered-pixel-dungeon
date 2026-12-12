@@ -82,6 +82,10 @@ public class HeroAction {
 		}
 	}
 	
+	// TCPD (T2.3): an action that does nothing (the hero acts through some other means)
+	public static class Nothing extends HeroAction {
+	}
+
 	public static class Attack extends HeroAction {
 		public Char target;
 		public Attack( Char target ) {

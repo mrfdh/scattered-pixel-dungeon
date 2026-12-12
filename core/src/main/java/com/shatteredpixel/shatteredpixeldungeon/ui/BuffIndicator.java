@@ -136,6 +136,11 @@ public class BuffIndicator extends Component {
 	public static final int MANY_POWER  = 83;
 	public static final int SEAL_SHIELD = 84;
 	public static final int THROWN_WEP  = 85;
+	// TCPD (T2.3)
+	public static final int COUNTDOWN1  = 86;
+	public static final int COUNTDOWN2  = 87;
+	public static final int INTOXICATION= 88;
+	public static final int THERMOMETER = 89;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

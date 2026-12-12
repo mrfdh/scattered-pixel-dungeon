@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
@@ -176,6 +177,7 @@ public class WndBag extends WndTabbed {
 	protected void placeTitle( Bag bag, int width ){
 
 		float titleWidth;
+		float left; // TCPD (T2.3): left edge of the currency display
 		if (Dungeon.energy == 0) {
 			ItemSprite gold = new ItemSprite(ItemSpriteSheet.GOLD, null);
 			gold.x = width - gold.width();
@@ -192,6 +194,7 @@ public class WndBag extends WndTabbed {
 			add(amt);
 
 			titleWidth = amt.x;
+			left = amt.x;
 		} else {
 
 			Image gold = Icons.get(Icons.COIN_SML);
@@ -209,6 +212,7 @@ public class WndBag extends WndTabbed {
 			add(amt);
 
 			titleWidth = amt.x;
+			left = amt.x;
 
 			Image energy = Icons.get(Icons.ENERGY_SML);
 			energy.x = width - energy.width();
@@ -221,6 +225,26 @@ public class WndBag extends WndTabbed {
 			amt.measure();
 			amt.x = width - energy.width() - amt.width() - 1;
 			amt.y = energy.y;
+			PixelScene.align(amt);
+			add(amt);
+
+			titleWidth = Math.min(titleWidth, amt.x);
+			left = Math.min(left, amt.x);
+		}
+
+		// TCPD (T2.3): blackjack tokens
+		if (Challenges.BLACKJACK.enabled()) {
+			ItemSprite token = new ItemSprite(ItemSpriteSheet.POKER_TOKEN, null);
+			token.x = left - token.width() - 3;
+			token.y = (TITLE_HEIGHT - token.height()) / 2f - 1;
+			PixelScene.align(token);
+			add(token);
+
+			BitmapText amt = new BitmapText(Integer.toString(Dungeon.tokens), PixelScene.pixelFont);
+			amt.hardlight(TITLE_COLOR);
+			amt.measure();
+			amt.x = token.x - amt.width() - 2;
+			amt.y = (TITLE_HEIGHT - amt.baseLine()) / 2f - 1;
 			PixelScene.align(amt);
 			add(amt);
 

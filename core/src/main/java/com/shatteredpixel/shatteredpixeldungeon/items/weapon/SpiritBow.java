@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSharpshooting;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.challenged.Erratic;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Blindweed;
@@ -254,7 +255,8 @@ public class SpiritBow extends Weapon {
 					return 2f;
 			}
 		} else{
-			return super.baseDelay(owner);
+			// TCPD (T2.3)
+			return super.baseDelay(owner) * Erratic.missileDelayMultiplier(owner, knockArrow());
 		}
 	}
 

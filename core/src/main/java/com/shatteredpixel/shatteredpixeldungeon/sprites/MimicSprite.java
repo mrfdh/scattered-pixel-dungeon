@@ -108,6 +108,12 @@ public class MimicSprite extends MobSprite {
 		super.showSleep();
 	}
 
+	//TCPD (T2.3): do not skip the hiding animation in fast mode
+	@Override
+	protected boolean canSkipAnimation(Animation anim) {
+		return super.canSkipAnimation(anim) && anim != hiding;
+	}
+
 	public static class Golden extends MimicSprite{
 		@Override
 		protected int texOffset() {

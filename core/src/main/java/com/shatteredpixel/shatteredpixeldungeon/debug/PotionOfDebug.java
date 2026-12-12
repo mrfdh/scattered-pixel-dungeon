@@ -44,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Currency;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTextInput;
@@ -212,8 +213,7 @@ public class PotionOfDebug extends Potion {
 	}
 
 	private void askWeaponEnchant( Weapon weapon, Consumer<Item> next ) {
-		// TODO(tcpd-port T2.3): add "Better curses" category once challenged weapon curses are ported.
-		GameScene.show( new WndBetterOptions( "Choose enchant", "Pick category", "Normal", "Curses", "None" ) {
+		GameScene.show( new WndBetterOptions( "Choose enchant", "Pick category", "Normal", "Curses", "Better curses", "None" ) {
 			@Override
 			protected void onSelect( int index ) {
 				Class<?>[] enchants;
@@ -221,6 +221,8 @@ public class PotionOfDebug extends Potion {
 					enchants = allWeaponEnchants();
 				} else if ( index == 1 ) {
 					enchants = Weapon.Enchantment.curses;
+				} else if ( index == 2 ) {
+					enchants = Weapon.Enchantment.betterCurses;
 				} else {
 					next.accept( weapon );
 					return;
@@ -333,15 +335,22 @@ public class PotionOfDebug extends Potion {
 
 		@SuppressWarnings("unchecked")
 		public ItemsCategory( Generator.Category category ) {
-			// TODO(tcpd-port T2.3): include mod Currency items (e.g. PokerToken) under GOLD/currency once Currency is ported.
 			ArrayList<ItemClass> list = new ArrayList<>();
-			for (Class<?> cls : category.classes) {
-				if ( cls != null && Item.class.isAssignableFrom( cls ) ) {
-					list.add( new ItemClass( (Class<? extends Item>) cls ) );
+			if ( category == Generator.Category.GOLD ) {
+				// TCPD (T2.3): all currencies (gold, blackjack tokens, energy)
+				for (Currency currency : Currency.values()) {
+					list.add( new ItemClass( currency.item() ) );
 				}
+				name = "currency";
+			} else {
+				for (Class<?> cls : category.classes) {
+					if ( cls != null && Item.class.isAssignableFrom( cls ) ) {
+						list.add( new ItemClass( (Class<? extends Item>) cls ) );
+					}
+				}
+				name = category.name().toLowerCase( Locale.ROOT );
 			}
 			items = list.toArray( new ItemClass[0] );
-			name = category.name().toLowerCase( Locale.ROOT );
 		}
 
 		public ItemsCategory( ItemClass[] items, String name ) {

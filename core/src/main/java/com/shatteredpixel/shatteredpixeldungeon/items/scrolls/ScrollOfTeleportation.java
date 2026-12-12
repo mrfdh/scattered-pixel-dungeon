@@ -289,6 +289,16 @@ public class ScrollOfTeleportation extends Scroll {
 
 	}
 
+	// TCPD (T2.3)
+	public static void swap( Char ch, Char other ) {
+		//raw position shuffling so that the characters are never on the same cell during occupyCell() etc
+		int oldPos = ch.pos;
+		ch.pos = other.pos;
+		other.pos = oldPos;
+		appear( ch, ch.pos );
+		appear( other, other.pos );
+	}
+
 	public static void appear( Char ch, int pos ) {
 
 		ch.sprite.interruptMotion();
