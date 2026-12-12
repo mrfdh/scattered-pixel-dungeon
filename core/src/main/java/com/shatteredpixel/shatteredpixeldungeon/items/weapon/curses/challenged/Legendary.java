@@ -35,6 +35,7 @@ public class Legendary extends BuffEnchantment {
 
 		int penalty = -2;
 		int equipped = 0;
+		if ( hero.belongings.weapon() != null && hero.belongings.secondWep() != null ) equipped++;
 		if ( hero.belongings.armor() != null ) equipped++;
 		if ( hero.belongings.artifact() != null ) equipped++;
 		if ( hero.belongings.misc() != null ) equipped++;
