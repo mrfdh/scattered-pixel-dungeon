@@ -1,6 +1,6 @@
 # Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
 
-Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) profiled 2026-12-12: full `pos()` refactor **not ported** for now (see §1a). Phase 3 Wave A (T3.A–T3.C), Wave B (T3.D, T3.E) and Phase 4 (T4.1, T4.2) merged 2026-12-12 (compile-checked only; see `dropped.md` "Wave B integration" for leftovers). T3.F sweep merged 2026-12-12: all 104 challenges ticked (compile-checked only, not play-tested). CHAOS_WIZARD on Duelist/Cleric decided 2026-12-12: keep as is (`dropped.md` T3.F). Phase 5 (T5.1) started 2026-12-12.
+Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) profiled 2026-12-12: full `pos()` refactor **not ported** for now (see §1a). Phase 3 Wave A (T3.A–T3.C), Wave B (T3.D, T3.E) and Phase 4 (T4.1, T4.2) merged 2026-12-12 (compile-checked only; see `dropped.md` "Wave B integration" for leftovers). T3.F sweep merged 2026-12-12: all 104 challenges ticked (compile-checked only, not play-tested). CHAOS_WIZARD on Duelist/Cleric decided 2026-12-12: keep as is (`dropped.md` T3.F). Phase 5 done 2026-12-13: T5.1 audit (`audit/T5.1-summary.md`, user decisions recorded there) and fix tasks T5.2a–T5.2i merged (compile-checked only, not play-tested; see `dropped.md` T5.2x sections). Next: Phase 6 (QA).
 
 ## 1. Facts this plan is built on
 
@@ -222,6 +222,7 @@ Any challenges left over in `inventory.md` after both waves go to a sweep task, 
   - New level feelings.
 
   Output: a list of gaps, then fix them in small follow-up tasks.
+- **Done 2026-12-13:** audit in `audit/T5.1a.md`, `T5.1b.md`, `T5.1c.md`, merged plan in `audit/T5.1-summary.md`. Fixes T5.2a–T5.2i merged in two waves. Known leftovers: Feint after-image and Regrowth lotus reject the AGNOSIA disguise (allies, harmless); Trinity's emulated items are not cursed under CURSED; Monk energy and weapon charge caps still reveal hero level under ANALGESIA.
 
 ### Phase 6 — QA and release (serial)
 - **T6.1 Smoke matrix.** Run the desktop debug build and play scripted checks with the debug items, in four configurations:
