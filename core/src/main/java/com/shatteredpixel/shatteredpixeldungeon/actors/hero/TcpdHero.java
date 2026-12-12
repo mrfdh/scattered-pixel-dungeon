@@ -124,12 +124,16 @@ public class TcpdHero {
 	/**
 	 * LEGION: the level is sealed for a while after each wave. Falling into a pit still works.
 	 * EXTERMINATION: the regular exit is sealed. Falling is handled by InterlevelScene.
+	 * Quest branches can always be entered and left. Some of them change the run before the
+	 * transition happens, so anything which blocks one must be checked before that.
 	 *
 	 * @return true if the hero can't use this transition at the moment, after telling the player
 	 */
 	public static boolean transitionSealed( Hero hero, LevelTransition transition ) {
-		//leaving the dungeon is never blocked
-		if (transition.type == LevelTransition.Type.SURFACE) return false;
+		//leaving the dungeon is never blocked, neither are the ways in and out of quest branches
+		if (transition.type == LevelTransition.Type.SURFACE
+				|| transition.type == LevelTransition.Type.BRANCH_ENTRANCE
+				|| transition.type == LevelTransition.Type.BRANCH_EXIT) return false;
 
 		//EXTERMINATION: no going further down until the floor's targets are dead
 		if (transition.type == LevelTransition.Type.REGULAR_EXIT) {
