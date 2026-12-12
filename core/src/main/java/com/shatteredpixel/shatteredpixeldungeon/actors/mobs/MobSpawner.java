@@ -342,6 +342,12 @@ public class MobSpawner extends Actor {
 		return base * RatSkull.exoticChanceMultiplier();
 	}
 
+	//MUTAGEN / EVOLUTION: whether a rare variant's guaranteed bonus drop is withheld
+	public static boolean suppressRareDrop(){
+		float mult = Challenges.rareLootChanceMultiplier();
+		return mult < 1 && Random.Float() >= mult;
+	}
+
 	//switches out regular mobs for their alt versions when appropriate
 	private static void swapMobAlts(ArrayList<Class<?extends Mob>> rotation) {
 		float altChance = rareAltChance();

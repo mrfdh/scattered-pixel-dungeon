@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -561,6 +562,12 @@ public abstract class Elemental extends Mob {
 			
 			loot = ScrollOfTransmutation.class;
 			lootChance = 1f;
+		}
+
+		@Override
+		public float lootChance() {
+			//MUTAGEN / EVOLUTION: rare variants are common, so their drops aren't
+			return super.lootChance() * Challenges.rareLootChanceMultiplier();
 		}
 		
 		@Override

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -40,6 +41,12 @@ public class Albino extends Rat {
 		lootChance = 1f;
 	}
 	
+	@Override
+	public float lootChance() {
+		//MUTAGEN / EVOLUTION: rare variants are common, so their drops aren't
+		return super.lootChance() * Challenges.rareLootChanceMultiplier();
+	}
+
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
