@@ -648,7 +648,7 @@ public abstract class Char extends Actor {
 		if (attacker.buff(  Hex.class) != null) acuRoll *= 0.8f;
 		if (attacker.buff( Daze.class) != null) acuRoll *= 0.5f;
 		for (ChampionEnemy buff : attacker.buffs(ChampionEnemy.class)){
-			acuRoll *= buff.evasionAndAccuracyFactor();
+			acuRoll *= buff.accuracyFactor();
 		}
 		acuRoll *= AscensionChallenge.statModifier(attacker);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
@@ -664,7 +664,7 @@ public abstract class Char extends Actor {
 		if (defender.buff(  Hex.class) != null) defRoll *= 0.8f;
 		if (defender.buff( Daze.class) != null) defRoll *= 0.5f;
 		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
-			defRoll *= buff.evasionAndAccuracyFactor();
+			defRoll *= buff.evasionFactor();
 		}
 		defRoll *= AscensionChallenge.statModifier(defender);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
@@ -778,6 +778,10 @@ public abstract class Char extends Actor {
 		speed *= Swiftness.speedBoost(this, glyphLevel(Swiftness.class));
 		speed *= Flow.speedBoost(this, glyphLevel(Flow.class));
 		speed *= Bulk.speedBoost(this, glyphLevel(Bulk.class));
+
+		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
+			speed *= buff.speedFactor();
+		}
 
 		return speed;
 	}
@@ -939,6 +943,11 @@ public abstract class Char extends Actor {
 		// most important vs. giant champions in the earlygame
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			dmg = (int) Math.ceil(dmg * buff.damageTakenFactor());
+		}
+		if (dmg > 0) {
+			for (ChampionEnemy buff : buffs(ChampionEnemy.class).toArray(new ChampionEnemy[0])){
+				buff.onDamageProc(dmg, src);
+			}
 		}
 		
 		//TODO improve this when I have proper damage source logic
@@ -1124,6 +1133,9 @@ public abstract class Char extends Actor {
 		if (buff(DeathMark.DeathMarkTracker.class) != null){
 			buff(DeathMark.DeathMarkTracker.class).detachOnDeath();
 		}
+		for (ChampionEnemy buff : buffs(ChampionEnemy.class).toArray(new ChampionEnemy[0])){
+			buff.onDeathProc(src, false);
+		}
 		destroy();
 		if (src != Chasm.class) {
 			sprite.die();
@@ -1175,6 +1187,13 @@ public abstract class Char extends Actor {
 		}
 		if (buff( Speed.class ) != null) {
 			timeScale *= 2.0f;
+		}
+		//TODO(tcpd-port T3.C): replace with TimescaleBuff loop once T2.3/T3.C ports TimescaleBuff
+		if (buff( ChampionEnemy.Timebending.Acceleration.class ) != null) {
+			timeScale *= 1.25f;
+		}
+		if (buff( ChampionEnemy.Timebending.Sluggish.class ) != null) {
+			timeScale *= 0.75f;
 		}
 		
 		super.spend( time / timeScale );
@@ -1403,9 +1422,8 @@ public abstract class Char extends Actor {
 
 	public HashSet<Property> properties() {
 		HashSet<Property> props = new HashSet<>(properties);
-		//TODO any more of these and we should make it a property of the buff, like with resistances/immunities
-		if (buff(ChampionEnemy.Giant.class) != null) {
-			props.add(Property.LARGE);
+		for (ChampionEnemy buff : buffs(ChampionEnemy.class)) {
+			buff.modifyProperties(props);
 		}
 		return props;
 	}

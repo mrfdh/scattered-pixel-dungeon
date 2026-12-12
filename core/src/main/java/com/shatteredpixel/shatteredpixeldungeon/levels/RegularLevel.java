@@ -217,6 +217,13 @@ public abstract class RegularLevel extends Level {
 		return mobs;
 	}
 	
+	private ArrayList<Mob> spawningMobs;
+
+	@Override
+	protected java.util.Collection<Mob> championExistingMobs() {
+		return spawningMobs != null ? spawningMobs : super.championExistingMobs();
+	}
+
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
@@ -253,10 +260,15 @@ public abstract class RegularLevel extends Level {
 		PathFinder.buildDistanceMap(entrance(), entranceWalkable, 8);
 
 		ArrayList<Mob> spawning = new ArrayList<>();
-		while (spawning.size() < mobsToSpawn){
-			Mob mob = createMob();
-			rollForChampion(mob);
-			spawning.add(mob);
+		spawningMobs = spawning;
+		try {
+			while (spawning.size() < mobsToSpawn){
+				Mob mob = createMob();
+				rollForChampion(mob);
+				spawning.add(mob);
+			}
+		} finally {
+			spawningMobs = null;
 		}
 
 		while (!spawning.isEmpty()) {
