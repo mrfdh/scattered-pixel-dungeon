@@ -143,6 +143,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfPrismaticLight
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
+// TCPD (T2.4)
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.BasisWand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.CircularTriWand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.FluidTriWand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.ThermalTriWand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.tcpd.TriWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.AssassinsBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BattleAxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow;
@@ -249,7 +255,9 @@ public class Generator {
 		SCROLL	( 8, 8, Scroll.class ),
 		STONE   ( 1, 1, Runestone.class),
 		
-		GOLD	( 10, 10,   Gold.class );
+		GOLD	( 10, 10,   Gold.class ),
+		// TCPD (T2.4)
+		TRI_WAND( 0, 0, TriWand.class );
 		
 		public Class<?>[] classes;
 
@@ -407,8 +415,12 @@ public class Generator {
 					WandOfWarding.class,
 					WandOfTransfusion.class,
 					WandOfCorruption.class,
-					WandOfRegrowth.class };
-			WAND.defaultProbs = new float[]{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };
+					WandOfRegrowth.class,
+					// TCPD (T2.4)
+					BasisWand.class };
+			// TODO(tcpd-port T3.A): when Challenges.MOONSHINE_WANDS.enabled() is wired into Generator/Wandmaker,
+			// boost BasisWand weight in WAND (e.g. 39 -> 50% of deck, matching TCPD's 44/88) on reset.
+			WAND.defaultProbs = new float[]{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0 };
 			WAND.probs = WAND.defaultProbs.clone();
 			
 			//see generator.randomWeapon
@@ -598,6 +610,15 @@ public class Generator {
 			};
 			TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 			TRINKET.probs = TRINKET.defaultProbs.clone();
+
+			// TCPD (T2.4)
+			TRI_WAND.classes = new Class<?>[]{
+					CircularTriWand.class,
+					FluidTriWand.class,
+					ThermalTriWand.class
+			};
+			TRI_WAND.defaultProbs = new float[]{ 1, 1, 1 };
+			TRI_WAND.probs = TRI_WAND.defaultProbs.clone();
 
 			for (Category cat : Category.values()){
 				if (cat.defaultProbs2 != null){

@@ -35,15 +35,50 @@ public class ItemSpriteSheet {
 
 	public static TextureFilm film = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
 
+	// TCPD (T2.4)
+	public static TextureFilm film_TCPD = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
+	public static final int TCPD = xy(1, 33);
+
 	private static int xy(int x, int y){
+		return xy(0, x, y);
+	}
+
+	private static int xy(int offset, int x, int y){
 		x -= 1; y -= 1;
-		return x + WIDTH*y;
+		return x + WIDTH*y + offset;
 	}
 
 	private static void assignItemRect( int item, int width, int height ){
-		int x = (item % WIDTH) * SIZE;
-		int y = (item / WIDTH) * SIZE;
-		film.add( item, x, y, x+width, y+height);
+		TextureFilm targetFilm = film;
+		int idx = item;
+		if (item >= TCPD) {
+			targetFilm = film_TCPD;
+			idx = item - TCPD;
+		}
+		int x = (idx % WIDTH) * SIZE;
+		int y = (idx / WIDTH) * SIZE;
+		targetFilm.add( idx, x, y, x+width, y+height);
+	}
+
+	public static String texture( int sprite ) {
+		if ( sprite >= TCPD ) {
+			return Assets.Sprites.ITEMS_TCPD;
+		}
+		return Assets.Sprites.ITEMS;
+	}
+
+	public static int frame( int sprite ) {
+		if ( sprite >= TCPD ) {
+			return sprite - TCPD;
+		}
+		return sprite;
+	}
+
+	public static TextureFilm film( int sprite ) {
+		if ( sprite >= TCPD ) {
+			return film_TCPD;
+		}
+		return film;
 	}
 
 	private static final int PLACEHOLDERS   =                               xy(1, 1);   //18 slots
@@ -816,6 +851,21 @@ public class ItemSpriteSheet {
 		assignItemRect(CAVES_PAGE,  10, 11);
 		assignItemRect(CITY_PAGE,   10, 11);
 		assignItemRect(HALLS_PAGE,  10, 11);
+	}
+
+	// TCPD (T2.4)
+	private static final int WANDS_TCPD                 =                   xy(TCPD, 1, 4); //16 slots
+	public static final int WAND_MAGIC_MISSILE_TCPD     = WANDS_TCPD+0;
+	public static final int WAND_FLUID                  = WANDS_TCPD+1;
+	public static final int WAND_CIRCULAR               = WANDS_TCPD+2;
+	public static final int WAND_THERMAL                = WANDS_TCPD+3;
+	public static final int WAND_DISINTEGRATION_TCPD    = WANDS_TCPD+4;
+	static {
+		assignItemRect(WAND_MAGIC_MISSILE_TCPD,  14, 13);
+		assignItemRect(WAND_FLUID,               15, 15);
+		assignItemRect(WAND_CIRCULAR,            15, 13);
+		assignItemRect(WAND_THERMAL,             14, 14);
+		assignItemRect(WAND_DISINTEGRATION_TCPD, 15, 16);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

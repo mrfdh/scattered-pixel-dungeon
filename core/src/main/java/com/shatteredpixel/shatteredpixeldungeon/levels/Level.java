@@ -603,6 +603,8 @@ public abstract class Level implements Bundlable {
 			return false;
 		}
 
+		if (transition.type == LevelTransition.Type.SURFACE) return LevelTransition.leaveToSurface(hero);
+
 		beforeTransition();
 		InterlevelScene.curTransition = transition;
 		if (transition.type == LevelTransition.Type.REGULAR_EXIT

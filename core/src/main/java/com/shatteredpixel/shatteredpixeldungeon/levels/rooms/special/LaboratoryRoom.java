@@ -87,7 +87,8 @@ public class LaboratoryRoom extends SpecialRoom {
 		Collection<String> allPages = Document.ALCHEMY_GUIDE.pageNames();
 		ArrayList<String> missingPages = new ArrayList<>();
 		for ( String page : allPages){
-			if (!Document.ALCHEMY_GUIDE.isPageFound(page)){
+			// TCPD (T2.4): respect Document.pageAvailable() for conditional pages
+			if (!Document.ALCHEMY_GUIDE.isPageFound(page) && Document.ALCHEMY_GUIDE.pageAvailable(page)){
 				missingPages.add(page);
 			}
 		}

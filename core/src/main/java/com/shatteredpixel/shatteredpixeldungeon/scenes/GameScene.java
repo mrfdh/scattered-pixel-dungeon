@@ -1208,6 +1208,12 @@ public class GameScene extends PixelScene {
 	public static void effectOverFog( Visual effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
+
+	// TCPD (T2.4)
+	@SuppressWarnings("unchecked")
+	public static <T extends Gizmo> T recycleOverFog( Class<T> c ) {
+		return scene != null ? (T) scene.overFogEffects.recycle( c ) : null;
+	}
 	
 	public static CheckedCell checkedCell( int pos, int source ){
 		if (scene != null) {

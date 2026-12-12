@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -36,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndDynastyStart;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
@@ -65,10 +67,13 @@ public class AmuletScene extends PixelScene {
 	@Override
 	public void create() {
 		super.create();
-		
+
+		Rankings.Dynasty dyn = Dungeon.modifiers.getDynasty();
+		boolean canExit = dyn == null || !dyn.surface;
+
 		RenderedTextBlock text = null;
 		if (!noText) {
-			text = renderTextBlock( Messages.get(this, "text"), 8 );
+			text = renderTextBlock( Messages.get(this, canExit ? "text" : "text_return"), 8 );
 			text.maxWidth( PixelScene.landscape() ? 2*WIDTH-4 : WIDTH);
 		}
 		
@@ -91,11 +96,11 @@ public class AmuletScene extends PixelScene {
 							AmuletScene.this.add(new Delayer(3f){
 								@Override
 								protected void onComplete() {
-									Game.switchScene( RankingsScene.class );
+									WndDynastyStart.showOrRankings( false );
 								}
 							});
 						} else {
-							Game.switchScene( RankingsScene.class );
+							WndDynastyStart.showOrRankings( false );
 						}
 					}
 				});
@@ -108,6 +113,7 @@ public class AmuletScene extends PixelScene {
 		btnExit.icon(new ItemSprite(ItemSpriteSheet.AMULET));
 		btnExit.setSize( WIDTH, BTN_HEIGHT );
 		add( btnExit );
+		btnExit.enable( canExit );
 		
 		btnStay = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "stay") ) {
 			@Override
@@ -158,7 +164,7 @@ public class AmuletScene extends PixelScene {
 	
 	@Override
 	protected void onBackPressed() {
-		if (btnExit.isActive()) {
+		if (btnStay.isActive()) {
 			InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
 			Game.switchScene(InterlevelScene.class);
 		}

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.DarkBlock;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
@@ -139,10 +140,24 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		listener = this;
 	}
 	
+	private boolean noFast = true;
+
+	public boolean fast() {
+		return !noFast && !(this instanceof HeroSprite) && SPDSettings.fastAnimations();
+	}
+
+	protected boolean canSkipAnimation(Animation anim) {
+		return anim != idle && anim != die;
+	}
+
 	@Override
 	public void play(Animation anim) {
 		//Shouldn't interrupt the dying animation
 		if (curAnim == null || curAnim != die) {
+			if (canSkipAnimation(anim) && fast()) {
+				onComplete(anim);
+				return;
+			}
 			super.play(anim);
 		}
 	}
@@ -150,6 +165,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	//intended to be used for placing a character in the game world
 	public void link( Char ch ) {
 		linkVisuals( ch );
+
+		noFast = ch.properties().contains(Char.Property.BOSS) || ch.properties().contains(Char.Property.MINIBOSS);
 		
 		this.ch = ch;
 		ch.sprite = this;
@@ -222,6 +239,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	
 	public void move( int from, int to ) {
 		turnTo( from , to );
+
+		if (fast() || parent == null) {
+			place( to );
+			if (ch != null) ch.onMotionComplete();
+			GameScene.sortMobSprites();
+			return;
+		}
 
 		play( run );
 		

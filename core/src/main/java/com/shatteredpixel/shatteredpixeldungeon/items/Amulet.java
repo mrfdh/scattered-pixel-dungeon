@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.debug.DebugTools;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AmuletScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -39,6 +40,8 @@ import java.util.ArrayList;
 public class Amulet extends Item {
 	
 	private static final String AC_END = "END";
+	// TCPD (T2.6)
+	private static final String AC_DESCEND = "DESCEND";
 	
 	{
 		image = ItemSpriteSheet.AMULET;
@@ -47,12 +50,25 @@ public class Amulet extends Item {
 	}
 	
 	@Override
+	public String defaultAction() {
+		// TCPD (T2.6)
+		if (DebugTools.isDebugAvailable()) {
+			return AC_DESCEND;
+		}
+		return super.defaultAction();
+	}
+
+	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if (hero.buff(AscensionChallenge.class) != null){
 			actions.clear();
 		} else {
 			actions.add(AC_END);
+		}
+		// TCPD (T2.6)
+		if (DebugTools.isDebugAvailable()) {
+			actions.add(AC_DESCEND);
 		}
 		return actions;
 	}
@@ -64,6 +80,9 @@ public class Amulet extends Item {
 
 		if (action.equals(AC_END)) {
 			showAmuletScene( false );
+		} else if (action.equals(AC_DESCEND) && DebugTools.isDebugAvailable()) {
+			// TCPD (T2.6)
+			DebugTools.descend();
 		}
 	}
 	

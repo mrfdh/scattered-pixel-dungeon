@@ -120,6 +120,19 @@ public abstract class ChampionEnemy extends Buff {
 		return sb.toString();
 	}
 
+	/**
+	 * Every champion title that can be attached to a mob (normal deck, elite deck, plus the off-deck Summoning),
+	 * used by the debug tools to look titles up by name.
+	 */
+	@SuppressWarnings("unchecked")
+	public static ArrayList<Class<? extends ChampionEnemy>> allTitles() {
+		ArrayList<Class<? extends ChampionEnemy>> all = new ArrayList<>();
+		for (Class<? extends ChampionEnemy> cl : new NormalChampionsDeck().values) all.add( cl );
+		for (Class<? extends ChampionEnemy> cl : new EliteChampionsDeck().values) all.add( cl );
+		all.add( Summoning.class );
+		return all;
+	}
+
 	public static boolean bannedFromKoth( Class<? extends Buff> cl ) {
 		return cl == Giant.class ||
 				cl == Stone.class ||

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
@@ -114,7 +115,7 @@ public class DM201 extends DM200 {
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
 
 			if (threatened && enemyInFOV){
-				if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
+				if (sprite != null && (sprite.visible || enemy.sprite.visible) && !(SPDSettings.fastAnimations() && enemy != Dungeon.hero && sprite.fast())) {
 					sprite.zap( enemy.pos );
 					return false;
 				} else {

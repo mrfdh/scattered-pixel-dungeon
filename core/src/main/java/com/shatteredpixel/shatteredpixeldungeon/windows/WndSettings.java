@@ -229,6 +229,7 @@ public class WndSettings extends WndTabbed {
 		OptionSlider optVisGrid;
 		OptionSlider optFollowIntensity;
 		OptionSlider optScreenShake;
+		CheckBox chkAnimations;
 
 		@Override
 		protected void createChildren() {
@@ -318,6 +319,16 @@ public class WndSettings extends WndTabbed {
 			optScreenShake.setSelectedValue(SPDSettings.screenShake());
 			add(optScreenShake);
 
+			chkAnimations = new CheckBox(Messages.get(this, "fast_animations")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.fastAnimations(checked());
+				}
+			};
+			chkAnimations.checked(SPDSettings.fastAnimations());
+			add(chkAnimations);
+
 		}
 
 		@Override
@@ -357,7 +368,9 @@ public class WndSettings extends WndTabbed {
 				optScreenShake.setRect(0, optFollowIntensity.bottom() + GAP, width, SLIDER_HEIGHT);
 			}
 
-			height = optScreenShake.bottom();
+			chkAnimations.setRect(0, optScreenShake.bottom() + GAP, width, BTN_HEIGHT);
+
+			height = chkAnimations.bottom();
 		}
 
 	}
@@ -809,6 +822,7 @@ public class WndSettings extends WndTabbed {
 				}
 			};
 			chkNews.checked(SPDSettings.news());
+			chkNews.enable(false);
 			add(chkNews);
 
 			if (Updates.supportsUpdates() && Updates.supportsUpdatePrompts()) {
