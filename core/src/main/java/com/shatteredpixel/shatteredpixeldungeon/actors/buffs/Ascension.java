@@ -32,6 +32,12 @@ import com.watabou.utils.Bundle;
 import java.util.Arrays;
 import java.util.HashSet;
 
+/**
+ * TCPD mob-resurrection buff for the {@link com.shatteredpixel.shatteredpixeldungeon.Challenges#REBIRTH}
+ * and {@link com.shatteredpixel.shatteredpixeldungeon.Challenges#ASCENSION} challenges (and the
+ * {@link ChampionEnemy.Restoring} elite champion). Distinct from upstream's amulet-ascent
+ * {@link AscensionChallenge} buff on the hero (D7).
+ */
 public class Ascension extends Buff {
 
 	public int level = 0;
@@ -45,7 +51,6 @@ public class Ascension extends Buff {
 			immunities.addAll(Arrays.asList(Corruption.class, StoneOfAggression.Aggression.class));
 		if (level >= 4) {
 			immunities.addAll(Arrays.asList(Grim.class, GrimTrap.class, ScrollOfRetribution.class, ScrollOfPsionicBlast.class));
-			immunities.addAll(new BlobImmunity().immunities());
 		}
 
 		return immunities;
@@ -58,6 +63,7 @@ public class Ascension extends Buff {
 		}
 
 		if (level >= 4) {
+			properties.add(Char.Property.BLOB_IMMUNE);
 			properties.add(Char.Property.FIERY);
 			properties.add(Char.Property.ICY);
 			properties.add(Char.Property.ACIDIC);
@@ -88,7 +94,7 @@ public class Ascension extends Buff {
 			Buff.affect(target, ForcedAscension.class, 2f);
 		}
 		if (level >= 6) {
-			Buff.affect(target, Barrier.class).setShield(target.HT / 32);
+			Buff.affect(target, Barrier.class).setShield(Math.max(1, target.HT / 32));
 		}
 		spend(TICK);
 		return true;

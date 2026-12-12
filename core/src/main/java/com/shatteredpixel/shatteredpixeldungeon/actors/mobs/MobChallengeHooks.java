@@ -48,8 +48,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RoomSeal;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SavingSlumber;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Stacking;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Tumblered;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Feint;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -59,8 +61,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.CursedWand;
 import com.shatteredpixel.shatteredpixeldungeon.killers.SharedPain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.ColorMath;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
 
 import java.util.HashSet;
@@ -257,7 +262,7 @@ public final class MobChallengeHooks {
 	}
 
 	/**
-	 * ARROWHEAD + fake-death buff procs + TUMBLER / SAVING_GRACE.
+	 * ARROWHEAD + fake-death buff procs + TUMBLER / SAVING_GRACE + REBIRTH / ASCENSION.
 	 * @return true if the mob survived death (caller should abort {@link Mob#die}).
 	 */
 	public static boolean onBeforeMobDie( Mob mob, Object cause ) {
@@ -318,14 +323,93 @@ public final class MobChallengeHooks {
 			}
 			return true;
 		}
+		if ( tryAscend( mob, cause ) ) {
+			return true;
+		}
 		return false;
 	}
 
 	/**
-	 * Whether a mob is eligible for Mirror of Rage (and later Ascension/Rebirth in T4.2).
+	 * REBIRTH / ASCENSION (and {@link Ascension.ForcedAscension}): chance for a dying mob
+	 * to resurrect with doubled HP and permanent buffs (up to 1x for REBIRTH, 6x for ASCENSION).
+	 * @return true if the mob ascended and survived death.
+	 */
+	public static boolean tryAscend( Mob mob, Object cause ) {
+		if ( cause == Chasm.class ) return false;
+		int maxAsc = Challenges.maxAscension( mob );
+		if ( maxAsc <= 0 ) return false;
+
+		Ascension existing = mob.buff( Ascension.class );
+		int currentLevel = existing == null ? 0 : existing.level;
+		if ( currentLevel >= maxAsc ) return false;
+
+		if ( !mob.canAscend() ) return false;
+
+		if ( Random.Float() < Challenges.ascendingChance( mob ) ) {
+			Ascension buff = existing != null ? existing : Buff.affect( mob, Ascension.class );
+			if ( buff == null ) return false;
+
+			buff.level++;
+			mob.HT *= 2;
+			mob.HP = mob.HT;
+
+			PotionOfHealing.cure( mob );
+			Buff.detachMany( mob, Paralysis.class, Corruption.class, Doom.class, Tumblered.class );
+			if ( buff.level == 5 ) {
+				Buff.affect( mob, Ascension.ForcedAscension.class, 2f );
+			}
+
+			float mult = 1f * buff.level / maxAsc;
+			int raysColor = ColorMath.interpolate( 0xFFFF66, 0xFF0000, mult );
+			if ( maxAsc == 1 ) raysColor = 0xFFFF66;
+
+			Sample.INSTANCE.play( Assets.Sounds.CHARGEUP, 2, 1f );
+			PixelScene.shake( 2 * mult, 2f * (1 + mult) );
+
+			if ( buff.level < 6 ) {
+				if ( mob.sprite != null ) {
+					new Flare( 8, 32 ).color( raysColor, true ).show( mob.sprite, 2f * (1 + mult) );
+				}
+				if ( Dungeon.level != null && mob.pos >= 0 && mob.pos < Dungeon.level.length() ) {
+					CellEmitter.get( mob.pos ).start( Speck.factory( Speck.LIGHT ), 0.2f, 3 );
+				}
+			} else {
+				if ( mob.sprite != null ) {
+					new Flare( 8, 64 ).color( 0xFF0000, false ).show( mob.sprite, 4f );
+				}
+				if ( Dungeon.level != null && mob.pos >= 0 && mob.pos < Dungeon.level.length() ) {
+					CellEmitter.get( mob.pos ).start( Speck.factory( Speck.RED_LIGHT ), 0.2f, 9 );
+				}
+				GLog.n( Messages.get( Mob.class, "immortality", mob.name() ) );
+			}
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * AGNOSIA / CRAB_RAVE / ASCENSION: format a mob's displayed name.
+	 */
+	public static String formatName( Mob mob, String baseName ) {
+		String name = baseName;
+		if ( Challenges.AGNOSIA.enabled() ) {
+			name = Challenges.CRAB_RAVE.enabled()
+					? Messages.get( Mob.class, "name_rave" )
+					: Messages.get( Mob.class, "name_unknown" );
+		}
+		Ascension asc = mob.buff( Ascension.class );
+		if ( asc != null && asc.level > 0 ) {
+			int lvl = (int) GameMath.gate( 1, asc.level, 6 );
+			return Messages.get( Mob.class, "ascended" + lvl, name );
+		}
+		return name;
+	}
+
+	/**
+	 * Whether a mob is eligible for Mirror of Rage and Rebirth/Ascension.
 	 */
 	public static boolean canAscend( Mob mob ) {
-		if ( mob instanceof Mimic ) return false;
+		if ( mob instanceof Mimic || mob instanceof Feint.AfterImage ) return false;
 		if ( Char.hasProp( mob, Char.Property.BOSS )
 				|| Char.hasProp( mob, Char.Property.MINIBOSS )
 				|| Char.hasProp( mob, Char.Property.BOSS_MINION )
@@ -349,6 +433,12 @@ public final class MobChallengeHooks {
 					: Messages.get( Mob.class, "desc_unknown" );
 		} else {
 			baseDesc = mob.description();
+		}
+
+		Ascension asc = mob.buff( Ascension.class );
+		if ( asc != null && asc.level > 0 ) {
+			int lvl = (int) GameMath.gate( 1, asc.level, 6 );
+			baseDesc = Messages.get( Mob.class, "ascended" + lvl + "_desc", baseDesc );
 		}
 
 		StringBuilder desc = new StringBuilder( baseDesc );

@@ -25,7 +25,9 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ascension;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Extermination;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
@@ -502,7 +504,56 @@ public enum Challenges implements Hero.Doom {
 		return upstream;
 	}
 
-	//TODO(tcpd-port T4.2): ascendingChance( Mob ) and maxAscension( Mob ) (Ascension buff, ASCENSION/REBIRTH), see D7
+	/**
+	 * Probability that a dying mob resurrects via REBIRTH / ASCENSION (or {@link Ascension.ForcedAscension}).
+	 */
+	public static float ascendingChance( Mob m ) {
+		Ascension buff = m.buff( Ascension.class );
+		if ( buff != null ) {
+			if ( buff.level >= 2 && m.buff( Extermination.class ) != null ) return 0;
+		}
+		if ( m.buff( Ascension.ForcedAscension.class ) != null ) return 1;
+
+		float chance = .33f;
+
+		float _m = Math.max( m.maxLvl, Dungeon.scalingDepth() );
+		float h = Dungeon.hero != null ? Dungeon.hero.lvl : 1;
+		float a = buff == null ? 0 : buff.level;
+
+		if ( h > _m ) {
+			float o = Math.max( 0, 10 - _m );
+			float denom = 35 - o - _m;
+			if ( denom > 0 ) {
+				chance = .33f + ((1 - .33f) * ((h - _m + o) * 30 / denom)) / 30;
+			} else {
+				chance = 1f;
+			}
+		}
+
+		if ( Statistics.amuletObtained && chance < .66f ) {
+			chance = .66f;
+		}
+
+		if ( a > 0 ) {
+			if ( h <= _m ) chance *= 0.5 / Math.sqrt( a );
+			if ( h <= _m + 2 ) chance *= 0.75 / Math.sqrt( a );
+		}
+
+		return chance;
+	}
+
+	/**
+	 * Maximum {@link Ascension} tier a mob may reach (6 under ASCENSION or ForcedAscension, 1 under REBIRTH, 0 otherwise).
+	 */
+	public static int maxAscension( Mob m ) {
+		if ( ASCENSION.enabled() || m.buff( Ascension.ForcedAscension.class ) != null ) {
+			return 6;
+		} else if ( REBIRTH.enabled() ) {
+			return 1;
+		}
+		return 0;
+	}
+
 	//TODO(tcpd-port T3.E): checkExterminators( boolean ) (Extermination and Revealing buffs, EXTERMINATION)
 
 	/**
