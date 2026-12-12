@@ -328,6 +328,8 @@ public class SentryRoom extends SpecialRoom {
 
 		@Override
 		public boolean add( Buff buff ) {
+			//AGNOSIA needs its disguise buff, or the sentry is invisible
+			if (buff.challengeBuff) return super.add(buff);
 			return false;
 		}
 
