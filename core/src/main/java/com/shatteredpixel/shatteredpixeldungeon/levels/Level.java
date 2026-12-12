@@ -565,8 +565,12 @@ public abstract class Level implements Bundlable {
 		return Reflection.newInstance(mobsToSpawn.remove(0));
 	}
 
+	protected java.util.Collection<Mob> championExistingMobs(){
+		return mobs;
+	}
+
 	public void rollForChampion(Mob m){
-		ChampionEnemy.rollForChampion(m);
+		ChampionEnemy.rollForChampion(m, championExistingMobs());
 	}
 
 	abstract protected void createMobs();
@@ -1582,6 +1586,12 @@ public abstract class Level implements Bundlable {
 			for (RevealedArea a : c.buffs(RevealedArea.class)){
 				if (Dungeon.depth != a.depth || Dungeon.branch != a.branch) continue;
 				for (int i : PathFinder.NEIGHBOURS9) heroMindFov[a.pos+i] = true;
+			}
+
+			for (Mob mob : mobs) {
+				if (ChampionEnemy.isAlwaysVisible(mob) && !fieldOfView[mob.pos]) {
+					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[mob.pos + i] = true;
+				}
 			}
 
 			//set mind vision chars

@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -111,8 +112,8 @@ public class ScrollOfDebug extends Scroll {
 				"ITEM [_+_LEVEL] [_x_QUANTITY] [-f | --force] [METHOD [args]]",
 				"Creates and puts into your inventory the generated item." ),
 		SPAWN( Mob.class,
-				"MOB [here | _x_COUNT]",
-				"Summons the indicated mob on the floor (randomly, or at a chosen tile with 'here')." ),
+				"MOB [here | _x_COUNT | CHAMPION...]",
+				"Summons the indicated mob on the floor (randomly, or at a chosen tile with 'here'). Any number of champion titles (e.g. blazing, citadel) can be given to attach to the mobs." ),
 		SET( Trap.class,
 				"TRAP",
 				"Sets a trap at an indicated position." ),
@@ -354,13 +355,24 @@ public class ScrollOfDebug extends Scroll {
 		return true;
 	}
 
+	/** Looks up a champion title by its simple class name, e.g. "blazing" or "citadel". */
+	private static Class<? extends ChampionEnemy> championTitle( String name ) {
+		for (Class<? extends ChampionEnemy> cl : ChampionEnemy.allTitles()) {
+			if ( cl.getSimpleName().toLowerCase( Locale.ROOT ).equals( name ) ) return cl;
+		}
+		return null;
+	}
+
 	private boolean handleSpawn( Class cls, Mob firstMob, String[] input ) {
-		// TODO(tcpd-port T2.2): support champion title arguments once ChampionEnemy rewrite is ported.
 		boolean pickCell = false;
 		int count = 1;
+		ArrayList<Class<? extends ChampionEnemy>> titles = new ArrayList<>();
 		for (int i = 2; i < input.length; i++) {
 			String arg = input[i].toLowerCase( Locale.ROOT );
-			if ( arg.equals( "here" ) || arg.equals( "cell" ) ) {
+			Class<? extends ChampionEnemy> title = championTitle( arg );
+			if ( title != null ) {
+				titles.add( title );
+			} else if ( arg.equals( "here" ) || arg.equals( "cell" ) ) {
 				pickCell = true;
 			} else if ( arg.startsWith( "x" ) && arg.length() > 1 ) {
 				try {
@@ -381,6 +393,7 @@ public class ScrollOfDebug extends Scroll {
 						return;
 					}
 					firstMob.pos = cell;
+					for (Class<? extends ChampionEnemy> title : titles) Buff.append( firstMob, title );
 					GameScene.add( firstMob );
 					GLog.w( "Summoned %s.", firstMob.name() );
 				}
@@ -407,6 +420,7 @@ public class ScrollOfDebug extends Scroll {
 			}
 			mob.pos = Dungeon.level.randomRespawnCell( mob );
 			if ( mob.pos != -1 ) {
+				for (Class<? extends ChampionEnemy> title : titles) Buff.append( mob, title );
 				GameScene.add( mob );
 				spawned++;
 			}

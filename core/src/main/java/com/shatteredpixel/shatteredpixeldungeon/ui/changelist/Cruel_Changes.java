@@ -482,7 +482,7 @@ public class Cruel_Changes {
 		changeInfos.add(changes);
 
 		sp = new SwarmSprite();
-		//TODO(tcpd-port T2.2): restore sp.aura(Cruel_Changes.class, 0xFF0000, 1.0f, false) once keyed auras are ported
+		sp.aura(Cruel_Changes.class, 0xFF0000, 1.0f, false);
 		sp.hardlight(0xFF8888);
 		changes.addButton(new ChangeButton(sp, Messages.get(Challenges.class, "manifesting_myriads"), Messages.get(Challenges.class, "manifesting_myriads_desc")));
 

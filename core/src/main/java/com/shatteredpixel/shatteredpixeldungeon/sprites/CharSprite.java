@@ -64,6 +64,8 @@ import com.watabou.utils.SparseArray;
 
 import java.nio.Buffer;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip.Listener {
 	
@@ -115,7 +117,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected Emitter hearts;
 	// TCPD (T2.3)
 	protected Emitter exterminating;
-
+	
 	protected IceBlock iceBlock;
 	protected DarkBlock darkBlock;
 	protected GlowBlock glowBlock;
@@ -123,9 +125,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected ShieldHalo shield;
 	protected AlphaTweener invisible;
 	protected Flare aura;
-	// TCPD (T2.3)
+	// TCPD (T2.2): keyed per-class auras so multiple champion/invulnerability auras coexist
+	protected final LinkedHashMap<Class<?>, Flare> auras = new LinkedHashMap<>();
+	// TCPD (T2.3): keyed emitters and custom visuals for TCPD buffs
 	protected SparseArray<Emitter> tcpdEmitters = new SparseArray<>();
-	protected SparseArray<Flare> tcpdAuras = new SparseArray<>();
 	protected SparseArray<Visual> customVisuals = new SparseArray<>();
 	
 	protected EmoIcon emo;
@@ -414,11 +417,47 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	private int auraColor = 0;
 	private int auraRays = 0;
 
+	private static class AuraSpec {
+		final int color;
+		final int rays;
+		final float sizeMod;
+		final boolean light;
+
+		AuraSpec( int color, int rays, float sizeMod, boolean light ) {
+			this.color = color;
+			this.rays = rays;
+			this.sizeMod = sizeMod;
+			this.light = light;
+		}
+	}
+
+	private final LinkedHashMap<Class<?>, AuraSpec> auraAdditions = new LinkedHashMap<>();
+	private final HashSet<Class<?>> auraRemovals = new HashSet<>();
+
 	//Aura needs color and ray count data too
 	public void aura( int color, int nRays ){
 		add(State.AURA);
 		auraColor = color;
 		auraRays = nRays;
+	}
+
+	public void aura( Class<?> cl, int color ){
+		aura( cl, color, 5, 1f, true );
+	}
+
+	public void aura( Class<?> cl, int color, int nRays ){
+		aura( cl, color, nRays, 1f, true );
+	}
+
+	public void aura( Class<?> cl, int color, float sizeMod, boolean light ){
+		aura( cl, color, 5, sizeMod, light );
+	}
+
+	public void aura( Class<?> cl, int color, int nRays, float sizeMod, boolean light ){
+		synchronized (State.class) {
+			auraRemovals.remove( cl );
+			auraAdditions.put( cl, new AuraSpec( color, nRays, sizeMod, light ) );
+		}
 	}
 
 	protected synchronized void processStateAddition( State state ) {
@@ -527,32 +566,37 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		remove(State.AURA);
 	}
 
-	// TCPD (T2.3): keyed auras, emitters and custom visuals for TCPD buffs
-	public void aura( Class<?> cl, int color, float sizeMod, boolean light ) {
-		Flare f = tcpdAuras.get( cl.hashCode() );
-		if (f != null) {
-			f.killAndErase();
+	public void clearAura( Class<?> cl ){
+		synchronized (State.class) {
+			auraAdditions.remove( cl );
+			auraRemovals.add( cl );
 		}
+	}
+
+	private synchronized void processAuraAddition( Class<?> cl, AuraSpec spec ) {
+		Flare existing = auras.get( cl );
+		if (existing != null) existing.killAndErase();
 		float size = Math.max( width(), height() );
-		size = Math.max( size + 4, 16 ) * sizeMod;
-		f = new Flare( 5, size );
+		size = Math.max( size + 4, 16 ) * spec.sizeMod;
+		Flare f = new Flare( spec.rays, size );
 		f.angularSpeed = 90;
-		f.color( color, light );
+		f.color( spec.color, spec.light );
 		f.visible = visible;
+
 		if (parent != null) {
 			f.show( this, 0 );
 		}
-		tcpdAuras.put( cl.hashCode(), f );
+		auras.put( cl, f );
 	}
 
-	public void clearAura( Class<?> cl ) {
-		Flare f = tcpdAuras.get( cl.hashCode() );
-		if (f != null) {
-			f.killAndErase();
-			tcpdAuras.remove( cl.hashCode() );
+	private synchronized void processAuraRemoval( Class<?> cl ) {
+		Flare existing = auras.remove( cl );
+		if (existing != null) {
+			existing.killAndErase();
 		}
 	}
 
+	// TCPD (T2.3): keyed emitters and custom visuals for TCPD buffs
 	public Emitter emit( Class<?> cl ) {
 		Emitter e = tcpdEmitters.get( cl.hashCode() );
 		if (e != null) {
@@ -699,6 +743,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				processStateRemoval(s);
 			}
 			stateRemovals.clear();
+			if (!auraAdditions.isEmpty()) {
+				for (Map.Entry<Class<?>, AuraSpec> entry : auraAdditions.entrySet()) {
+					processAuraAddition( entry.getKey(), entry.getValue() );
+				}
+				auraAdditions.clear();
+			}
+			if (!auraRemovals.isEmpty()) {
+				for (Class<?> cl : auraRemovals) {
+					processAuraRemoval( cl );
+				}
+				auraRemovals.clear();
+			}
 		}
 
 		if (burning != null) {
@@ -736,18 +792,21 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			aura.visible = visible;
 			aura.point(center());
 		}
+		if (!auras.isEmpty()) {
+			for (Flare a : auras.values()) {
+				if (a != null) {
+					if (a.parent == null && parent != null) {
+						a.show(this, 0);
+					}
+					a.visible = visible;
+					a.point(center());
+					a.alpha(am);
+				}
+			}
+		}
 		// TCPD (T2.3)
 		if (exterminating != null) {
 			exterminating.visible = visible;
-		}
-		for (IntMap.Entry<Flare> entry : tcpdAuras) {
-			if (entry.value != null) {
-				if (entry.value.parent == null) {
-					entry.value.show(this, 0);
-				}
-				entry.value.visible = visible;
-				entry.value.point(center());
-			}
 		}
 		for (IntMap.Entry<Emitter> entry : tcpdEmitters) {
 			if (entry.value != null) {
@@ -890,11 +949,15 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		for( State s : State.values()){
 			processStateRemoval(s);
 		}
-		// TCPD (T2.3)
-		for (IntMap.Entry<Flare> entry : tcpdAuras) {
-			if (entry.value != null) entry.value.killAndErase();
+		synchronized (State.class) {
+			for (Flare f : auras.values()) {
+				if (f != null) f.killAndErase();
+			}
+			auras.clear();
+			auraAdditions.clear();
+			auraRemovals.clear();
 		}
-		tcpdAuras.clear();
+		// TCPD (T2.3)
 		for (IntMap.Entry<Emitter> entry : tcpdEmitters) {
 			if (entry.value != null) {
 				entry.value.on = false;
