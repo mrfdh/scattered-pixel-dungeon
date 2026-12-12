@@ -206,7 +206,7 @@ public abstract class RegularPainter extends Painter {
 
 	public float hiddenDoorChance( Level l ){
 		float hiddenDoorChance = 0;
-		if (Dungeon.depth > 1){
+		if (!Dungeon.isFirstLevel()){
 			//chance for a hidden door scales from 2/20 on floor 2 to 20/20 on floor 20
 			hiddenDoorChance = Math.min(1f, Dungeon.depth / 20f);
 		}

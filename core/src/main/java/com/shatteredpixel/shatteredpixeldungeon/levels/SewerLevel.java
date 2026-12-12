@@ -111,7 +111,7 @@ public class SewerLevel extends RegularLevel {
 	
 	@Override
 	protected Class<?>[] trapClasses() {
-		return Dungeon.depth == 1 && !Challenges.EXTREME_DANGER.enabled() ?
+		return Dungeon.isFirstLevel() && !Challenges.EXTREME_DANGER.enabled() ?
 				new Class<?>[]{ WornDartTrap.class } :
 				new Class<?>[]{
 						ChillingTrap.class, ShockingTrap.class, ToxicTrap.class, WornDartTrap.class,
@@ -127,7 +127,7 @@ public class SewerLevel extends RegularLevel {
 					8, 8,
 					2, 2, 8, 4, 2};
 		}
-		return Dungeon.depth == 1 ?
+		return Dungeon.isFirstLevel() ?
 				new float[]{1} :
 				new float[]{
 						4, 4, 4, 4,
