@@ -64,6 +64,38 @@ public class AboutScene extends PixelScene {
 		Component content = list.content();
 		content.clear();
 
+		//*** Scattered Pixel Dungeon / Too Cruel Pixel Dungeon Credits ***
+
+		final int TCPD_COLOR = 0xFF6666;
+		CreditsBlock scattered = new CreditsBlock(true, TCPD_COLOR,
+				"Scattered Pixel Dungeon",
+				Icons.CHALLENGE_HELL3.get(),
+				"Forward-port of _Too Cruel Pixel Dungeon_ onto Shattered Pixel Dungeon v4.0.3",
+				null,
+				null);
+		if (landscape()){
+			scattered.setRect((w - fullWidth)/2f - 6, insets.top + 6, colWidth, 0);
+		} else {
+			scattered.setRect((w - fullWidth)/2f, insets.top + 6, colWidth, 0);
+		}
+		content.add(scattered);
+
+		CreditsBlock tcpd = new CreditsBlock(true, TCPD_COLOR,
+				"Too Cruel Pixel Dungeon",
+				Icons.CHALLENGE_HELL2.get(),
+				"Original mod by: _juh9870_ & contributors",
+				"github.com/juh9870/TooCruel...",
+				"https://github.com/juh9870/TooCruelPixelDungeon");
+		if (landscape()){
+			tcpd.setRect(scattered.right(), insets.top + 6, colWidth, 0);
+		} else {
+			tcpd.setRect(scattered.left(), scattered.bottom() + 6, colWidth, 0);
+		}
+		content.add(tcpd);
+
+		float tcpdBottom = Math.max(scattered.bottom(), tcpd.bottom());
+		addLine(tcpdBottom + 4, content);
+
 		//*** Shattered Pixel Dungeon Credits ***
 
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
@@ -73,9 +105,9 @@ public class AboutScene extends PixelScene {
 				"ShatteredPixel.com",
 				"https://ShatteredPixel.com");
 		if (landscape()){
-			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
+			shpx.setRect((w - fullWidth)/2f - 6, tcpdBottom + 28, 120, 0);
 		} else {
-			shpx.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
+			shpx.setRect((w - fullWidth)/2f, tcpdBottom + 8, 120, 0);
 		}
 		content.add(shpx);
 
@@ -87,7 +119,7 @@ public class AboutScene extends PixelScene {
 				"https://www.alekskomitov.com/");
 		aleks.setSize(colWidth/2f, 0);
 		if (landscape()){
-			aleks.setPos(shpx.right(), insets.top+6);
+			aleks.setPos(shpx.right(), tcpdBottom + 8);
 		} else {
 			aleks.setPos(w/2f - colWidth/2f, shpx.bottom()+6);
 		}

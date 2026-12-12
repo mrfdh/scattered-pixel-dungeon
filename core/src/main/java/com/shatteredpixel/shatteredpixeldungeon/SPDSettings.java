@@ -56,6 +56,7 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_GRID 	    = "visual_grid";
 	public static final String KEY_CAMERA_FOLLOW= "camera_follow";
 	public static final String KEY_SCREEN_SHAKE = "screen_shake";
+	public static final String KEY_FAST_ANIMATIONS = "fast_animation";
 	
 	public static void fullscreen( boolean value ) {
 		put( KEY_FULLSCREEN, value );
@@ -116,6 +117,18 @@ public class SPDSettings extends GameSettings {
 
 	public static int screenShake() {
 		return getInt( KEY_SCREEN_SHAKE, 2, 0, 4 );
+	}
+
+	private static Boolean _fastAnimations;
+
+	public static void fastAnimations( boolean value ) {
+		put( KEY_FAST_ANIMATIONS, value );
+		_fastAnimations = value;
+	}
+
+	public static boolean fastAnimations() {
+		if (_fastAnimations == null) _fastAnimations = getBoolean( KEY_FAST_ANIMATIONS, false );
+		return _fastAnimations;
 	}
 	
 	//Interface
@@ -325,7 +338,7 @@ public class SPDSettings extends GameSettings {
 		put(KEY_NEWS, value);
 	}
 
-	public static boolean newsDefault = true;
+	public static boolean newsDefault = false;
 
 	public static boolean news(){
 		return getBoolean(KEY_NEWS, newsDefault);
@@ -336,7 +349,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean updates(){
-		return getBoolean(KEY_UPDATES, true);
+		return getBoolean(KEY_UPDATES, false);
 	}
 
 	public static void betas(boolean value){

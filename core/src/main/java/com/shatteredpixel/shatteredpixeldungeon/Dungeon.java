@@ -236,6 +236,7 @@ public class Dungeon {
 
 		initialVersion = version = Game.versionCode;
 		modifiers = SPDSettings.modifiers();
+		if (!modifiers.dynastyId.isEmpty()) SPDSettings.modifiers(new Modifiers(modifiers).setDynasty(""));
 		extraData = new ChallengesData();
 		extraData.init();
 		mobsToChampion = 1;

@@ -22,9 +22,11 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
@@ -38,6 +40,14 @@ public class ChangeButton extends Component {
 
 	public ChangeButton(ChangeIcons icon, String title, String... message){
 		this( icon.get(), title, message );
+	}
+
+	public ChangeButton(Item item, String title, String... messages){
+		this( new ItemSprite(item), title, messages );
+	}
+
+	public ChangeButton(Item item, String message){
+		this( new ItemSprite(item), item.name(), message );
 	}
 
 	public ChangeButton( Image icon, String title, String... messages){
