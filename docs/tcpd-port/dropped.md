@@ -396,3 +396,17 @@ The mod removes `Terrain.TRAP`/`SECRET_TRAP`/`INACTIVE_TRAP` so that traps can s
   - **`SECOND_TRY`:** `LevelPopulation.applySecondTry()` also unlocks v4.0.3 `Terrain.CRYSTAL_DOOR` → `Terrain.DOOR`, unlocks surviving `LOCKED_CHEST`/`CRYSTAL_CHEST` heaps (such as `TrinketCatalyst` or unique items) to `CHEST` after keys are stripped, preserves `DARKNESS` torches (which v4.0.3 drops in `RegularLevel.createItems()` rather than `addItemToSpawn`), and drains wells by converting `Terrain.WELL` → `EMPTY_WELL` and removing `WellWater` from `level.blobs` instead of calling `Blob.fullyClear()` (which NPEs when `Dungeon.level == null` on floor 1).
   - **`GRINDING` / `GRINDING_2` / `SLIDING`:** verified `GRINDING` was already complete across `Challenges.nLootMultiplier()`, `RegularLevel.initRooms()`, and `TcpdLevelGen.addExtraSupplies()`; `GRINDING_2` remains a `@Deprecated` no-op disabled in `WndChallenges` and skipped by `Modifiers`; added an adjacency guard in `TcpdHero.slide()` to prevent horizontal row-wrap on unwalled edges.
   - **First-floor checks:** updated `Level.create()` (feelings), `SewerLevel.playLevelMusic()` (finale music), and `AscensionChallenge.saySwitch()` ("almost" message) to use `Dungeon.isFirstLevel()`. `RegularLevel.createItems()` mimic checks were already updated by T3.D.
+
+## T5.2d (challenges vs the Cleric)
+
+The mod never saw the Cleric, so these are new rules, not ports.
+
+### Choices made
+- **`LIMITED_UPGRADES`:** the Holy Tome stops at +3 (6 charges). Recall Inscription never costs more than 6 (user decision 2). Trinity's mind and spirit forms emulate items at +3 at most.
+- **`LOBOTOMY`:** Recall Inscription costs a flat 3 for a scroll and 4 for an exotic scroll, so the cost does not reveal which scroll was read. This makes transmutation, metamorphosis and enchantment cheaper to recall.
+- **`LINEAR`:** Flash needs a visited cell, the same rule as Ethereal Chains.
+- **`CHAOS_WIZARD`:** Trinity's mind form wands are cursed and fire curse effects. Thrown weapons, darts and the Ring of Force are not offered.
+- **`SCORCHED_EARTH` / `TOUCH_THE_GRASS`:** Brimstone granted by body form ends the form and explodes the worn armor, like inscribed Brimstone.
+
+### Skipped
+- **Body form under `CURSE_ENCHANT` (part of T5.1a F-07):** no bypass exists. Every enchant and inscribe call forces a curse, so only curses can be discovered and offered. The stronger weapon curses stay out of body form's list: unarmed attacks proc the effect on a throwaway weapon, and some of them (e.g. `Reborn`, `Universal`, `Legendary`) assume a real equipped weapon.
