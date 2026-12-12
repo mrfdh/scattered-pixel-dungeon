@@ -819,6 +819,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				if (visible) {
 					entry.value.x = x + (width() - entry.value.width()) / 2f;
 					entry.value.y = y + height() - entry.value.height();
+					entry.value.alpha(am);
 				}
 			}
 		}
