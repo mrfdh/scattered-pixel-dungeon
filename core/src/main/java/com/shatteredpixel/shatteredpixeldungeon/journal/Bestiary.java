@@ -63,7 +63,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GreatCrab;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.HermitCrab;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.HolderMimic;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.HolderStatue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MirrorWraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Necromancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.PhantomPiranha;
@@ -291,6 +294,12 @@ public enum Bestiary {
 		classConversions.put(YogDzewa.YogRipper.class,          RipperDemon.class);
 		classConversions.put(YogDzewa.YogEye.class,             Eye.class);
 		classConversions.put(YogDzewa.YogScorpio.class,         Scorpio.class);
+
+		// TCPD (T2.3): mod variants count as their base entry. Blackjackkeeper (challenge-only NPC) and the
+		// mod traps are deliberately not listed, so that bestiary completion does not depend on challenges.
+		classConversions.put(HolderMimic.class,                 Mimic.class);
+		classConversions.put(HolderStatue.class,                Statue.class);
+		classConversions.put(MirrorWraith.class,                Wraith.class);
 	}
 
 	public static boolean isSeen(Class<?> cls){

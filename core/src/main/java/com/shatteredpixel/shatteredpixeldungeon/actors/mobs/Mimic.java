@@ -209,6 +209,14 @@ public class Mimic extends Mob {
 		super.die(cause);
 	}
 
+	// TCPD (T2.3)
+	public void wakeup(){
+		if (state == PASSIVE){
+			alignment = Alignment.ENEMY;
+			stopHiding();
+		}
+	}
+
 	public void stopHiding(){
 		state = HUNTING;
 		if (sprite != null) sprite.idle();
@@ -311,6 +319,8 @@ public class Mimic extends Mob {
 			m = new CrystalMimic();
 		} else if (mimicType == EbonyMimic.class) {
 			m = new EbonyMimic();
+		} else if (mimicType == HolderMimic.class) { // TCPD (T2.3)
+			m = new HolderMimic();
 		} else {
 			m = new Mimic();
 		}

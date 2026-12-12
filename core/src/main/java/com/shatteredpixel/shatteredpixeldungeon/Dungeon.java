@@ -199,6 +199,7 @@ public class Dungeon {
 	public static ArrayList<Integer> generatedLevels = new ArrayList<>();
 
 	public static int gold;
+	public static int tokens; // TCPD (T2.3)
 	public static int energy;
 	
 	public static HashSet<Integer> chapters;
@@ -270,6 +271,7 @@ public class Dungeon {
 		generatedLevels.clear();
 
 		gold = 0;
+		tokens = 0; // TCPD (T2.3)
 		energy = 0;
 
 		droppedItems = new SparseArray<>();
@@ -619,6 +621,7 @@ public class Dungeon {
 	private static final String GENERATED_LEVELS    = "generated_levels";
 	private static final String GOLD		= "gold";
 	private static final String ENERGY		= "energy";
+	private static final String BJTOKENS	= "bj_tokens"; // TCPD (T2.3)
 	private static final String DROPPED     = "dropped%d";
 	private static final String PORTED      = "ported%d";
 	private static final String LEVEL		= "level";
@@ -647,6 +650,7 @@ public class Dungeon {
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
+			bundle.put( BJTOKENS, tokens ); // TCPD (T2.3)
 
 			for (int d : droppedItems.keyArray()) {
 				bundle.put(Messages.format(DROPPED, d), droppedItems.get(d));
@@ -824,6 +828,7 @@ public class Dungeon {
 
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
+		tokens = bundle.getInt( BJTOKENS ); // TCPD (T2.3)
 
 		if (bundle.contains( EXTRA_DATA )) {
 			extraData = (ChallengesData) bundle.get( EXTRA_DATA );
