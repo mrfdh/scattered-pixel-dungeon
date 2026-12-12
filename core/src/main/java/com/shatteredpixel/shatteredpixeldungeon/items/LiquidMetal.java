@@ -134,7 +134,7 @@ public class LiquidMetal extends Item {
 			if (item != null && item instanceof MissileWeapon) {
 				MissileWeapon m = (MissileWeapon)item;
 
-				float maxToUse = 5*(m.tier+1);
+				float maxToUse = 5*(m.buffedTier()+1);
 				maxToUse *= Math.pow(1.35f, m.level());
 
 				float durabilityPerMetal = 100 / maxToUse;
@@ -229,7 +229,7 @@ public class LiquidMetal extends Item {
 		}
 
 		private int metalQuantity(MissileWeapon m){
-			float quantityPerWeapon = 5*(m.tier+1);
+			float quantityPerWeapon = 5*(m.buffedTier()+1);
 			if (m.defaultQuantity() != 3){
 				quantityPerWeapon = 3f / m.defaultQuantity();
 			}

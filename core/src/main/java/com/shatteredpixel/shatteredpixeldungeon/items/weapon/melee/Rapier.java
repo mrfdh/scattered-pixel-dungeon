@@ -46,15 +46,15 @@ public class Rapier extends MeleeWeapon {
 		hitSound = Assets.Sounds.HIT_SLASH;
 		hitSoundPitch = 1.3f;
 
-		tier = 1;
+		tier(1);
 
 		bones = false;
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  4*(tier+1) +    //8 base, down from 10
-				lvl*(tier+1);   //scaling unchanged
+		return  4*(buffedTier()+1) +    //8 base, down from 10
+				lvl*(buffedTier()+1);   //scaling unchanged
 	}
 
 	@Override

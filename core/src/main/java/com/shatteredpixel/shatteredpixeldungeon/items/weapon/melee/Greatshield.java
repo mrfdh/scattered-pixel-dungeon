@@ -31,13 +31,13 @@ public class Greatshield extends MeleeWeapon {
 	{
 		image = ItemSpriteSheet.GREATSHIELD;
 
-		tier = 5;
+		tier(5);
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  Math.round(3f*(tier+1)) +   //18 base, down from 20
-				lvl*(tier-1);               //+3 per level, down from +6
+		return  Math.round(3f*(buffedTier()+1)) +   //18 base, down from 20
+				lvl*(buffedTier()-1);               //+3 per level, down from +6
 	}
 
 	@Override

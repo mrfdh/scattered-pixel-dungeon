@@ -40,15 +40,15 @@ public class HeavyBoomerang extends MissileWeapon {
 		hitSound = Assets.Sounds.HIT_CRUSH;
 		hitSoundPitch = 1f;
 		
-		tier = 4;
+		tier(4);
 		sticky = false;
 		baseUses = 5;
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  4 * tier +                  //16 base, down from 20
-				(tier-1) * lvl;             //3 scaling, down from 4
+		return  4 * buffedTier() +                  //16 base, down from 20
+				(buffedTier()-1) * lvl;             //3 scaling, down from 4
 	}
 
 	boolean circlingBack = false;

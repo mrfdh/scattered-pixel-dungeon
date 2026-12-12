@@ -55,7 +55,7 @@ public class Pickaxe extends MeleeWeapon {
 		unique = true;
 		bones = false;
 
-		tier = 2;
+		tier(2);
 	}
 
 	@Override

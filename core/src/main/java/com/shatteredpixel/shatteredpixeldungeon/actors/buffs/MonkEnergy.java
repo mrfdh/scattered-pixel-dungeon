@@ -183,11 +183,11 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				if (hero.belongings.weapon() instanceof MeleeWeapon
 						&& (hero.buff(RingOfForce.BrawlersStance.class) == null
 						|| !hero.buff(RingOfForce.BrawlersStance.class).active)){
-					if (((MeleeWeapon) hero.belongings.weapon()).tier <= 1 && points >= 3){
+					if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 1 && points >= 3){
 						enGainMulti += 1.00f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).tier <= 2 && points >= 2){
+					} else if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 2 && points >= 2){
 						enGainMulti += 0.75f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).tier <= 3 && points >= 1){
+					} else if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 3 && points >= 1){
 						enGainMulti += 0.50f;
 					}
 				}

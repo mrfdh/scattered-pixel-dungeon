@@ -55,6 +55,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.GameMath;
+import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 public class ScrollOfTransmutation extends InventoryScroll {
@@ -231,15 +233,33 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	private static Weapon changeWeapon( Weapon w ) {
 		Weapon n;
 		Generator.Category c;
+		int baseTier;
 		if (w instanceof MeleeWeapon) {
-			c = Generator.wepTiers[((MeleeWeapon)w).tier - 1];
+			int tier = GameMath.gate(0, ((MeleeWeapon) w).buffedTier() - 1, Generator.wepTiers.length - 1);
+			baseTier = ((MeleeWeapon) w).tier();
+			if (Challenges.RETIERED.enabled()) {
+				tier = Random.Int(Generator.wepTiers.length);
+			}
+			c = Generator.wepTiers[tier];
 		} else {
-			c = Generator.misTiers[((MissileWeapon)w).tier - 1];
+			int tier = GameMath.gate(0, ((MissileWeapon) w).buffedTier() - 1, Generator.misTiers.length - 1);
+			baseTier = ((MissileWeapon) w).tier();
+			if (Challenges.RETIERED.enabled()) {
+				tier = Random.Int(Generator.misTiers.length);
+			}
+			c = Generator.misTiers[tier];
 		}
 		
 		do {
 			n = (Weapon)Generator.randomUsingDefaults(c);
 		} while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
+
+		n.copyRandomSeed(w);
+		if (n instanceof MeleeWeapon) {
+			((MeleeWeapon) n).tier(baseTier);
+		} else {
+			((MissileWeapon) n).tier(baseTier);
+		}
 
 		n.level(0);
 		n.quantity(w.quantity());

@@ -104,7 +104,9 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
+import com.watabou.utils.function.Lazy;
 import com.watabou.utils.function.Predicate;
+import com.watabou.utils.function.Supplier;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -486,6 +488,33 @@ abstract public class Weapon extends KindOfWeapon {
 		return this;
 	}
 	
+	// TCPD (T3.A): deterministic tier modifier for RETIERED / UNTIERED
+	protected Lazy<Integer> tierBonus( int offset, Supplier<Integer> curTier ) {
+		return Lazy.of( () -> runWithRandom( offset, () -> {
+			int bonus = 0;
+			int t = curTier.get();
+			if (Challenges.UNTIERED.enabled()) {
+				bonus = 1 - t;
+			} else if (Challenges.RETIERED.enabled()) {
+				if (t != 1) {
+					switch (Random.Int( 4 )) {
+						case 0:
+							// 25% chance for tier + 1 (capped at tier 5)
+							if (t < 5) bonus++;
+							break;
+						case 1:
+							// 25% chance for tier to remain the same
+							break;
+						default:
+							// 50% chance for tier - 1
+							bonus--;
+					}
+				}
+			}
+			return bonus;
+		} ) );
+	}
+
 	// TCPD (T2.3): enchantments can have equip-time effects (e.g. BuffEnchantment)
 	@Override
 	public void activate( Char ch ) {
