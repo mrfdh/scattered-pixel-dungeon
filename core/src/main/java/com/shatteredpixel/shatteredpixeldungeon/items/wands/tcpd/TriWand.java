@@ -419,8 +419,7 @@ public abstract class TriWand extends Wand {
 
 			for (int i = 0; i < items.size(); i++) {
 				for (int j = i + 1; j < items.size(); j++) {
-					ArrayList<Item> in = new ArrayList<>( Arrays.asList( basis, items.get( i ), items.get( j ) ) );
-					recipes.add( new QuickRecipe( craft, in, craft.sampleOutput( AlchemyPredicate.extract( in ) ) ) );
+					recipes.add( new QuickRecipe( craft, new ArrayList<>( Arrays.asList( basis, items.get( i ), items.get( j ) ) ) ) );
 				}
 			}
 
@@ -429,13 +428,9 @@ public abstract class TriWand extends Wand {
 			Item second = Reflection.newInstance( wand.secondEffect.catalyst() );
 			TriWand augmented = ((TriWand) wand.duplicate()).augment( Effect.FIRST );
 
-			ArrayList<Item> augFirst = new ArrayList<>( Arrays.asList( wand.predicate(), neutral, first ) );
-			ArrayList<Item> augSecond = new ArrayList<>( Arrays.asList( wand.predicate(), neutral, second ) );
-			ArrayList<Item> clearIn = new ArrayList<>( Arrays.asList( augmented.anyAugmentedPredicate(), neutral ) );
-
-			recipes.add( new QuickRecipe( augment, augFirst, augment.sampleOutput( AlchemyPredicate.extract( augFirst ) ) ) );
-			recipes.add( new QuickRecipe( augment, augSecond, augment.sampleOutput( AlchemyPredicate.extract( augSecond ) ) ) );
-			recipes.add( new QuickRecipe( clearAugment, clearIn, clearAugment.sampleOutput( AlchemyPredicate.extract( clearIn ) ) ) );
+			recipes.add( new QuickRecipe( augment, new ArrayList<>( Arrays.asList( wand.predicate(), neutral, first ) ) ) );
+			recipes.add( new QuickRecipe( augment, new ArrayList<>( Arrays.asList( wand.predicate(), neutral, second ) ) ) );
+			recipes.add( new QuickRecipe( clearAugment, new ArrayList<>( Arrays.asList( augmented.anyAugmentedPredicate(), neutral ) ) ) );
 		}
 		return recipes;
 	}
