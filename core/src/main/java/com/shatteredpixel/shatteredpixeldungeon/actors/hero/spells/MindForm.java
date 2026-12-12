@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -69,7 +70,7 @@ public class MindForm extends ClericSpell {
 	}
 
 	public static int effectLevel(){
-		return 2 + Dungeon.hero.pointsInTalent(Talent.MIND_FORM);
+		return itemLevel();
 	}
 
 	@Override
@@ -80,7 +81,10 @@ public class MindForm extends ClericSpell {
 	}
 
 	public static int itemLevel(){
-		return 2 + Dungeon.hero.pointsInTalent(Talent.MIND_FORM);
+		int level = 2 + Dungeon.hero.pointsInTalent(Talent.MIND_FORM);
+		// TCPD (T5.2d)
+		if (Challenges.LIMITED_UPGRADES.enabled()) level = Math.min(level, Challenges.LEVEL_LIMIT);
+		return level;
 	}
 
 	public static class targetSelector extends CellSelector.Listener {

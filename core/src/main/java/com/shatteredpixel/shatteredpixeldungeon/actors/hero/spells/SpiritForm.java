@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -99,11 +100,16 @@ public class SpiritForm extends ClericSpell {
 	}
 
 	public static int ringLevel(){
-		return Dungeon.hero.pointsInTalent(Talent.SPIRIT_FORM);
+		return limit(Dungeon.hero.pointsInTalent(Talent.SPIRIT_FORM));
 	}
 
 	public static int artifactLevel(){
-		return 2 + 2*Dungeon.hero.pointsInTalent(Talent.SPIRIT_FORM);
+		return limit(2 + 2*Dungeon.hero.pointsInTalent(Talent.SPIRIT_FORM));
+	}
+
+	// TCPD (T5.2d): LIMITED_UPGRADES also applies to emulated rings and artifacts
+	private static int limit(int level){
+		return Challenges.LIMITED_UPGRADES.enabled() ? Math.min(level, Challenges.LEVEL_LIMIT) : level;
 	}
 
 	public static class SpiritFormBuff extends FlavourBuff{
