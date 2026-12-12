@@ -727,7 +727,7 @@ public class Cruel_Changes {
 		changes.addButton(new ChangeButton(Icons.get(Icons.CHALLENGE_HELL), "Challenges",
 				"_-_ Added nightmare version to 9 challenges"
 		));
-		changes.addButton(new ChangeButton(BadgeBanner.image(/* TODO(tcpd-port T4.1): Badges.Badge.CHAMPION_4 */ Badges.Badge.CHAMPION_3.image), "Badges",
+		changes.addButton(new ChangeButton(BadgeBanner.image(Badges.Badge.DIFFICULTY_4.image), "Badges",
 				"Added 4 new badges for winning with 9 challenges + 1 nightmare, 12 challenges + 3 nightmare, 15 challenges + 6 nightmare and 18 challenges + 9 nightmare"
 		));
 

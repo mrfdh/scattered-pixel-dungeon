@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.debug.DebugTools;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AmuletScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Difficulty;
 import com.watabou.noosa.Game;
 
 import java.io.IOException;
@@ -45,7 +46,9 @@ public class Amulet extends Item {
 	
 	{
 		image = ItemSpriteSheet.AMULET;
-		
+
+		levelKnown = true;
+
 		unique = true;
 	}
 	
@@ -127,7 +130,7 @@ public class Amulet extends Item {
 			@Override
 			public void afterCreate() {
 				Badges.validateVictory();
-				Badges.validateChampion(Dungeon.modifiers.activeChallenges());
+				Badges.validateChampion(Dungeon.modifiers);
 				try {
 					Dungeon.saveAll();
 					Badges.saveGlobal();
@@ -145,7 +148,21 @@ public class Amulet extends Item {
 	
 	@Override
 	public boolean isUpgradable() {
-		return false;
+		return Dungeon.modifiers != null
+				&& Dungeon.modifiers.difficulty().margin >= Difficulty.HARD_2.margin
+				&& !Dungeon.modifiers.isCheesed();
+	}
+
+	@Override
+	public int buffedLvl() {
+		return level();
+	}
+
+	@Override
+	public Item upgrade() {
+		super.upgrade();
+		Badges.validateItemLevelAquired(this);
+		return this;
 	}
 
 	@Override

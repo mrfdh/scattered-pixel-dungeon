@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
@@ -41,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Difficulty;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
@@ -207,7 +209,17 @@ public class Badges {
 		GAMES_PLAYED_5              ( 124, BadgeType.GLOBAL ),
 		HIGH_SCORE_5                ( 125 ),
 		CHAMPION_2                  ( 126 ),
-		CHAMPION_3                  ( 127 );
+		CHAMPION_3                  ( 127 ),
+
+		//TCPD difficulty & secret badges (non-colliding with upstream CHAMPION_1..3)
+		DIFFICULTY_1                ( 111 ),
+		DIFFICULTY_2                ( 126 ),
+		DIFFICULTY_3                ( 127 ),
+		DIFFICULTY_4                ( 115 ),
+		DIFFICULTY_5                ( 116 ),
+		DIFFICULTY_6                ( 117 ),
+		DIFFICULTY_7                ( 118 ),
+		AMULET_LEVEL_15             ( 119 );
 
 		public boolean meta;
 
@@ -599,6 +611,11 @@ public class Badges {
 		if (!local.contains( Badge.ITEM_LEVEL_5 ) && item.level() >= 15) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_5;
+			local.add( badge );
+		}
+		if (!local.contains( Badge.AMULET_LEVEL_15 ) && item instanceof Amulet && item.level() >= 15) {
+			if (badge != null) unlock(badge);
+			badge = Badge.AMULET_LEVEL_15;
 			local.add( badge );
 		}
 		
@@ -1174,6 +1191,32 @@ public class Badges {
 		local.add(badge);
 		displayBadge( badge );
 	}
+
+	public static void validateChampion( Modifiers modifiers ) {
+		if (modifiers == null || !modifiers.isChallenged()) return;
+
+		if (Difficulty.calculateDifficulty(modifiers) > 0) {
+			validateChampion(modifiers.activeChallenges());
+		}
+
+		Difficulty diff = modifiers.difficulty();
+		Difficulty[] values = Difficulty.values();
+		Badge topBadge = null;
+		for (int i = diff.ordinal(); i >= 0; i--) {
+			Badge badge = values[i].badge;
+			if (badge != null) {
+				if (topBadge == null) {
+					topBadge = badge;
+				} else {
+					unlock(badge);
+				}
+			}
+		}
+		if (topBadge != null) {
+			local.add(topBadge);
+			displayBadge(topBadge);
+		}
+	}
 	
 	private static void displayBadge( Badge badge ) {
 
@@ -1242,7 +1285,7 @@ public class Badges {
 	private static final Badge[][] tierBadgeReplacements = new Badge[][]{
 			{Badge.MONSTERS_SLAIN_1, Badge.MONSTERS_SLAIN_2, Badge.MONSTERS_SLAIN_3, Badge.MONSTERS_SLAIN_4, Badge.MONSTERS_SLAIN_5},
 			{Badge.GOLD_COLLECTED_1, Badge.GOLD_COLLECTED_2, Badge.GOLD_COLLECTED_3, Badge.GOLD_COLLECTED_4, Badge.GOLD_COLLECTED_5},
-			{Badge.ITEM_LEVEL_1, Badge.ITEM_LEVEL_2, Badge.ITEM_LEVEL_3, Badge.ITEM_LEVEL_4, Badge.ITEM_LEVEL_5},
+			{Badge.ITEM_LEVEL_1, Badge.ITEM_LEVEL_2, Badge.ITEM_LEVEL_3, Badge.ITEM_LEVEL_4, Badge.ITEM_LEVEL_5, Badge.AMULET_LEVEL_15},
 			{Badge.LEVEL_REACHED_1, Badge.LEVEL_REACHED_2, Badge.LEVEL_REACHED_3, Badge.LEVEL_REACHED_4, Badge.LEVEL_REACHED_5},
 			{Badge.STRENGTH_ATTAINED_1, Badge.STRENGTH_ATTAINED_2, Badge.STRENGTH_ATTAINED_3, Badge.STRENGTH_ATTAINED_4, Badge.STRENGTH_ATTAINED_5},
 			{Badge.FOOD_EATEN_1, Badge.FOOD_EATEN_2, Badge.FOOD_EATEN_3, Badge.FOOD_EATEN_4, Badge.FOOD_EATEN_5},
@@ -1251,7 +1294,8 @@ public class Badges {
 			{Badge.RESEARCHER_1, Badge.RESEARCHER_2, Badge.RESEARCHER_3, Badge.RESEARCHER_4, Badge.RESEARCHER_5},
 			{Badge.HIGH_SCORE_1, Badge.HIGH_SCORE_2, Badge.HIGH_SCORE_3, Badge.HIGH_SCORE_4, Badge.HIGH_SCORE_5},
 			{Badge.GAMES_PLAYED_1, Badge.GAMES_PLAYED_2, Badge.GAMES_PLAYED_3, Badge.GAMES_PLAYED_4, Badge.GAMES_PLAYED_5},
-			{Badge.CHAMPION_1, Badge.CHAMPION_2, Badge.CHAMPION_3}
+			{Badge.CHAMPION_1, Badge.CHAMPION_2, Badge.CHAMPION_3},
+			{Badge.DIFFICULTY_1, Badge.DIFFICULTY_2, Badge.DIFFICULTY_3, Badge.DIFFICULTY_4, Badge.DIFFICULTY_5, Badge.DIFFICULTY_6, Badge.DIFFICULTY_7}
 	};
 
 	//don't show the later badge if the earlier one isn't unlocked
@@ -1264,7 +1308,8 @@ public class Badges {
 			{Badge.BOSS_SLAIN_4, Badge.BOSS_CHALLENGE_4},
 			{Badge.VICTORY,      Badge.BOSS_CHALLENGE_5},
 			{Badge.HAPPY_END,    Badge.PACIFIST_ASCENT},
-			{Badge.VICTORY,      Badge.TAKING_THE_MICK}
+			{Badge.VICTORY,      Badge.TAKING_THE_MICK},
+			{Badge.VICTORY,      Badge.AMULET_LEVEL_15}
 	};
 
 	//If the summary badge is unlocked, don't show the component badges
