@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MirrorWraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RipperDemon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
@@ -39,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.messages.HiddenStats;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -162,6 +164,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 		else if (enemy instanceof RipperDemon)                  energyGain = 0.5f;
 		else if (enemy instanceof YogDzewa.Larva)               energyGain = 0.5f;
 		else if (enemy instanceof Wraith)                       energyGain = 0.5f;
+		else if (enemy instanceof MirrorWraith)                 energyGain = 0.5f; //TCPD (T5.2h)
 		else                                                    energyGain = 1;
 
 		float enGainMulti = 1f;
@@ -183,11 +186,12 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				if (hero.belongings.weapon() instanceof MeleeWeapon
 						&& (hero.buff(RingOfForce.BrawlersStance.class) == null
 						|| !hero.buff(RingOfForce.BrawlersStance.class).active)){
-					if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 1 && points >= 3){
+					//TCPD (T5.2h): strTier(), so UNTIERED weapons still weigh as much as their original tier
+					if (((MeleeWeapon) hero.belongings.weapon()).strTier() <= 1 && points >= 3){
 						enGainMulti += 1.00f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 2 && points >= 2){
+					} else if (((MeleeWeapon) hero.belongings.weapon()).strTier() <= 2 && points >= 2){
 						enGainMulti += 0.75f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 3 && points >= 1){
+					} else if (((MeleeWeapon) hero.belongings.weapon()).strTier() <= 3 && points >= 1){
 						enGainMulti += 0.50f;
 					}
 				}
@@ -339,10 +343,10 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			public String desc() {
 				if (Buff.affect(Dungeon.hero, MonkEnergy.class).abilitiesEmpowered(Dungeon.hero)){
 					//1.5x hero unarmed damage (rounds the result)
-					return Messages.get(this, "empower_desc", 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
+					return HiddenStats.get(this, "empower_desc", 2, 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
 				} else {
 					//1.5x hero unarmed damage (rounds the result)
-					return Messages.get(this, "desc", 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
+					return HiddenStats.get(this, "desc", 2, 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
 				}
 
 			}
@@ -536,10 +540,10 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			public String desc() {
 				if (Buff.affect(Dungeon.hero, MonkEnergy.class).abilitiesEmpowered(Dungeon.hero)){
 					//9x hero unarmed damage
-					return Messages.get(this, "empower_desc", 9, 9*(Dungeon.hero.STR()-8));
+					return HiddenStats.get(this, "empower_desc", 2, 9, 9*(Dungeon.hero.STR()-8));
 				} else {
 					//6x hero unarmed damage
-					return Messages.get(this, "desc", 6, 6*(Dungeon.hero.STR()-8));
+					return HiddenStats.get(this, "desc", 2, 6, 6*(Dungeon.hero.STR()-8));
 				}
 			}
 

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.DanceFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.BlobImmunity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Doom;
@@ -329,7 +330,10 @@ public class Challenge extends ArmorAbility {
 				target.sprite.add(CharSprite.State.PARALYSED);
 			} else {
 				//allies can't be spectator frozen, so just check doom
-				if (target.buff(Doom.class) == null) target.sprite.remove(CharSprite.State.DARKENED);
+				if (target.buff(Doom.class) == null
+						&& target.buff(DanceFloor.DancingDoom.class) == null) { // TCPD (T5.2h)
+					target.sprite.remove(CharSprite.State.DARKENED);
+				}
 				if (target.paralysed == 0) target.sprite.remove(CharSprite.State.PARALYSED);
 			}
 		}

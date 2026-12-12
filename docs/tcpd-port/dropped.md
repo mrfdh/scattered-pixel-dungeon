@@ -444,3 +444,16 @@ The mod never saw the Cleric, so these are new rules, not ports.
 - **`TUMBLER` on the vault floor (T5.1b F-15):** false positive. Random teleports only pick standard rooms other than the entrance, never the final room or the inner token area.
 - **`SHARED_PAIN` vs `GnollExile` (T5.1b F-23):** false positive. The exile is not `NEUTRAL`, and shared damage only aggroes it if the hero is already in its view, like any other damage.
 - **`BIOCHIP` vs hidden mimics (T5.1b F-30):** inspecting one still shows its stats, as with mimics in the mod.
+
+## T5.2h (hero kits, talents, NO_PERKS, potions)
+
+The mod never saw these talents, abilities or exotic items, so these are new rules, not ports.
+
+- **`NO_PERKS`:** Potion of Divine Inspiration and Scroll of Metamorphosis stay in loot. Using one identifies it, shows a message, takes no turn and keeps the item (user decision 4). Trinity is not offered, neither in the list nor by the random choice, because its three forms only come from talents. Level-ups no longer announce a talent point. The Cleric's talent spells stay locked (T3.B).
+- **`THOUGHTLESS`:** Scroll of Metamorphosis is used on pickup and cannot be backed out of without the warning, like Transmutation (a-F25). Only the English challenge description lists it.
+- **`INTOXICATION`:** Potions of Mastery and Divine Inspiration intoxicate at exotic strength when used. Cancelling an unidentified Potion of Mastery wastes it without intoxicating, the same as Dragon's Breath.
+- **`CURSED` / `CURSE_ENCHANT`:** the armor and gloves from `UNENCUMBERED_SPIRIT` +3 are cursed like found gear. The starting weapon, armor and Spirit Bow are now curse enchanted once, not twice (`Challenges.applyCurseEnchantStart` is the only place).
+- **`CHAOS_WIZARD`:** the Duelist no longer keeps the weapon charger of the removed Rapier.
+- **`UNTIERED`:** `TWIN_UPGRADES` and `UNENCUMBERED_SPIRIT` use `strTier()` (the original tier, as the STR requirement does). Before, `TWIN_UPGRADES` did nothing at +1 and +2, and `UNENCUMBERED_SPIRIT` gave its full bonus for any weapon. `TWIN_UPGRADES` still copies the other weapon's whole level, including its tier bonus.
+- **`MIRROR_OF_RAGE`:** a Mirror Wraith gives the Monk half energy, like a wraith.
+- **`ANALGESIA`:** numbers from the hero's strength or level show as `??` for Flurry, Dragon Kick, Smite and the Ring of Force (`messages/HiddenStats`). The Monk energy cap and weapon charge cap still grow with level and are still shown.

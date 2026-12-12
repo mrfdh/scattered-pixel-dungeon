@@ -293,7 +293,8 @@ public class MeleeWeapon extends Weapon {
 				evaluatingTwinUpgrades = false;
 
 				//weaker weapon needs to be 2/1/0 tiers lower, based on talent level
-				if ((buffedTier() + (3 - Dungeon.hero.pointsInTalent(Talent.TWIN_UPGRADES))) <= ((MeleeWeapon) other).buffedTier()
+				//TCPD (T5.2h): strTier() keeps the original tiers apart under UNTIERED
+				if ((strTier() + (3 - Dungeon.hero.pointsInTalent(Talent.TWIN_UPGRADES))) <= ((MeleeWeapon) other).strTier()
 						&& otherLevel > lvl) {
 					return otherLevel;
 				}

@@ -53,6 +53,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfDivination;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfForesight;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMysticalEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.InventoryStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
@@ -691,6 +692,7 @@ public enum Challenges implements Hero.Doom {
 			if ( item instanceof ScrollOfMysticalEnergy ) return true;
 			if ( item instanceof ScrollOfDivination ) return true;
 			if ( item instanceof ScrollOfForesight ) return true;
+			if ( item instanceof ScrollOfMetamorphosis ) return true;
 			if ( item instanceof Stylus ) return true;
 			return item instanceof InventoryStone;
 		}
@@ -747,6 +749,7 @@ public enum Challenges implements Hero.Doom {
 		SpiritBow bow = hero.belongings.getItem( SpiritBow.class );
 		if ( bow != null ) {
 			bow.enchant();
+			bow.activate( hero ); // it is never equipped, so enchant() does not do this
 		}
 	}
 

@@ -22,8 +22,10 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Intoxication;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
@@ -54,6 +56,13 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 	@Override
 	//need to override drink so that time isn't spent right away
 	protected void drink(final Hero hero) {
+
+		// TCPD (T5.2h): NO_PERKS, talents are disabled, so the potion is kept
+		if (Challenges.NO_PERKS.enabled()){
+			identify();
+			GLog.w(Messages.get(this, "no_perks"));
+			return;
+		}
 
 		if (!isKnown()) {
 			identify();
@@ -130,6 +139,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 					GameScene.showlevelUpStars();
 
 					Sample.INSTANCE.play( Assets.Sounds.DRINK );
+					Intoxication.onDrink(curUser, true); // TCPD (T5.2h)
 					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.3f, 0.7f, 1.2f);
 					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.6f, 0.7f, 1.2f);
 					new Flare( 6, 32 ).color(0xFFFF00, true).show( curUser.sprite, 2f );

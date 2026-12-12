@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -80,6 +79,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Cudgel;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dagger;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Gloves;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Rapier;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WornShortsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife;
@@ -171,6 +171,8 @@ public enum HeroClass {
 	// TCPD (T3.B / T3.F): extra starting items and changes from challenges, for every class
 	private static void initChallenges( Hero hero ) {
 		if (Challenges.CHAOS_WIZARD.enabled()) {
+			//the Duelist's starting weapon has already been activated, and it is removed below
+			Buff.detach(hero, MeleeWeapon.Charger.class);
 			if (hero.belongings.weapon != null) {
 				Dungeon.quickslot.clearItem(hero.belongings.weapon);
 				if (hero.belongings.weapon instanceof MagesStaff) {
@@ -187,10 +189,6 @@ public enum HeroClass {
 					Dungeon.quickslot.clearSlot(s);
 				}
 			}
-		}
-		if (Challenges.CURSE_ENCHANT.enabled()) {
-			if (hero.belongings.weapon instanceof Weapon) ((Weapon) hero.belongings.weapon).enchant();
-			if (hero.belongings.armor != null) hero.belongings.armor.inscribe();
 		}
 		if (Challenges.SCORCHED_EARTH.enabled()) {
 			new AquaBrew().quantity(2).identify().collect();
@@ -278,12 +276,6 @@ public enum HeroClass {
 		(hero.belongings.weapon = new Gloves()).identify();
 		SpiritBow bow = new SpiritBow();
 		bow.identify().collect();
-
-		// TCPD (T3.B)
-		if (Challenges.CURSE_ENCHANT.enabled() && hero.belongings.contains(bow)) {
-			bow.enchant();
-			bow.activate(hero);
-		}
 
 		Dungeon.quickslot.setSlot(0, bow);
 
