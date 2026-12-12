@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -160,6 +161,10 @@ public abstract class Scroll extends Item {
 			image = ItemSpriteSheet.SCROLL_KAUNAN;
 			rune = "KAUNAN";
 		}
+		if (Challenges.LOBOTOMY.enabled()) {
+			image = ItemSpriteSheet.SCROLL_UNKNOWN;
+			rune = "unknown";
+		}
 	}
 	
 	@Override
@@ -213,6 +218,7 @@ public abstract class Scroll extends Item {
 	}
 	
 	public void setKnown() {
+		if (Challenges.LOBOTOMY.enabled()) return;
 		if (!anonymous) {
 			if (!isKnown()) {
 				handler.know(this);
@@ -228,6 +234,7 @@ public abstract class Scroll extends Item {
 	
 	@Override
 	public Item identify( boolean byHero ) {
+		if (Challenges.LOBOTOMY.enabled()) return this;
 		super.identify(byHero);
 
 		if (!isKnown()) {
