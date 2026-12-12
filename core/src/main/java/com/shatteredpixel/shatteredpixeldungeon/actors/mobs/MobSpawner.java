@@ -336,10 +336,14 @@ public class MobSpawner extends Actor {
 
 	//chance for a mob to be replaced by its rare variant
 	public static float rareAltChance(){
-		//EVOLUTION: only the variants spawn. MUTAGEN: they are common
+		return rareAltChance(1 / 50f);
+	}
+
+	//EVOLUTION: only the variants spawn. MUTAGEN: scales base rare chance by 12.5x (1/50 -> 1/4, 1/100 -> 1/8)
+	public static float rareAltChance(float baseChance){
 		if (Challenges.EVOLUTION.enabled()) return 1;
-		float base = Challenges.MUTAGEN.enabled() ? 1 / 4f : 1 / 50f;
-		return base * RatSkull.exoticChanceMultiplier();
+		float chance = Challenges.MUTAGEN.enabled() ? baseChance * (50 / 4f) : baseChance;
+		return chance * RatSkull.exoticChanceMultiplier();
 	}
 
 	//MUTAGEN / EVOLUTION: whether a rare variant's guaranteed bonus drop is withheld
