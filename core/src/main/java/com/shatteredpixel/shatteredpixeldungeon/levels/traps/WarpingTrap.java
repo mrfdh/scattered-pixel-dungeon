@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.traps;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.BArray;
@@ -30,6 +31,13 @@ public class WarpingTrap extends TeleportationTrap {
 	{
 		color = TEAL;
 		shape = STARS;
+	}
+
+	//Mod: can't be hidden on Countdown
+	@Override
+	public Trap hide() {
+		if (Challenges.COUNTDOWN.enabled()) return reveal();
+		return super.hide();
 	}
 
 	@Override

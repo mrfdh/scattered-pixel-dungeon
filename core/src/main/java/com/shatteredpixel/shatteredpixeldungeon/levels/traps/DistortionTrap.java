@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.traps;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -69,6 +70,9 @@ public class DistortionTrap extends Trap{
 				nMobs++;
 			}
 		}
+
+		//Mod: mob count challenges, limited by free adjacent cells
+		nMobs = Math.max(1, (int)(nMobs * Math.sqrt(Challenges.nMobsMultiplier())));
 
 		ArrayList<Integer> candidates = new ArrayList<>();
 

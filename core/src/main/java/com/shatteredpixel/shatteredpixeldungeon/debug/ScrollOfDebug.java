@@ -48,6 +48,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.LevelPack;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapTerrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -445,10 +446,7 @@ public class ScrollOfDebug extends Scroll {
 			@Override
 			public void onSelect( Integer cell ) {
 				if ( cell == null || cell == -1 ) return;
-				Dungeon.level.setTrap( trap.set( cell ).reveal(), cell );
-				// TODO(tcpd-port T3.D): remove Terrain.TRAP set once trap terrain rework removes Terrain.TRAP.
-				Level.set( cell, Terrain.TRAP );
-				GameScene.updateMap( cell );
+				TrapTerrain.place( Dungeon.level, trap.set( cell ).reveal(), cell );
 			}
 
 			@Override

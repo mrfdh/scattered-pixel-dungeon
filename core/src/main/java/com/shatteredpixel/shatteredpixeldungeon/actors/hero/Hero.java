@@ -2637,7 +2637,7 @@ public class Hero extends Char {
 							chance = 0f;
 							
 						//unintentional trap detection scales from 40% at floor 0 to 30% at floor 25
-						} else if (Dungeon.level.map[curr] == Terrain.SECRET_TRAP) {
+						} else if (Dungeon.level.map[curr] == Terrain.SECRET_TRAP || Dungeon.level.traps.get(curr) != null) {
 							chance = 0.4f - (Dungeon.depth / 250f);
 							
 						//unintentional door detection scales from 20% at floor 0 to 0% at floor 20
@@ -2663,7 +2663,7 @@ public class Hero extends Char {
 							if (fieldOfView[curr]) smthFound = true;
 	
 							if (talisman != null){
-								if (oldValue == Terrain.SECRET_TRAP){
+								if (oldValue == Terrain.SECRET_TRAP || (oldValue != Terrain.SECRET_DOOR && Dungeon.level.traps.get(curr) != null)){
 									talisman.charge(2);
 								} else if (oldValue == Terrain.SECRET_DOOR){
 									talisman.charge(10);

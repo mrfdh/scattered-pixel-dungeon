@@ -96,6 +96,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.BlackjackRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapTerrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
@@ -913,6 +914,10 @@ public abstract class Level implements Bundlable {
 		for (Blob b : blobs.values()){
 			b.onBuildFlagMaps(this);
 		}
+
+		for (Trap trap : traps.valueList()){
+			TrapTerrain.applyFlags(this, trap.pos);
+		}
 		
 		int lastRow = length() - width();
 		for (int i=0; i < width(); i++) {
@@ -1006,9 +1011,11 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public static void set( int cell, int terrain, Level level ) {
+		//Mod: traps sitting on top of other terrain survive some terrain changes
+		boolean keepTrap = TrapTerrain.keepsOverlay(level, cell, terrain);
 		Painter.set(level, cell, terrain);
 
-		if (terrain != Terrain.TRAP && terrain != Terrain.SECRET_TRAP && terrain != Terrain.INACTIVE_TRAP) {
+		if (!keepTrap && terrain != Terrain.TRAP && terrain != Terrain.SECRET_TRAP && terrain != Terrain.INACTIVE_TRAP) {
 			level.traps.remove(cell);
 		}
 
@@ -1037,6 +1044,8 @@ public abstract class Level implements Bundlable {
 		for (Blob b : blobs.values()){
 			b.onUpdateCellFlags(this, cell);
 		}
+
+		TrapTerrain.applyFlags(this, cell);
 
 		updateOpenSpace(cell);
 	}
@@ -1182,7 +1191,7 @@ public abstract class Level implements Bundlable {
 	}
 
 	public void disarmTrap( int pos ) {
-		set(pos, Terrain.INACTIVE_TRAP);
+		if (!TrapTerrain.disarmOverlay(this, pos)) set(pos, Terrain.INACTIVE_TRAP);
 		GameScene.updateMap(pos);
 	}
 
@@ -1211,6 +1220,7 @@ public abstract class Level implements Bundlable {
 		}
 
 		int terr = map[cell];
+		if (!TrapTerrain.prepareWater(this, includeTraps, cell)) return false;
 		if (terr == Terrain.EMPTY || terr == Terrain.GRASS ||
 				terr == Terrain.EMBERS || terr == Terrain.EMPTY_SP ||
 				terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS
@@ -1339,6 +1349,9 @@ public abstract class Level implements Bundlable {
 			Door.enter( cell );
 			break;
 		}
+
+		//Mod: traps sitting on top of other terrain
+		if (trap == null) trap = TrapTerrain.pressed(this, cell, hard);
 
 		TimekeepersHourglass.timeFreeze timeFreeze =
 				Dungeon.hero.buff(TimekeepersHourglass.timeFreeze.class);

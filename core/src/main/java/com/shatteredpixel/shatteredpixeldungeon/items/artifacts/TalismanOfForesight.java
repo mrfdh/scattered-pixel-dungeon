@@ -195,7 +195,7 @@ public class TalismanOfForesight extends Artifact {
 						ScrollOfMagicMapping.discover(cell);
 						noticed = true;
 
-						if (oldValue == Terrain.SECRET_TRAP){
+						if (oldValue == Terrain.SECRET_TRAP || (oldValue != Terrain.SECRET_DOOR && Dungeon.level.traps.get(cell) != null)){
 							if (Dungeon.level.traps.get(cell) instanceof TenguDartTrap){
 								//due to there being so many, Tengu traps give less exp
 								discoveredTraps += 0.4f;
