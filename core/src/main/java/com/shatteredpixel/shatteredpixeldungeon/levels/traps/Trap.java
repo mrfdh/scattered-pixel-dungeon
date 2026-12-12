@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ToxicGasRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoTrap;
@@ -123,9 +124,14 @@ public abstract class Trap implements Bundlable {
 		return this;
 	}
 
+	//Mod: permanently inactive decorative vents keep their own appearance and name under Indifferent Design
+	private boolean isDecorative(){
+		return this instanceof VaultLevel.VaultFlameTrap || this instanceof ToxicGasRoom.ToxicVent;
+	}
+
 	//Mod: all traps look the same on Indifferent Design
 	private void applyChallengedSprite(){
-		if (Challenges.INDIFFERENT_DESIGN.enabled()){
+		if (Challenges.INDIFFERENT_DESIGN.enabled() && !isDecorative()){
 			Random.pushGenerator(Dungeon.seedCurDepth());
 				color = Random.Int(8);
 				shape = Random.Int(7);
@@ -152,7 +158,7 @@ public abstract class Trap implements Bundlable {
 			//Mod: quest mechanics aren't altered by the trap challenges
 			boolean scripted = this instanceof GnollRockfallTrap || Dungeon.level instanceof VaultLevel;
 			boolean chaotic = !scripted && Challenges.CHAOTIC_CONSTRUCTION.enabled();
-			if ((disarmedByActivation || chaotic) && !Challenges.REPEATER.enabled()) disarm();
+			if ((disarmedByActivation || chaotic) && (scripted || !Challenges.REPEATER.enabled())) disarm();
 			Dungeon.level.discover(pos);
 			Bestiary.setSeen(getClass());
 			Bestiary.countEncounter(getClass());
@@ -225,7 +231,7 @@ public abstract class Trap implements Bundlable {
 	}
 
 	public String name(){
-		if (Challenges.INDIFFERENT_DESIGN.enabled()) return Messages.get(this, "name_unknown");
+		if (Challenges.INDIFFERENT_DESIGN.enabled() && !isDecorative()) return Messages.get(this, "name_unknown");
 		return Messages.get(this, "name");
 	}
 
@@ -234,7 +240,7 @@ public abstract class Trap implements Bundlable {
 		if (!active){
 			desc += Messages.get(WndInfoTrap.class, "inactive") + "\n\n";
 		}
-		desc += Messages.get(this, Challenges.INDIFFERENT_DESIGN.enabled() ? "desc_unknown" : "desc");
+		desc += Messages.get(this, Challenges.INDIFFERENT_DESIGN.enabled() && !isDecorative() ? "desc_unknown" : "desc");
 		return desc;
 	}
 

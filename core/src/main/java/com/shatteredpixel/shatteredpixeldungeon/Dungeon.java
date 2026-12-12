@@ -502,25 +502,15 @@ public class Dungeon {
 	}
 
 	public static boolean intStoneNeeded(){
-		//one stone on floors 1-3
-		return depth < 5 && !LimitedDrops.INT_STONE.dropped() && Random.Int(4-depth) == 0;
+		return levelPack.intStoneNeeded();
 	}
 
 	public static boolean trinketCataNeeded(){
-		//one trinket catalyst on floors 1-3
-		return depth < 5 && !LimitedDrops.TRINKET_CATA.dropped() && Random.Int(4-depth) == 0;
+		return levelPack.trinketCataNeeded();
 	}
 
 	public static boolean labRoomNeeded(){
-		//one laboratory each floor set, in floor 3 or 4, 1/2 chance each floor
-		int region = 1+depth/5;
-		if (region > LimitedDrops.LAB_ROOM.count){
-			int floorThisRegion = depth%5;
-			if (floorThisRegion >= 4 || (floorThisRegion == 3 && Random.Int(2) == 0)){
-				return true;
-			}
-		}
-		return false;
+		return levelPack.labRoomNeeded();
 	}
 
 	private static final String INIT_VER	= "init_ver";
