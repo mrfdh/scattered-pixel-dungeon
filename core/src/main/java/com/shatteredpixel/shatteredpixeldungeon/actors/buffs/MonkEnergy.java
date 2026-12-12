@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MirrorWraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RipperDemon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
@@ -162,6 +163,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 		else if (enemy instanceof RipperDemon)                  energyGain = 0.5f;
 		else if (enemy instanceof YogDzewa.Larva)               energyGain = 0.5f;
 		else if (enemy instanceof Wraith)                       energyGain = 0.5f;
+		else if (enemy instanceof MirrorWraith)                 energyGain = 0.5f; //TCPD (T5.2h)
 		else                                                    energyGain = 1;
 
 		float enGainMulti = 1f;
@@ -183,11 +185,12 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				if (hero.belongings.weapon() instanceof MeleeWeapon
 						&& (hero.buff(RingOfForce.BrawlersStance.class) == null
 						|| !hero.buff(RingOfForce.BrawlersStance.class).active)){
-					if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 1 && points >= 3){
+					//TCPD (T5.2h): strTier(), so UNTIERED weapons still weigh as much as their original tier
+					if (((MeleeWeapon) hero.belongings.weapon()).strTier() <= 1 && points >= 3){
 						enGainMulti += 1.00f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 2 && points >= 2){
+					} else if (((MeleeWeapon) hero.belongings.weapon()).strTier() <= 2 && points >= 2){
 						enGainMulti += 0.75f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).buffedTier() <= 3 && points >= 1){
+					} else if (((MeleeWeapon) hero.belongings.weapon()).strTier() <= 3 && points >= 1){
 						enGainMulti += 0.50f;
 					}
 				}
