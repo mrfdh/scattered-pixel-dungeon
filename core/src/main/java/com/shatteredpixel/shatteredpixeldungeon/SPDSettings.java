@@ -217,7 +217,7 @@ public class SPDSettings extends GameSettings {
 	//Game State
 	
 	public static final String KEY_LAST_CLASS	= "last_class";
-	public static final String KEY_CHALLENGES	= "challenges";
+	public static final String KEY_MODIFIERS	= "modifiers";
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
@@ -242,12 +242,13 @@ public class SPDSettings extends GameSettings {
 		return getInt( KEY_LAST_CLASS, 0, 0, 3 );
 	}
 	
-	public static void challenges( int value ) {
-		put( KEY_CHALLENGES, value );
+	//the challenges and modifiers selected for the next run
+	public static void modifiers( Modifiers value ) {
+		put( KEY_MODIFIERS, value );
 	}
 	
-	public static int challenges() {
-		return getInt( KEY_CHALLENGES, 0, 0, Challenges.MAX_VALUE );
+	public static Modifiers modifiers() {
+		return getBundlable( KEY_MODIFIERS, Modifiers.Empty() );
 	}
 
 	public static void customSeed( String value ){

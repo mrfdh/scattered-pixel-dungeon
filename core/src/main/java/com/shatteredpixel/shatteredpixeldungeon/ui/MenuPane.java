@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -118,11 +117,11 @@ public class MenuPane extends Component {
 		};
 		add(depthButton);
 
-		if (Challenges.activeChallenges() > 0){
+		if (Dungeon.modifiers.activeChallenges() > 0){
 			challengeIcon = Icons.get(Icons.CHAL_COUNT);
 			add(challengeIcon);
 
-			challengeText = new BitmapText( Integer.toString( Challenges.activeChallenges() ), PixelScene.pixelFont);
+			challengeText = new BitmapText( Integer.toString( Dungeon.modifiers.activeChallenges() ), PixelScene.pixelFont);
 			challengeText.hardlight( 0xCACFC2 );
 			challengeText.measure();
 			add( challengeText );
@@ -130,7 +129,7 @@ public class MenuPane extends Component {
 			challengeButton = new Button(){
 				@Override
 				protected void onClick() {
-					GameScene.show(new WndChallenges(Dungeon.challenges, false));
+					GameScene.show(new WndChallenges(Dungeon.modifiers, false));
 				}
 
 				@Override

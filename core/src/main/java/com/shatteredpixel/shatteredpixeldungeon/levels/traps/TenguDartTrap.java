@@ -35,7 +35,7 @@ public class TenguDartTrap extends PoisonDartTrap {
 	
 	@Override
 	protected int poisonAmount() {
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+		if (Challenges.STRONGER_BOSSES.enabled()){
 			return 16; //51 damage total, equal to poison dart traps on floor 10
 		} else {
 			return 9; //18 damage total

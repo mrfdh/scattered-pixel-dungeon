@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
-import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -109,7 +108,7 @@ public class Amulet extends Item {
 			@Override
 			public void afterCreate() {
 				Badges.validateVictory();
-				Badges.validateChampion(Challenges.activeChallenges());
+				Badges.validateChampion(Dungeon.modifiers.activeChallenges());
 				try {
 					Dungeon.saveAll();
 					Badges.saveGlobal();

@@ -82,7 +82,7 @@ public class DwarfKing extends Mob {
 	{
 		spriteClass = KingSprite.class;
 
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
+		HP = HT = Challenges.STRONGER_BOSSES.enabled() ? 450 : 300;
 		EXP = 40;
 		defenseSkill = 22;
 
@@ -110,8 +110,8 @@ public class DwarfKing extends Mob {
 
 	private float summonCooldown = 0;
 	private float abilityCooldown = 0;
-	private final int MIN_COOLDOWN = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 8 : 10;
-	private final int MAX_COOLDOWN = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 10 : 14;
+	private final int MIN_COOLDOWN = Challenges.STRONGER_BOSSES.enabled() ? 8 : 10;
+	private final int MAX_COOLDOWN = Challenges.STRONGER_BOSSES.enabled() ? 10 : 14;
 
 	private int lastAbility = 0;
 	private static final int NONE = 0;
@@ -158,7 +158,7 @@ public class DwarfKing extends Mob {
 
 		if (phase == 1) {
 
-			if (summonCooldown <= 0 && summonSubject(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2 : 3)){
+			if (summonCooldown <= 0 && summonSubject(Challenges.STRONGER_BOSSES.enabled() ? 2 : 3)){
 				summonsMade++;
 				summonCooldown += Random.NormalIntRange(MIN_COOLDOWN, MAX_COOLDOWN);
 			} else if (summonCooldown > 0){
@@ -200,7 +200,7 @@ public class DwarfKing extends Mob {
 
 		} else if (phase == 2){
 
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+			if (Challenges.STRONGER_BOSSES.enabled()){
 				//challenge logic
 				if (summonsMade < 6){
 					if (summonsMade == 0) {
@@ -294,14 +294,14 @@ public class DwarfKing extends Mob {
 				}
 			}
 		} else if (phase == 3 && buffs(Summoning.class).size() < 4){
-			if (summonSubject(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2 : 3)) summonsMade++;
+			if (summonSubject(Challenges.STRONGER_BOSSES.enabled() ? 2 : 3)) summonsMade++;
 		}
 
 		return super.act();
 	}
 
 	private boolean summonSubject( int delay ){
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
+		if (Challenges.STRONGER_BOSSES.enabled()) {
 			//every 3rd summon is always a monk or warlock, otherwise ghoul
 			//except every 9th summon, which is a golem!
 			if (summonsMade % 3 == 2) {
@@ -484,7 +484,7 @@ public class DwarfKing extends Mob {
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg/5f);
+			if (Challenges.STRONGER_BOSSES.enabled())   lock.addTime(dmg/5f);
 			else                                                    lock.addTime(dmg/3f);
 		}
 
@@ -492,8 +492,8 @@ public class DwarfKing extends Mob {
 			int dmgTaken = preHP - HP;
 			abilityCooldown -= dmgTaken/8f;
 			summonCooldown -= dmgTaken/8f;
-			if (HP <= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)) {
-				HP = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50);
+			if (HP <= (Challenges.STRONGER_BOSSES.enabled() ? 100 : 50)) {
+				HP = (Challenges.STRONGER_BOSSES.enabled() ? 100 : 50);
 				sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 				ScrollOfTeleportation.appear(this, CityBossLevel.throne);
 				properties.add(Property.IMMOVABLE);
@@ -707,7 +707,7 @@ public class DwarfKing extends Mob {
 					Char ch = Actor.findChar(pos);
 					ch.damage(Random.NormalIntRange(20, 40), this);
 					if (((DwarfKing)target).phase == 2){
-						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+						if (Challenges.STRONGER_BOSSES.enabled()){
 							target.damage(target.HT/18, new KingDamager());
 						} else {
 							target.damage(target.HT/12, new KingDamager());
@@ -787,7 +787,7 @@ public class DwarfKing extends Mob {
 			super.detach();
 			for (Mob m : Dungeon.level.mobs){
 				if (m instanceof DwarfKing){
-					int damage = m.HT / (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 18 : 12);
+					int damage = m.HT / (Challenges.STRONGER_BOSSES.enabled() ? 18 : 12);
 					m.damage(damage, this);
 				}
 			}

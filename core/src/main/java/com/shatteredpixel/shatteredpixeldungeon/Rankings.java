@@ -245,7 +245,8 @@ public enum Rankings {
 
 		}
 
-		Statistics.chalMultiplier = (float)Math.pow(1.25, Challenges.activeChallenges());
+		//TODO(tcpd-port T4.2): the multiplier should come from Difficulty (D7), for now it scales with the challenge count like upstream
+		Statistics.chalMultiplier = (float)Math.pow(1.25, Dungeon.modifiers.activeChallenges());
 		Statistics.chalMultiplier = Math.round(Statistics.chalMultiplier*20f)/20f;
 
 		Statistics.totalScore = Statistics.progressScore + Statistics.treasureScore + Statistics.exploreScore
@@ -260,7 +261,7 @@ public enum Rankings {
 	public static final String STATS        = "stats";
 	public static final String BADGES       = "badges";
 	public static final String HANDLERS     = "handlers";
-	public static final String CHALLENGES   = "challenges";
+	public static final String MODIFIERS    = "modifiers";
 	public static final String GAME_VERSION = "game_version";
 	public static final String SEED         = "seed";
 	public static final String CUSTOM_SEED	= "custom_seed";
@@ -330,7 +331,7 @@ public enum Rankings {
 		belongings.backpack.items = allItems;
 		
 		//save challenges
-		rec.gameData.put( CHALLENGES, Dungeon.challenges );
+		rec.gameData.put( MODIFIERS, Dungeon.modifiers );
 
 		rec.gameData.put( GAME_VERSION, Dungeon.initialVersion );
 
@@ -366,7 +367,7 @@ public enum Rankings {
 
 		Statistics.restoreFromBundle(data.getBundle(STATS));
 		
-		Dungeon.challenges = data.getInt(CHALLENGES);
+		Dungeon.modifiers = data.contains(MODIFIERS) ? (Modifiers)data.get(MODIFIERS) : new Modifiers();
 
 		Dungeon.initialVersion = data.getInt(GAME_VERSION);
 
@@ -520,6 +521,14 @@ public enum Rankings {
 
 		public String date;
 		public String version;
+
+		//the challenges and modifiers this run was played with
+		public Modifiers modifiers(){
+			if (gameData != null && gameData.contains(MODIFIERS)){
+				return (Modifiers) gameData.get(MODIFIERS);
+			}
+			return new Modifiers();
+		}
 
 		public String desc(){
 			if (win){

@@ -316,7 +316,7 @@ public abstract class Mob extends Char {
 
 	protected void processSwarmIntel( boolean enemyInFOV ){
 		if (alignment == Alignment.ENEMY && state == HUNTING
-				&& Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE)
+				&& Challenges.SWARM_INTELLIGENCE.enabled()
 				&& enemyInFOV && enemy != null && enemy.alignment == Alignment.ALLY) {
 
 			if (timeSeenAt >= now()){

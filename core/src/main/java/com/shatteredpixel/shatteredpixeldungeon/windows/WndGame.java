@@ -62,12 +62,12 @@ public class WndGame extends Window {
 		curBtn.icon(Icons.get(Icons.PREFS));
 
 		// Challenges window
-		if (Dungeon.challenges > 0) {
+		if (Dungeon.modifiers.isChallenged()) {
 			addButton( curBtn = new RedButton( Messages.get(this, "challenges") ) {
 				@Override
 				protected void onClick() {
 					hide();
-					GameScene.show( new WndChallenges( Dungeon.challenges, false ) );
+					GameScene.show( new WndChallenges( Dungeon.modifiers, false ) );
 				}
 			} );
 			curBtn.icon(Icons.get(Icons.CHALLENGE_COLOR));

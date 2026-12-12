@@ -204,7 +204,7 @@ public class WandOfLivingEarth extends DamageWand {
 
 	@Override
 	public String upgradeStat3(int level) {
-		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
+		if (Challenges.FAITH_ARMOR.enabled()){
 			return level + "-" + (2+level);
 		} else {
 			return level + "-" + (3+(3*level));
@@ -416,7 +416,7 @@ public class WandOfLivingEarth extends DamageWand {
 		@Override
 		public int drRoll() {
 			int dr = super.drRoll();
-			if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
+			if (Challenges.FAITH_ARMOR.enabled()){
 				return dr + Random.NormalIntRange(wandLevel, 2 + wandLevel);
 			} else {
 				return dr + Random.NormalIntRange(wandLevel, 3 + 3 * wandLevel);
@@ -428,7 +428,7 @@ public class WandOfLivingEarth extends DamageWand {
 			String desc = Messages.get(this, "desc");
 
 			if (Actor.chars().contains(this)) {
-				if (Dungeon.isChallenged(Challenges.NO_ARMOR)) {
+				if (Challenges.FAITH_ARMOR.enabled()) {
 					desc += "\n\n" + Messages.get(this, "wand_info", wandLevel, 2 + wandLevel);
 				} else {
 					desc += "\n\n" + Messages.get(this, "wand_info", wandLevel, 3 + 3 * wandLevel);

@@ -77,6 +77,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
+import com.shatteredpixel.shatteredpixeldungeon.utils.ChallengesData;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.watabou.noosa.Game;
@@ -179,7 +180,8 @@ public class Dungeon {
 
 	}
 
-	public static int challenges;
+	public static Modifiers modifiers = new Modifiers();
+	public static ChallengesData extraData = new ChallengesData();
 	public static float mobsToChampion;
 
 	public static Hero hero;
@@ -233,7 +235,9 @@ public class Dungeon {
 	public static void init() {
 
 		initialVersion = version = Game.versionCode;
-		challenges = SPDSettings.challenges();
+		modifiers = SPDSettings.modifiers();
+		extraData = new ChallengesData();
+		extraData.init();
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -250,6 +254,7 @@ public class Dungeon {
 			SecretRoom.initForRun();
 
 			Generator.fullReset();
+			Challenges.initGenerator();
 
 		Random.resetGenerators();
 		
@@ -286,8 +291,8 @@ public class Dungeon {
 		GamesInProgress.selectedClass.initHero( hero );
 	}
 
-	public static boolean isChallenged( int mask ) {
-		return (challenges & mask) != 0;
+	public static boolean isChallenged( int id ) {
+		return modifiers.isChallenged( id );
 	}
 
 	public static boolean levelHasBeenGenerated(int depth, int branch){
@@ -605,7 +610,8 @@ public class Dungeon {
 	private static final String DAILY	    = "daily";
 	private static final String DAILY_REPLAY= "daily_replay";
 	private static final String LAST_PLAYED = "last_played";
-	private static final String CHALLENGES	= "challenges";
+	private static final String MODIFIERS	= "modifiers";
+	private static final String EXTRA_DATA	= "extra_data";
 	private static final String MOBS_TO_CHAMPION	= "mobs_to_champion";
 	private static final String HERO		= "hero";
 	private static final String DEPTH		= "depth";
@@ -632,7 +638,8 @@ public class Dungeon {
 			bundle.put( DAILY, daily );
 			bundle.put( DAILY_REPLAY, dailyReplay );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
-			bundle.put( CHALLENGES, challenges );
+			bundle.put( MODIFIERS, modifiers );
+			bundle.put( EXTRA_DATA, extraData );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
 			bundle.put( HERO, hero );
 			bundle.put( DEPTH, depth );
@@ -739,7 +746,7 @@ public class Dungeon {
 		QuickSlotButton.reset();
 		Toolbar.swappedQuickslots = false;
 
-		Dungeon.challenges = bundle.getInt( CHALLENGES );
+		Dungeon.modifiers = bundle.contains( MODIFIERS ) ? (Modifiers) bundle.get( MODIFIERS ) : new Modifiers();
 		Dungeon.mobsToChampion = bundle.getFloat( MOBS_TO_CHAMPION );
 		
 		Dungeon.level = null;
@@ -818,6 +825,13 @@ public class Dungeon {
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
 
+		if (bundle.contains( EXTRA_DATA )) {
+			extraData = (ChallengesData) bundle.get( EXTRA_DATA );
+		} else {
+			extraData = new ChallengesData();
+			extraData.init();
+		}
+
 		Statistics.restoreFromBundle( bundle );
 		Generator.restoreFromBundle( bundle );
 
@@ -858,7 +872,7 @@ public class Dungeon {
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {
 		info.depth = bundle.getInt( DEPTH );
 		info.version = bundle.getInt( VERSION );
-		info.challenges = bundle.getInt( CHALLENGES );
+		info.modifiers = bundle.contains( MODIFIERS ) ? (Modifiers) bundle.get( MODIFIERS ) : new Modifiers();
 		info.seed = bundle.getLong( SEED );
 		info.customSeed = bundle.getString( CUSTOM_SEED );
 		info.daily = bundle.getBoolean( DAILY );

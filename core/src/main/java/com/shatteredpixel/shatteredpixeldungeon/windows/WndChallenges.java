@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -44,7 +45,10 @@ public class WndChallenges extends Window {
 	private boolean editable;
 	private ArrayList<CheckBox> boxes;
 
-	public WndChallenges( int checked, boolean editable ) {
+	//TODO(tcpd-port T1.3): this is a minimal bridge that only lists the nine upstream challenges; the tiered window replaces it
+	private static final Challenges[] SHOWN = Challenges.upstreamChallenges();
+
+	public WndChallenges( Modifiers checked, boolean editable ) {
 
 		super();
 
@@ -62,12 +66,12 @@ public class WndChallenges extends Window {
 		boxes = new ArrayList<>();
 
 		float pos = TTL_HEIGHT;
-		for (int i=0; i < Challenges.NAME_IDS.length; i++) {
+		for (int i=0; i < SHOWN.length; i++) {
 
-			final String challenge = Challenges.NAME_IDS[i];
+			final Challenges challenge = SHOWN[i];
 			
-			CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
-			cb.checked( (checked & Challenges.MASKS[i]) != 0 );
+			CheckBox cb = new CheckBox( Messages.titleCase(challenge.localizedName()) );
+			cb.checked( checked.isChallenged(challenge) );
 			cb.active = editable;
 
 			if (i > 0) {
@@ -83,7 +87,7 @@ public class WndChallenges extends Window {
 				protected void onClick() {
 					super.onClick();
 					ShatteredPixelDungeon.scene().add(
-							new WndMessage(Messages.get(Challenges.class, challenge+"_desc"))
+							new WndMessage(challenge.description())
 					);
 				}
 			};
@@ -100,13 +104,12 @@ public class WndChallenges extends Window {
 	public void onBackPressed() {
 
 		if (editable) {
-			int value = 0;
+			//only touch the entries shown here, any other selected entries are kept
+			Modifiers value = SPDSettings.modifiers();
 			for (int i=0; i < boxes.size(); i++) {
-				if (boxes.get( i ).checked()) {
-					value |= Challenges.MASKS[i];
-				}
+				value.set( SHOWN[i], boxes.get( i ).checked() );
 			}
-			SPDSettings.challenges( value );
+			SPDSettings.modifiers( value );
 		}
 
 		super.onBackPressed();

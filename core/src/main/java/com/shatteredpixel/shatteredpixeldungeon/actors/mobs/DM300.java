@@ -81,7 +81,7 @@ public class DM300 extends Mob {
 	{
 		spriteClass = DM300Sprite.class;
 
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
+		HP = HT = Challenges.STRONGER_BOSSES.enabled() ? 400 : 300;
 		EXP = 30;
 		defenseSkill = 15;
 
@@ -110,7 +110,7 @@ public class DM300 extends Mob {
 	public boolean chargeAnnounced = false;
 
 	private final int MIN_COOLDOWN = 5;
-	private final int MAX_COOLDOWN = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 7 : 9;
+	private final int MAX_COOLDOWN = Challenges.STRONGER_BOSSES.enabled() ? 7 : 9;
 
 	private int turnsSinceLastAbility = -1;
 	private int abilityCooldown = Random.NormalIntRange(MIN_COOLDOWN, MAX_COOLDOWN);
@@ -375,7 +375,7 @@ public class DM300 extends Mob {
 
 		Ballistica trajectory = new Ballistica(pos, target.pos, Ballistica.STOP_TARGET);
 
-		int gasMulti = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2 : 1;
+		int gasMulti = Challenges.STRONGER_BOSSES.enabled() ? 2 : 1;
 
 		//we delay the gas generation to just before the target acts, to prevent cases where partial turns can result in instant gas damage
 		Actor.addDelayed(new Actor() {
@@ -488,13 +488,13 @@ public class DM300 extends Mob {
 		if (dmgTaken > 0) {
 			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 			if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmgTaken/2f);
+				if (Challenges.STRONGER_BOSSES.enabled())   lock.addTime(dmgTaken/2f);
 				else                                                    lock.addTime(dmgTaken);
 			}
 		}
 
 		int threshold;
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+		if (Challenges.STRONGER_BOSSES.enabled()){
 			threshold = HT / 4 * (3 - pylonsActivated);
 		} else {
 			threshold = HT / 3 * (2 - pylonsActivated);
@@ -508,7 +508,7 @@ public class DM300 extends Mob {
 	}
 
 	public int totalPylonsToActivate(){
-		return Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 3 : 2;
+		return Challenges.STRONGER_BOSSES.enabled() ? 3 : 2;
 	}
 
 	@Override
@@ -525,7 +525,7 @@ public class DM300 extends Mob {
 		((CavesBossLevel)Dungeon.level).activatePylon();
 		pylonsActivated++;
 
-		spend(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2f : 3f);
+		spend(Challenges.STRONGER_BOSSES.enabled() ? 2f : 3f);
 		yell(Messages.get(this, "charging"));
 		sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 		((DM300Sprite)sprite).updateChargeState(true);
@@ -640,7 +640,7 @@ public class DM300 extends Mob {
 				}
 				Dungeon.level.cleanWalls();
 				Dungeon.observe();
-				spend(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2f : 3f);
+				spend(Challenges.STRONGER_BOSSES.enabled() ? 2f : 3f);
 
 				bestpos = pos;
 				for (int i : PathFinder.NEIGHBOURS8){
@@ -689,13 +689,13 @@ public class DM300 extends Mob {
 		@Override
 		public void affectChar(Char ch) {
 			if (!(ch instanceof DM300 || ch instanceof Pylon)){
-				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
+				if (Challenges.STRONGER_BOSSES.enabled()) {
 					ch.damage(Random.NormalIntRange(10, 20), this);
 				} else {
 					ch.damage(Random.NormalIntRange(6, 12), this);
 				}
 				if (ch.isAlive()) {
-					Buff.prolong(ch, Paralysis.class, Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 5 : 3);
+					Buff.prolong(ch, Paralysis.class, Challenges.STRONGER_BOSSES.enabled() ? 5 : 3);
 				} else if (ch == Dungeon.hero){
 					Dungeon.fail( target );
 					GLog.n( Messages.get( GnollGeomancer.class, "rockfall_kill") );

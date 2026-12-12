@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.Modifiers;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
@@ -71,6 +72,7 @@ import com.watabou.utils.RectF;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -234,8 +236,8 @@ public class HeroSelectScene extends PixelScene {
 		}
 
 		if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-			Dungeon.challenges = 0;
-			SPDSettings.challenges(0);
+			Dungeon.modifiers = new Modifiers();
+			SPDSettings.modifiers(new Modifiers());
 			SPDSettings.customSeed("");
 		}
 
@@ -404,7 +406,7 @@ public class HeroSelectScene extends PixelScene {
 	private void updateOptionsColor(){
 		if (!SPDSettings.customSeed().isEmpty()){
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
-		} else if (SPDSettings.challenges() != 0){
+		} else if (SPDSettings.modifiers().isChallenged()){
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
 		} else {
 			btnOptions.icon().resetColor();
@@ -807,17 +809,17 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 
-					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.challenges(), true) {
+					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.modifiers(), true) {
 						public void onBackPressed() {
 							super.onBackPressed();
-							icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							icon(Icons.get(SPDSettings.modifiers().isChallenged() ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 							updateOptionsColor();
 						}
 					} );
 				}
 			};
 			challengeButton.leftJustify = true;
-			challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+			challengeButton.icon(Icons.get(SPDSettings.modifiers().isChallenged() ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 			add(challengeButton);
 			buttons.add(challengeButton);
 
@@ -888,7 +890,8 @@ public class HeroSelectScene extends PixelScene {
 				chkChals.setRect(0, 20, 120, 16);
 				add(chkChals);
 
-				int max = Challenges.MAX_CHALS;
+				//TODO(tcpd-port T1.3): randomizes among the nine upstream challenges only
+				int max = Challenges.upstreamChallenges().length;
 				optChals = new OptionSlider(Messages.get(HeroSelectScene.class, "randomize_chals_title"), "0", Integer.toString(max), 0, max) {
 					@Override
 					protected void onChange() {
@@ -896,7 +899,7 @@ public class HeroSelectScene extends PixelScene {
 					}
 				};
 				optChals.enable(false);
-				optChals.setSelectedValue(Challenges.activeChallenges(SPDSettings.challenges()));
+				optChals.setSelectedValue(SPDSettings.modifiers().activeChallenges());
 				optChals.setRect(0, 38, 120, 22);
 				add(optChals);
 
@@ -920,18 +923,19 @@ public class HeroSelectScene extends PixelScene {
 
 						if (chkChals.checked()){
 							int chals = optChals.getSelectedValue();
-							ArrayList<Integer> chalMasks = new ArrayList<>();
-							for (int i = 0; i < Challenges.MAX_CHALS; i++){
-								chalMasks.add((int)Math.pow(2, i));
+							ArrayList<Challenges> chalList = new ArrayList<>(Arrays.asList(Challenges.upstreamChallenges()));
+							Random.shuffle(chalList);
+							//only the randomized entries are replaced, other selected modifiers are kept
+							Modifiers mods = SPDSettings.modifiers();
+							for (Challenges chal : Challenges.upstreamChallenges()){
+								mods.set(chal, false);
 							}
-							Random.shuffle(chalMasks);
-							int mask = 0;
 							for (int i = 0; i < chals; i++){
-								mask += chalMasks.remove(0);
+								mods.set(chalList.remove(0), true);
 							}
-							SPDSettings.challenges(mask);
-							challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
-							ShatteredPixelDungeon.scene().addToFront(new WndChallenges(mask, false));
+							SPDSettings.modifiers(mods);
+							challengeButton.icon(Icons.get(SPDSettings.modifiers().isChallenged() ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							ShatteredPixelDungeon.scene().addToFront(new WndChallenges(mods, false));
 						}
 
 						if (chkHero.checked()){

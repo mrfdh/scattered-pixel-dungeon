@@ -117,7 +117,7 @@ public class WndRanking extends WndTabbed {
 			Group[] pages =
 					{new StatsTab(), new TalentsTab(), new ItemsTab(), new BadgesTab(), null};
 
-			if (Dungeon.challenges != 0) pages[4] = new ChallengesTab();
+			if (Dungeon.modifiers.isChallenged()) pages[4] = new ChallengesTab();
 
 			for (int i = 0; i < pages.length; i++) {
 
@@ -472,12 +472,14 @@ public class WndRanking extends WndTabbed {
 
 			float pos = 0;
 
-			for (int i=0; i < Challenges.NAME_IDS.length; i++) {
+			//TODO(tcpd-port T1.3, T4.1): only lists the nine upstream challenges, the ranking view of all modifiers comes with the new UI
+			Challenges[] shown = Challenges.upstreamChallenges();
+			for (int i=0; i < shown.length; i++) {
 
-				final String challenge = Challenges.NAME_IDS[i];
+				final Challenges challenge = shown[i];
 
-				CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
-				cb.checked( (Dungeon.challenges & Challenges.MASKS[i]) != 0 );
+				CheckBox cb = new CheckBox( Messages.titleCase(challenge.localizedName()) );
+				cb.checked( Dungeon.modifiers.isChallenged(challenge) );
 				cb.active = false;
 
 				if (i > 0) {
@@ -492,7 +494,7 @@ public class WndRanking extends WndTabbed {
 					protected void onClick() {
 						super.onClick();
 						ShatteredPixelDungeon.scene().add(
-								new WndMessage(Messages.get(Challenges.class, challenge+"_desc"))
+								new WndMessage(challenge.description())
 						);
 					}
 				};

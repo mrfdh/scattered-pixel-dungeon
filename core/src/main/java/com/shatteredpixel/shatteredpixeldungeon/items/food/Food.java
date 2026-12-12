@@ -113,7 +113,7 @@ public class Food extends Item {
 	
 	protected void satisfy( Hero hero ){
 		float foodVal = energy;
-		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
+		if (Challenges.ON_DIET.enabled()){
 			foodVal /= 3f;
 		}
 

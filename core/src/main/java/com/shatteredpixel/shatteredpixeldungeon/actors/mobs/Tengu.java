@@ -87,7 +87,7 @@ public class Tengu extends Mob {
 	{
 		spriteClass = TenguSprite.class;
 		
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 250 : 200;
+		HP = HT = Challenges.STRONGER_BOSSES.enabled() ? 250 : 200;
 		EXP = 20;
 		defenseSkill = 15;
 		
@@ -153,7 +153,7 @@ public class Tengu extends Mob {
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
 		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(2*dmg/3f);
+			if (Challenges.STRONGER_BOSSES.enabled())   lock.addTime(2*dmg/3f);
 			else                                                    lock.addTime(dmg);
 		}
 
@@ -457,7 +457,7 @@ public class Tengu extends Mob {
 			
 			abilityCooldown--;
 			
-			if (targetAbilityUses() - abilitiesUsed >= 4 && !Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+			if (targetAbilityUses() - abilitiesUsed >= 4 && !Challenges.STRONGER_BOSSES.enabled()){
 				//Very behind in ability uses, use one right away!
 				//but not on bosses challenge, we already cast quickly then
 				abilityCooldown = 0;
@@ -499,7 +499,7 @@ public class Tengu extends Mob {
 				abilityToUse = BOMB_ABILITY;
 			} else if (abilitiesUsed == 1){
 				abilityToUse = SHOCKER_ABILITY;
-			} else if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
+			} else if (Challenges.STRONGER_BOSSES.enabled()) {
 				abilityToUse = Random.Int(2)*2; //0 or 2, can't roll fire ability with challenge
 			} else {
 				abilityToUse = Random.Int(3);
@@ -531,7 +531,7 @@ public class Tengu extends Mob {
 						break;
 				}
 				//always use the fire ability with the bosses challenge
-				if (abilityUsed && abilityToUse != FIRE_ABILITY && Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+				if (abilityUsed && abilityToUse != FIRE_ABILITY && Challenges.STRONGER_BOSSES.enabled()){
 					throwFire(Tengu.this, Dungeon.hero);
 				}
 			}
@@ -539,7 +539,7 @@ public class Tengu extends Mob {
 		}
 		
 		//spend 1 less turn if seriously behind on ability uses
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+		if (Challenges.STRONGER_BOSSES.enabled()){
 			if (targetAbilityUses() - abilitiesUsed >= 4) {
 				//spend no time
 			} else {

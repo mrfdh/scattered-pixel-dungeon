@@ -142,7 +142,7 @@ public class GamesInProgress {
 		info.lastPlayed = Dungeon.lastPlayed;
 		
 		info.depth = Dungeon.depth;
-		info.challenges = Dungeon.challenges;
+		info.modifiers = Dungeon.modifiers;
 
 		info.seed = Dungeon.seed;
 		info.customSeed = Dungeon.customSeedText;
@@ -179,7 +179,7 @@ public class GamesInProgress {
 
 		public int depth;
 		public int version;
-		public int challenges;
+		public Modifiers modifiers = new Modifiers();
 
 		public long seed;
 		public String customSeed;

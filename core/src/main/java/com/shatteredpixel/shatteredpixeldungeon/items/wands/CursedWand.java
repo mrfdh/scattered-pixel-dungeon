@@ -444,7 +444,7 @@ public class CursedWand {
 			if (Dungeon.level.map[pos] != Terrain.ALCHEMY
 					&& !Dungeon.level.pit[pos]
 					&& Dungeon.level.traps.get(pos) == null
-					&& !Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
+					&& !Challenges.BARREN_LAND.enabled()) {
 				return true;
 			} else {
 				return false;
