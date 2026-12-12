@@ -49,6 +49,11 @@ import java.util.ArrayList;
 
 public class GnollRockfallTrap extends RockfallTrap {
 
+	{
+		//Mod: scripted mine rockfalls always disarm even under REPEATER
+		disarmedByActivation = true;
+	}
+
 	@Override
 	public void activate() {
 
