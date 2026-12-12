@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -256,11 +257,16 @@ public class StartScene extends PixelScene {
 					lastPlayed.text(Messages.get(StartScene.class, "months_ago", diff / (30L * 24 * 60 * 60_000)));
 				}
 				
-				depth.text(Integer.toString(info.depth));
+				depth.text(info.floorName(info.depth)); // TCPD (T3.B)
 				depth.measure();
 				
-				//TODO(tcpd-port T3.B): show "??" instead of the level with AMNESIA or ANALGESIA enabled
-				level.text(Integer.toString(info.level));
+				// TCPD (T3.B)
+				if (info.modifiers.isChallenged(Challenges.AMNESIA.id)
+						|| info.modifiers.isChallenged(Challenges.ANALGESIA.id)) {
+					level.text("??");
+				} else {
+					level.text(Integer.toString(info.level));
+				}
 				level.measure();
 				
 				if (info.modifiers.isChallenged()){

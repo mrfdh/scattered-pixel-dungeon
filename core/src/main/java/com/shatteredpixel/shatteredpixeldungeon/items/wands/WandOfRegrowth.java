@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ScorchedEarth;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -75,6 +76,7 @@ public class WandOfRegrowth extends Wand {
 
 	@Override
 	public boolean tryToZap(Hero owner, int target) {
+		if (ScorchedEarth.regrowthBackfires(owner, this)) return false; // TCPD (T3.B)
 		if (super.tryToZap(owner, target)){
 			this.target = target;
 			return true;

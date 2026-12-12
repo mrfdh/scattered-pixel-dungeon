@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -43,6 +44,13 @@ public class Intoxication extends Buff {
 
 	{
 		type = buffType.NEGATIVE;
+	}
+
+	//INTOXICATION: potions are drugs
+	public static void onDrink( Hero hero, boolean exotic ) {
+		if (Challenges.INTOXICATION.enabled()) {
+			Buff.affect( hero, Intoxication.class ).extend( exotic ? EXOTIC_INTOXICATION : POION_INTOXICATION );
+		}
 	}
 
 	public static void applyMajor(Char targ) {

@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.Random;
@@ -53,6 +55,21 @@ public class Amnesia extends Buff {
 
 		spend(TICK);
 		return true;
+	}
+
+	//called after the hero's sight is updated: only what is seen right now (and adjacent) stays remembered
+	public static void forgetUnseen( Level level ) {
+		if (!Challenges.AMNESIA.enabled()) return;
+
+		boolean forgot = false;
+		for (int i = 0; i < level.length(); i++) {
+			if (level.visited[i] && !level.heroFOV[i] && !level.adjacent( i, Dungeon.hero.pos )) {
+				level.visited[i] = false;
+				forgot = true;
+			}
+		}
+		//a partial update would not darken cells which were forgotten
+		if (forgot) GameScene.updateFog();
 	}
 
 	@Override

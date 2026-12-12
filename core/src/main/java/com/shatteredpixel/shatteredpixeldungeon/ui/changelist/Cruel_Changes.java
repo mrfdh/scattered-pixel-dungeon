@@ -417,7 +417,7 @@ public class Cruel_Changes {
 		changes.addButton(new ChangeButton(Icons.get(Icons.CHALLENGE_COLOR), Messages.get(Challenges.class, "room_lock"), Messages.get(Challenges.class, "room_lock_desc")));
 
 		Image thermometer = new Image(Assets.Interfaces.BUFFS_LARGE);
-		thermometer.frame(film.get(/* TODO(tcpd-port T3.B): BuffIndicator.THERMOMETER */ BuffIndicator.FIRE));
+		thermometer.frame(film.get(BuffIndicator.THERMOMETER));
 		changes.addButton(new ChangeButton(thermometer, Messages.get(Challenges.class, "scorched_earth"), Messages.get(Challenges.class, "scorched_earth_desc")));
 
 		Image fire = new Image(Assets.Interfaces.BUFFS_LARGE);
@@ -522,10 +522,10 @@ public class Cruel_Changes {
 		changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.SCROLL_HOLDER), Messages.get(Challenges.class, "thoughtless"), Messages.get(Challenges.class, "thoughtless_desc")));
 		changes.addButton(new ChangeButton(new SuccubusSprite(), Messages.get(Challenges.class, "exhibitionism"), Messages.get(Challenges.class, "exhibitionism_desc")));
 		Image clock1 = new Image(Assets.Interfaces.BUFFS_LARGE);
-		clock1.frame(film.get(/* TODO(tcpd-port T3.B): BuffIndicator.COUNTDOWN1 */ BuffIndicator.TIME));
+		clock1.frame(film.get(BuffIndicator.COUNTDOWN1));
 		clock1.hardlight(0x0000ff);
 		Image clock2 = new Image(Assets.Interfaces.BUFFS_LARGE);
-		clock2.frame(film.get(/* TODO(tcpd-port T3.B): BuffIndicator.COUNTDOWN1 */ BuffIndicator.TIME));
+		clock2.frame(film.get(BuffIndicator.COUNTDOWN1));
 		clock2.hardlight(0x00ffff);
 		Image eye = new Image(Assets.Interfaces.BUFFS_LARGE);
 		eye.frame(film.get(BuffIndicator.RAGE));
@@ -741,7 +741,7 @@ public class Cruel_Changes {
 		changes.addButton(new ChangeButton(Icons.CHALLENGE_HELL.get(), Messages.get(Challenges.class, "lobotomy"), Messages.get(Challenges.class, "lobotomy_desc")));
 		changes.addButton(new ChangeButton(new SwarmSprite(), Messages.get(Challenges.class, "invasion"), Messages.get(Challenges.class, "invasion_desc")));
 		Image clock = new Image(Assets.Interfaces.BUFFS_LARGE);
-		clock.frame(film.get(/* TODO(tcpd-port T3.B): BuffIndicator.COUNTDOWN2 */ BuffIndicator.TIME));
+		clock.frame(film.get(BuffIndicator.COUNTDOWN2));
 		changes.addButton(new ChangeButton(clock, Messages.get(Challenges.class, "racing_the_death"), Messages.get(Challenges.class, "racing_the_death_desc")));
 		changes.addButton(new ChangeButton(new AlbinoSprite(), Messages.get(Challenges.class, "evolution"), Messages.get(Challenges.class, "evolution_desc")));
 		changes.addButton(new ChangeButton(blessedAnkh(), Messages.get(Challenges.class, "rebirth"), Messages.get(Challenges.class, "rebirth_desc")));
@@ -778,7 +778,7 @@ public class Cruel_Changes {
 		changes.addButton(new ChangeButton(new BlackjackkeeperSprite(), Messages.get(Challenges.class, "blackjack"), Messages.get(Challenges.class, "blackjack_desc")));
 		changes.addButton(new ChangeButton(new SwarmSprite(), Messages.get(Challenges.class, "horde"), Messages.get(Challenges.class, "horde_desc")));
 		Image clock = new Image(Assets.Interfaces.BUFFS_LARGE);
-		clock.frame(film.get(/* TODO(tcpd-port T3.B): BuffIndicator.COUNTDOWN1 */ BuffIndicator.TIME));
+		clock.frame(film.get(BuffIndicator.COUNTDOWN1));
 		changes.addButton(new ChangeButton(clock, Messages.get(Challenges.class, "countdown"), Messages.get(Challenges.class, "countdown_desc")));
 		changes.addButton(new ChangeButton(Icons.get(Icons.CHALLENGE_GREY), Messages.get(Challenges.class, "analgesia"), Messages.get(Challenges.class, "analgesia_desc")));
 		changes.addButton(new ChangeButton(new Image(Assets.Sprites.ITEM_ICONS, 56, 16, 8, 8), Messages.get(Challenges.class, "big_levels"), Messages.get(Challenges.class, "big_levels_desc")));

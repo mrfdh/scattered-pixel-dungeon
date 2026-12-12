@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.levelpacks.LevelPack;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -200,6 +201,13 @@ public class GamesInProgress {
 		
 		public int goldCollected;
 		public int maxDepth;
+
+		// TCPD (T3.B)
+		public LevelPack levelPack;
+
+		public String floorName( int depth ){
+			return levelPack != null ? levelPack.displayName(depth, 0) : Integer.toString(depth);
+		}
 	}
 	
 	public static final Comparator<GamesInProgress.Info> levelComparator = new Comparator<GamesInProgress.Info>() {

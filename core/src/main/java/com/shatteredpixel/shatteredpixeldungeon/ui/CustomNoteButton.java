@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -130,18 +131,19 @@ public class CustomNoteButton extends IconButton {
 			int top = height+2;
 			int left = 0;
 
-			for (int i = Statistics.deepestFloor; i > 0; i --){
+			// TCPD (T3.B): the floors of the level pack, deepest first
+			for (int i : Dungeon.levelPack.depthsUpTo(Statistics.deepestFloor)){
 				if (i % 5 == 0 && left > 0){
 					left = 0;
 					top += 17;
 				}
 				int finalI = i;
-				RedButton btnDepth = new RedButton(Integer.toString(finalI)){
+				RedButton btnDepth = new RedButton(Dungeon.levelPack.displayName(finalI, 0)){
 					@Override
 					protected void onClick() {
 						addNote(WndDepthSelect.this, new Notes.CustomRecord(finalI, "", ""),
 								Messages.get(CustomNoteButton.class, "new_floor"),
-								Messages.get(CustomNoteButton.class, "new_floor_title", finalI));
+								Dungeon.levelPack.relabel(Messages.get(CustomNoteButton.class, "new_floor_title", finalI), finalI));
 					}
 				};
 				btnDepth.setRect(left, top, 23, 16);
