@@ -330,6 +330,7 @@ public abstract class Level implements Bundlable {
 		
 		createMobs();
 		createItems();
+		LevelPopulation.afterItems(this);
 
 		Random.popGenerator();
 	}

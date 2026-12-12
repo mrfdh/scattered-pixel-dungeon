@@ -114,7 +114,8 @@ public class HolderMimic extends Mimic {
 			mob = Mimic.spawnAt(pos, HolderMimic.class);
 			heap.copyTo(((HolderMimic) mob).heap = new Heap());
 		}
-		if (Actor.findChar(pos) == null) {
+		//actors aren't initialized during level generation, so also check the mob list
+		if (Actor.findChar(pos) == null && level.findMob(pos) == null) {
 			level.mobs.add(mob);
 			if (ShatteredPixelDungeon.scene() instanceof GameScene) {
 				GameScene.add(mob);

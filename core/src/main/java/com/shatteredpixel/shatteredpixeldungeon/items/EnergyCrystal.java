@@ -29,11 +29,12 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Currency;
 import com.watabou.noosa.audio.Sample;
 
 import java.util.ArrayList;
 
-public class EnergyCrystal extends Item {
+public class EnergyCrystal extends CurrencyItem {
 
 	{
 		image = ItemSpriteSheet.ENERGY;
@@ -81,6 +82,11 @@ public class EnergyCrystal extends Item {
 	@Override
 	public boolean isIdentified() {
 		return true;
+	}
+
+	@Override
+	public Currency currency() {
+		return Currency.ENERGY;
 	}
 
 }

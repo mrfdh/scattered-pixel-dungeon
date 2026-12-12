@@ -83,6 +83,7 @@ public abstract class MobSummonTrap extends Trap {
 				mob.state = mob.WANDERING;
 			}
 			mob.pos = point;
+			Dungeon.level.rollForChampion( mob );
 			GameScene.add( mob, delay );
 		}
 		return mob;
