@@ -87,8 +87,13 @@ public class TcpdHero {
 			return false;
 		}
 		float bleed = Math.max( Math.round( dmg * hero.resist( src.getClass() ) ) / 2, 1 );
+		Bleeding bleeding = Buff.affect( hero, Bleeding.class );
+		//attaching can be refused without immunity, e.g. by PotionOfCleansing.Cleanse
+		if (bleeding.target != hero) {
+			return false;
+		}
 		//the first decay is applied up front, as Bleeding.set does
-		Buff.affect( hero, Bleeding.class ).extend( Random.NormalFloat( bleed / 2f, bleed ) );
+		bleeding.extend( Random.NormalFloat( bleed / 2f, bleed ) );
 		hero.needsIncomingDOTUpdate = true;
 		return true;
 	}
