@@ -796,6 +796,10 @@ public class PrisonBossLevel extends Level {
 			
 			this.area = area;
 		}
+
+		public void setFadeDelay(float fadeDelay) {
+			this.fadeDelay = fadeDelay;
+		}
 		
 		@Override
 		public Tilemap create() {

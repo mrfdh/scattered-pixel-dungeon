@@ -108,6 +108,7 @@ public class Imp extends NPC {
 
 	@Override
 	public boolean add( Buff buff ) {
+		if (buff.challengeBuff) return super.add(buff);
 		return false;
 	}
 	

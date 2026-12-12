@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -92,6 +93,7 @@ public class Wandmaker extends NPC {
 
 	@Override
 	public boolean add( Buff buff ) {
+		if (buff.challengeBuff) return super.add(buff);
 		return false;
 	}
 	
@@ -330,21 +332,23 @@ public class Wandmaker extends NPC {
 
 				spawned = true;
 
+				Generator.Category category = Challenges.MOONSHINE_WANDS.enabled() ? Generator.Category.TRI_WAND : Generator.Category.WAND;
+
 				given = false;
-				wand1 = (Wand) Generator.random(Generator.Category.WAND);
-				wand1.cursed = false;
+				wand1 = (Wand) Generator.random(category);
+				wand1.cursed = Challenges.CURSED.enabled();
 				wand1.upgrade();
 
-				wand2 = (Wand) Generator.random(Generator.Category.WAND);
+				wand2 = (Wand) Generator.random(category);
 				ArrayList<Item> toUndo = new ArrayList<>();
 				while (wand2.getClass() == wand1.getClass()) {
 					toUndo.add(wand2);
-					wand2 = (Wand) Generator.random(Generator.Category.WAND);
+					wand2 = (Wand) Generator.random(category);
 				}
 				for (Item i :toUndo){
 					Generator.undoDrop(i);
 				}
-				wand2.cursed = false;
+				wand2.cursed = Challenges.CURSED.enabled();
 				wand2.upgrade();
 				
 			}

@@ -306,6 +306,7 @@ public class CrystalSpire extends Mob {
 
 	@Override
 	public boolean add( Buff buff ) {
+		if (buff.challengeBuff) return super.add(buff);
 		return false; //immune to all buffs and debuffs
 	}
 

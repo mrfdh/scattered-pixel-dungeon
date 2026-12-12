@@ -96,6 +96,7 @@ public class Shopkeeper extends NPC {
 	
 	@Override
 	public boolean add( Buff buff ) {
+		if (buff.challengeBuff) return super.add(buff);
 		if (buff.type == Buff.buffType.NEGATIVE){
 			processHarm();
 		}
