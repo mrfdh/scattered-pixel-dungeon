@@ -21,11 +21,15 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 public class StoneOfBlink extends Runestone {
 	
@@ -52,6 +56,11 @@ public class StoneOfBlink extends Runestone {
 	
 	@Override
 	protected void activate(int cell) {
+		// TCPD (T5.2g): LINEAR forbids teleporting to unexplored places, as with Ethereal Chains and Flash
+		if (Challenges.LINEAR.enabled() && !Dungeon.level.visited[cell]) {
+			GLog.w( Messages.get(ScrollOfTeleportation.class, "cant_reach") );
+			return;
+		}
 		ScrollOfTeleportation.teleportToLocation(curUser, cell);
 	}
 }

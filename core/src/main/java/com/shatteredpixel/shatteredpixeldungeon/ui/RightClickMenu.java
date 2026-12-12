@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -58,6 +59,11 @@ public class RightClickMenu extends Component {
 
 	public RightClickMenu(Item item){
 		ArrayList<String> actions = item.actions(Dungeon.hero);
+		for (int i = actions.size() - 1; i >= 0; i--){
+			if (Challenges.isActionBanned(item, actions.get(i))){
+				actions.remove(i);
+			}
+		}
 		if (actions.remove(item.defaultAction())) {
 			actions.add(0, item.defaultAction());
 		}
