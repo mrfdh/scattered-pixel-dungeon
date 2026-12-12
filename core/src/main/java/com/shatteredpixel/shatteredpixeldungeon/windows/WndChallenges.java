@@ -312,7 +312,7 @@ public class WndChallenges extends Window {
 
 	private void updateDifficulty() {
 		String diff = Messages.get(Difficulty.class, Difficulty.align(modifiers).name);
-		String text = Messages.get(this, "difficulty", diff, Difficulty.calculateDifficulty(modifiers));
+		String text = Messages.get(this, "difficulty", diff, Difficulty.scoreMultiplier(modifiers));
 		if (modifiers.isCheesed()) {
 			text = Messages.get(this, "difficulty_mod", text);
 		}

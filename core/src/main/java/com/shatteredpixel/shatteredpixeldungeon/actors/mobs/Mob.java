@@ -1084,12 +1084,7 @@ public abstract class Mob extends Char {
 
 	@Override
 	public String name() {
-		if (Challenges.AGNOSIA.enabled()) {
-			return Challenges.CRAB_RAVE.enabled()
-					? Messages.get(Mob.class, "name_rave")
-					: Messages.get(Mob.class, "name_unknown");
-		}
-		return super.name();
+		return MobChallengeHooks.formatName(this, super.name());
 	}
 
 	public boolean canAscend() {

@@ -24,6 +24,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -59,42 +61,12 @@ public final class MobResurrection {
 
 	/** @return how many times this mob may come back to life */
 	public static int maxLevel( Mob mob ) {
-		if ( Challenges.ASCENSION.enabled() || mob.buff( Ascension.ForcedAscension.class ) != null ) {
-			return 6;
-		} else if ( Challenges.REBIRTH.enabled() ) {
-			return 1;
-		}
-		return 0;
+		return Challenges.maxAscension( mob );
 	}
 
 	/** @return the probability that this death does not stick */
 	public static float chance( Mob mob ) {
-		Ascension buff = mob.buff( Ascension.class );
-		int level = buff == null ? 0 : buff.level;
-
-		if ( level >= 2 && mob.buff( Extermination.class ) != null ) return 0;
-		if ( mob.buff( Ascension.ForcedAscension.class ) != null ) return 1;
-
-		float chance = .33f;
-
-		float expected = Math.max( mob.maxLvl, Dungeon.scalingDepth() );
-		float heroLvl = Dungeon.hero.lvl;
-
-		if ( heroLvl > expected ) {
-			float offset = Math.max( 0, 10 - expected );
-			chance = .33f + ((1 - .33f) * ((heroLvl - expected + offset) * 30 / (35 - offset - expected))) / 30;
-		}
-
-		if ( Statistics.amuletObtained && chance < .66f ) {
-			chance = .66f;
-		}
-
-		if ( level > 0 ) {
-			if ( heroLvl <= expected )     chance *= 0.5 / Math.sqrt( level );
-			if ( heroLvl <= expected + 2 ) chance *= 0.75 / Math.sqrt( level );
-		}
-
-		return chance;
+		return Challenges.ascendingChance( mob );
 	}
 
 	/**
@@ -111,8 +83,11 @@ public final class MobResurrection {
 		//allies stay dead, but corrupted enemies can break free by coming back
 		if ( mob.alignment != Char.Alignment.ENEMY && mob.buff( Corruption.class ) == null ) return false;
 
-		Ascension buff = Buff.affect( mob, Ascension.class );
-		if ( buff.level >= max || Random.Float() >= chance( mob ) ) return false;
+		//only attach the buff once the mob actually comes back (the mod attached a level 0 buff to every corpse)
+		Ascension existing = mob.buff( Ascension.class );
+		if ( existing != null && existing.level >= max ) return false;
+		if ( Random.Float() >= chance( mob ) ) return false;
+		Ascension buff = existing != null ? existing : Buff.affect( mob, Ascension.class );
 
 		buff.level++;
 		mob.HT *= 2;
@@ -120,6 +95,9 @@ public final class MobResurrection {
 
 		PotionOfHealing.cure( mob );
 		Buff.detachMany( mob, Paralysis.class, Corruption.class, Doom.class, Tumblered.class );
+		if ( buff.level == 5 ) {
+			Buff.affect( mob, Ascension.ForcedAscension.class, 2f );
+		}
 
 		if ( mob.sprite != null ) {
 			float mult = (float) buff.level / max;
@@ -135,6 +113,9 @@ public final class MobResurrection {
 				new Flare( 8, 64 ).color( 0xFF0000, false ).show( mob.sprite, 4f );
 				CellEmitter.get( mob.pos ).start( Speck.factory( Speck.RED_LIGHT ), 0.2f, 9 );
 			}
+		}
+		if ( buff.level == 6 ) {
+			GLog.n( Messages.get( Mob.class, "immortality", mob.name() ) );
 		}
 		return true;
 	}

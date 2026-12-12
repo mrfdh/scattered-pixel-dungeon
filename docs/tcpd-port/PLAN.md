@@ -1,6 +1,6 @@
 # Port Too Cruel Pixel Dungeon onto Shattered Pixel Dungeon v4.0.3
 
-Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) profiled 2026-12-12: full `pos()` refactor **not ported** for now (see §1a). Phase 3 Wave A (T3.A–T3.C) merged 2026-12-12 (compile-checked only; KING_OF_A_HILL and MANIFESTING_MYRIADS wait on T3.E mob counts).
+Status: in progress. Written 2026-12-11. Phase 0 done 2026-12-12 (see `inventory.md`, the work-tracking source of truth; it supersedes `challenge-inventory.md`). Phase 1 (T1.1–T1.3) and Phase 2 (T2.1–T2.6, plus integration sweep T2.X) done 2026-12-12. T2.7 (spatial hash) profiled 2026-12-12: full `pos()` refactor **not ported** for now (see §1a). Phase 3 Wave A (T3.A–T3.C), Wave B (T3.D, T3.E) and Phase 4 (T4.1, T4.2) merged 2026-12-12 (compile-checked only; see `dropped.md` "Wave B integration" for leftovers). Next: T3.F sweep.
 
 ## 1. Facts this plan is built on
 

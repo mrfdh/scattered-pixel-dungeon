@@ -267,14 +267,14 @@ public enum Rankings {
 
 		}
 
-		//TODO(tcpd-port T4.2): the multiplier should come from Difficulty (D7), for now it scales with the challenge count like upstream
-		Statistics.chalMultiplier = (float)Math.pow(1.25, Dungeon.modifiers.activeChallenges());
-		Statistics.chalMultiplier = Math.round(Statistics.chalMultiplier*20f)/20f;
+		// TCPD (T4.2 / D7): derive challenge score multiplier from Difficulty rather than raw challenge count
+		Statistics.chalMultiplier = Difficulty.scoreMultiplier(Dungeon.modifiers);
 
 		Statistics.totalScore = Statistics.progressScore + Statistics.treasureScore + Statistics.exploreScore
 					+ Statistics.totalBossScore + Statistics.totalQuestScore;
 
-		Statistics.totalScore *= Statistics.winMultiplier * Statistics.chalMultiplier;
+		Statistics.totalScore = (int) Math.min(Integer.MAX_VALUE,
+				Math.round((double) Statistics.totalScore * Statistics.winMultiplier * Statistics.chalMultiplier));
 
 		return Statistics.totalScore;
 	}

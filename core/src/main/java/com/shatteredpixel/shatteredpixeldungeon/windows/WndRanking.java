@@ -487,7 +487,7 @@ public class WndRanking extends WndTabbed {
 			Arrays.sort(enabled, (a, b) -> a.tier != b.tier ? Integer.compare(a.tier, b.tier) : Integer.compare(a.ordinal(), b.ordinal()));
 
 			String diffName = Messages.get(Difficulty.class, Difficulty.align(modifiers).name);
-			String diffText = Messages.get(WndChallenges.class, "difficulty", diffName, Difficulty.calculateDifficulty(modifiers));
+			String diffText = Messages.get(WndChallenges.class, "difficulty", diffName, Difficulty.scoreMultiplier(modifiers));
 			if (modifiers.isCheesed()){
 				diffText = Messages.get(WndChallenges.class, "difficulty_mod", diffText);
 			}
