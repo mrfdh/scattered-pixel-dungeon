@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.quest;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -286,6 +287,13 @@ public class EscapeCrystal extends Item {
 			w.identify(false);
 			w.upgrade(preserve.level()-1);
 			preserve = w;
+		}
+
+		if (preserve instanceof EquipableItem || preserve instanceof Wand){
+			if (preserve instanceof Wand && Challenges.CHAOS_WIZARD.enabled()){
+				preserve.cursed = true;
+			}
+			Challenges.enforceCursed(preserve, true, false);
 		}
 
 		restoreHeroBelongings(Dungeon.hero, preserve);

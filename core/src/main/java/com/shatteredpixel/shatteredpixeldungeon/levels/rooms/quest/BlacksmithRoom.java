@@ -22,9 +22,11 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -79,12 +81,17 @@ public class BlacksmithRoom extends StandardRoom {
 			equipPos += level.width();
 		}
 		for (int i=0; i < 2; i++) {
-			level.drop(
-					Generator.random( Random.oneOf(
-							Generator.Category.ARMOR,
-							Generator.Category.WEAPON,
-							Generator.Category.MISSILE
-					) ), equipPos );
+			Item item;
+			do {
+				item = Generator.random( Challenges.CHAOS_WIZARD.enabled()
+						? Generator.Category.ARMOR
+						: Random.oneOf(
+								Generator.Category.ARMOR,
+								Generator.Category.WEAPON,
+								Generator.Category.MISSILE
+						) );
+			} while (Challenges.isItemBlocked(item));
+			level.drop( item, equipPos );
 			Painter.set(level, equipPos, Terrain.PEDESTAL);
 			equipPos--;
 		}

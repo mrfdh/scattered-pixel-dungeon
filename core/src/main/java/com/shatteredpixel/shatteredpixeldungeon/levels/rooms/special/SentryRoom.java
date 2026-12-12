@@ -171,12 +171,12 @@ public class SentryRoom extends SpecialRoom {
 		//50% chance for prize item
 		if (Random.Int(2) == 0){
 			prize = level.findPrizeItem();
-			if (prize != null)
+			if (prize != null && !Challenges.isItemBlocked(prize))
 				return prize;
 		}
 
 		//1 floor set higher in probability, never cursed
-		switch (Random.Int(5)){
+		switch (Challenges.CHAOS_WIZARD.enabled() ? 3 : Random.Int(5)){
 			case 0: case 1: default:
 				prize = Generator.randomWeapon((Dungeon.depth / 5) + 1);
 				if (((Weapon)prize).hasCurseEnchant()){
