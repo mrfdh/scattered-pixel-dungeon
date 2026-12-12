@@ -21,6 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Arrowhead;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -143,6 +149,8 @@ public enum HeroClass {
 				break;
 		}
 
+		initChallenges( hero ); // TCPD (T3.B)
+
 		if (SPDSettings.quickslotWaterskin()) {
 			for (int s = 0; s < QuickSlot.SIZE; s++) {
 				if (Dungeon.quickslot.getItem(s) == null) {
@@ -155,6 +163,35 @@ public enum HeroClass {
 		// TCPD (T2.6)
 		DebugTools.initHero( hero );
 
+	}
+
+	// TCPD (T3.B): extra starting items and changes from challenges, for every class
+	private static void initChallenges( Hero hero ) {
+		if (Challenges.CURSE_ENCHANT.enabled()) {
+			if (hero.belongings.weapon instanceof Weapon) ((Weapon) hero.belongings.weapon).enchant();
+			if (hero.belongings.armor != null) hero.belongings.armor.inscribe();
+		}
+		if (Challenges.SCORCHED_EARTH.enabled()) {
+			new AquaBrew().quantity(2).identify().collect();
+		}
+		if (Challenges.HEADSTART.enabled()) {
+			new ScrollOfUpgrade().quantity(2).collect();
+			//they count towards the upgrade scrolls of the sewers
+			Dungeon.LimitedDrops.UPGRADE_SCROLLS.count += 2;
+		}
+		if (Challenges.WARM_WELCOME.enabled()) {
+			new Firebloom.Seed().collect();
+		}
+		if (Challenges.CHAOS_WIZARD.enabled() && hero.belongings.weapon != null) {
+			Dungeon.quickslot.clearItem(hero.belongings.weapon);
+			hero.belongings.weapon = null;
+			Item wand = Generator.random(Generator.Category.WAND).identify();
+			wand.cursed = wand.cursedKnown = true;
+			wand.collect();
+		}
+		if (Challenges.THUNDERSTRUCK.enabled()) {
+			Buff.affect(hero, Arrowhead.class).set(9001);
+		}
 	}
 
 	public Badges.Badge masteryBadge() {
@@ -227,6 +264,12 @@ public enum HeroClass {
 		(hero.belongings.weapon = new Gloves()).identify();
 		SpiritBow bow = new SpiritBow();
 		bow.identify().collect();
+
+		// TCPD (T3.B)
+		if (Challenges.CURSE_ENCHANT.enabled()) {
+			bow.enchant();
+			bow.activate(hero);
+		}
 
 		Dungeon.quickslot.setSlot(0, bow);
 
