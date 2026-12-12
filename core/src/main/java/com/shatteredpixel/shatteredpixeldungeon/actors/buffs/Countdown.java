@@ -49,10 +49,18 @@ public class Countdown extends FlavourBuff implements Hero.Doom {
 
 	@Override
 	public boolean act() {
-		int chapter = Math.max(0, (Statistics.deepestFloor - 1) / 5);
-		target.damage((chapter + 1) * 3, this);
+		//quest branches are not part of the descent, see pause()
+		if (Dungeon.branch == 0) {
+			int chapter = Math.max(0, (Statistics.deepestFloor - 1) / 5);
+			target.damage((chapter + 1) * 3, this);
+		}
 		spend(TICK);
 		return true;
+	}
+
+	//called for all time the hero spends on a quest branch, so that the remaining time doesn't change
+	public void pause( float time ) {
+		if (cooldown() > 0) spendConstant( time );
 	}
 
 	@Override

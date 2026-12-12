@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amnesia;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Arrowhead;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Countdown;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GrowingRage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Intoxication;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Legion;
@@ -141,6 +142,11 @@ public class TcpdHero {
 			TurnTimer.reset();
 			RacingTheDeath racing = hero.buff( RacingTheDeath.class );
 			if (racing != null) racing.tick( cell );
+			//COUNTDOWN: waits while the hero is on a quest branch
+			if (Dungeon.branch != 0) {
+				Countdown countdown = hero.buff( Countdown.class );
+				if (countdown != null) countdown.pause( time );
+			}
 		}
 	}
 
