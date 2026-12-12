@@ -22,19 +22,24 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Agnosia;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
+import com.watabou.utils.Reflection;
 
 public class BossHealthBar extends Component {
 
@@ -124,7 +129,7 @@ public class BossHealthBar extends Component {
 		}
 
 		if (boss != null && large) {
-			skull = boss.sprite();
+			skull = icon(boss);
 		} else {
 			skull = new Image(asset, 64, 0, 6, 6);
 		}
@@ -230,6 +235,17 @@ public class BossHealthBar extends Component {
 		}
 	}
 
+	//AGNOSIA: the large boss bar must show the disguise, not the real boss
+	private static Image icon(Mob boss){
+		if (Challenges.AGNOSIA.enabled()) {
+			Agnosia agnosia = Buff.affect(boss, Agnosia.class);
+			CharSprite disguise = Reflection.newInstance(agnosia.spriteClass);
+			disguise.color(agnosia.color);
+			return disguise;
+		}
+		return boss.sprite();
+	}
+
 	public static void assignBoss(Mob boss){
 		assignBoss(boss, false);
 	}
@@ -243,7 +259,7 @@ public class BossHealthBar extends Component {
 					public void call() {
 						instance.remove(instance.skull);
 						instance.skull.destroy();
-						instance.skull = boss.sprite();
+						instance.skull = icon(boss);
 						instance.add(instance.skull);
 						instance.layout();
 					}
@@ -264,7 +280,7 @@ public class BossHealthBar extends Component {
 								instance.remove(instance.skull);
 								instance.skull.destroy();
 							}
-							instance.skull = boss.sprite();
+							instance.skull = icon(boss);
 							instance.add(instance.skull);
 						}
 						if (instance.buffs != null){
