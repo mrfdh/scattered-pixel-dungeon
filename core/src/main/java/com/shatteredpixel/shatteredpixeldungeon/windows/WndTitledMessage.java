@@ -76,7 +76,7 @@ public class WndTitledMessage extends Window {
 			content.setSize(width, text.height() + 2);
 
 			float top = titlebar.bottom() + GAP;
-			ScrollPane scroll = new ScrollPane(content);
+			scroll = new ScrollPane(content);
 			add(scroll);
 			//the window has to be in its final place before the scroll pane is laid out
 			resize( width, maxHeight );
@@ -85,6 +85,15 @@ public class WndTitledMessage extends Window {
 		}
 
 		resize( width, (int)text.bottom() + 2 );
+	}
+
+	private ScrollPane scroll;
+
+	//the scroll pane positions its camera from the window's, so it must follow when the window moves
+	@Override
+	public void offset( int xOffset, int yOffset ) {
+		super.offset( xOffset, yOffset );
+		if (scroll != null) scroll.setRect( scroll.left(), scroll.top(), scroll.width(), scroll.height() );
 	}
 
 	protected boolean useHighlighting(){

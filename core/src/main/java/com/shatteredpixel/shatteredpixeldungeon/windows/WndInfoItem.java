@@ -140,6 +140,14 @@ public class WndInfoItem extends Window {
 		resize( width, (int)(info.bottom() + 2) );
 	}
 
+	//the scroll pane positions its camera from the window's camera, so it must follow when the
+	//window is moved (on desktop, item windows are offset next to the inventory pane)
+	@Override
+	public void offset( int xOffset, int yOffset ) {
+		super.offset( xOffset, yOffset );
+		if (infoPane != null) infoPane.setRect( 0, paneTop, width, paneHeight );
+	}
+
 	//TCPD: subclasses add buttons below the description and then call resize(width, y).
 	//If that is taller than the screen, the description moves into a scroll pane that shrinks
 	//by the overflow, and everything laid out below it moves up by the same amount.
