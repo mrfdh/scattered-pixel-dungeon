@@ -26,7 +26,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemSlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.Gizmo;
+import com.watabou.noosa.Visual;
+import com.watabou.noosa.ui.Component;
 
 public class WndInfoItem extends Window {
 	
@@ -37,6 +41,12 @@ public class WndInfoItem extends Window {
 
 	//only one WndInfoItem can appear at a time
 	private static WndInfoItem INSTANCE;
+
+	//TCPD: long descriptions (e.g. the Scroll of Debug) scroll instead of running off the screen
+	private static final int MIN_SCROLL_HEIGHT = 40;
+	private RenderedTextBlock info;
+	private ScrollPane infoPane;
+	private float paneTop, paneHeight;
 
 	public WndInfoItem( Heap heap ) {
 
@@ -125,7 +135,49 @@ public class WndInfoItem extends Window {
 
 		info.setPos(title.left(), title.bottom() + GAP);
 		add( info );
+		this.info = info;
 
 		resize( width, (int)(info.bottom() + 2) );
+	}
+
+	//TCPD: subclasses add buttons below the description and then call resize(width, y).
+	//If that is taller than the screen, the description moves into a scroll pane that shrinks
+	//by the overflow, and everything laid out below it moves up by the same amount.
+	@Override
+	public void resize( int w, int h ) {
+		int maxHeight = (int)(PixelScene.uiCamera.height * 0.9f) - chrome.marginVer();
+		if (info != null && h > maxHeight) {
+			if (infoPane == null) {
+				paneTop = info.top();
+				paneHeight = info.height();
+				remove( info );
+				Component content = new Component();
+				content.add( info );
+				info.setPos( 0, 0 );
+				content.setSize( w, info.height() + 2 );
+				infoPane = new ScrollPane( content );
+				add( infoPane );
+			}
+			float newHeight = Math.max( MIN_SCROLL_HEIGHT, paneHeight - (h - maxHeight) );
+			float shift = paneHeight - newHeight;
+			if (shift > 0) {
+				float paneBottom = paneTop + paneHeight;
+				for (Gizmo g : members.toArray( new Gizmo[0] )) {
+					if (g == null || g == infoPane || g == chrome || g == shadow) continue;
+					if (g instanceof Component) {
+						Component c = (Component) g;
+						if (c.top() >= paneBottom - 0.5f) c.setPos( c.left(), c.top() - shift );
+					} else if (g instanceof Visual) {
+						Visual v = (Visual) g;
+						if (v.y >= paneBottom - 0.5f) v.y -= shift;
+					}
+				}
+				paneHeight = newHeight;
+				h -= Math.round( shift );
+			}
+		}
+		super.resize( w, h );
+		//the window has to be in its final place before the scroll pane is laid out
+		if (infoPane != null) infoPane.setRect( 0, paneTop, w, paneHeight );
 	}
 }
