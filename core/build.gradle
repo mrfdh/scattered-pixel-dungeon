@@ -6,4 +6,23 @@ java.sourceCompatibility = java.targetCompatibility = appJavaCompatibility
 dependencies {
     api project(':SPD-classes')
     implementation project(':services')
+
+    //TCPD (T6.2): headless level generation test, run with ./gradlew :core:test
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+    testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+sourceSets.test.resources.srcDirs += ['src/main/assets']
+
+test {
+    maxHeapSize = '2g'
+    //the generation sweep is slow; filter with -Dlevelgen.only=<challenge names> or -Dlevelgen.seeds=N
+    systemProperties System.getProperties().findAll { it.key.toString().startsWith('levelgen.') }
+    testLogging {
+        events 'failed'
+        showStandardStreams = true
+        exceptionFormat = 'full'
+    }
+    outputs.upToDateWhen { false }
 }
