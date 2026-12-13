@@ -434,6 +434,16 @@ public class PotionOfDebug extends Potion {
 
 		private int usedWidth;
 
+		private ScrollPane pane;
+
+		//GameScene.show() moves a new window to the previous window's offset after it is built;
+		// the scroll pane's camera must follow, or its buttons are drawn and clicked in the wrong place
+		@Override
+		public void offset( int xOffset, int yOffset ) {
+			super.offset( xOffset, yOffset );
+			if ( pane != null ) pane.setRect( pane.left(), pane.top(), pane.width(), pane.height() );
+		}
+
 		private static float maxWidth() {
 			return PixelScene.uiCamera.width * 0.9f;
 		}
@@ -510,7 +520,7 @@ public class PotionOfDebug extends Potion {
 
 				resize( scrollWidth, (int) Math.ceil( pos + availHeight ) );
 
-				ScrollPane pane = new ScrollPane( content ) {
+				pane = new ScrollPane( content ) {
 					@Override
 					public void onClick( float x, float y ) {
 						for (int i = 0; i < scrollButtons.size(); i++) {
@@ -626,7 +636,9 @@ public class PotionOfDebug extends Potion {
 			return createButtons( options, btnHeight, fontSize, null );
 		}
 
-		private ArrayList<RedButton> createButtons( String[] options, float btnHeight, int fontSize, Component parent ) {
+		//note: inside the RedButton below, 'parent' would be the button's own Gizmo.parent field,
+		// so the container is named scrollContent
+		private ArrayList<RedButton> createButtons( String[] options, float btnHeight, int fontSize, Component scrollContent ) {
 			ArrayList<RedButton> buttons = new ArrayList<>();
 			for (int i = 0; i < options.length; i++) {
 				final int index = i;
@@ -640,15 +652,16 @@ public class PotionOfDebug extends Potion {
 					@Override
 					protected void layout() {
 						super.layout();
-						if ( parent != null ) {
+						//buttons inside the scroll pane are clicked through ScrollPane.onClick
+						if ( scrollContent != null ) {
 							hotArea.width = hotArea.height = 0;
 						}
 					}
 				};
 				if ( hasIcon( i ) ) btn.icon( getIcon( i ) );
 				btn.enable( enabled( i ) );
-				if ( parent != null ) {
-					parent.add( btn );
+				if ( scrollContent != null ) {
+					scrollContent.add( btn );
 				} else {
 					add( btn );
 				}
