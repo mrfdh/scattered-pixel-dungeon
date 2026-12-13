@@ -56,7 +56,8 @@ public abstract class RegularPainter extends Painter {
 	public RegularPainter setWater(float fill, int smoothness){
 		waterFill = fill;
 		if (Challenges.DESERT.enabled()) waterFill /= 2;
-		if (Challenges.SLIDING.enabled()) waterFill *= 1.5f;
+		//capped: a fill above 1 makes Patch.generate loop forever on water-feeling floors (found by T6.2)
+		if (Challenges.SLIDING.enabled()) waterFill = Math.max(waterFill, Math.min(waterFill * 1.5f, 0.9f));
 		waterSmoothness = smoothness;
 		return this;
 	}
