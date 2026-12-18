@@ -23,6 +23,28 @@ android {
         targetSdkVersion appAndroidTargetSDK
     }
 
+    // Release signing: reads <repo root>/keystore.properties (gitignored), or env vars
+    // SPD_KEYSTORE_FILE / SPD_KEYSTORE_PASSWORD / SPD_KEY_ALIAS / SPD_KEY_PASSWORD (e.g. for CI).
+    // If neither is present, the release APK is left unsigned (and will not install).
+    def keystoreProps = new Properties()
+    def keystorePropsFile = rootProject.file('keystore.properties')
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.withInputStream { keystoreProps.load(it) }
+    }
+    def signingValue = { String prop, String env -> keystoreProps.getProperty(prop) ?: System.getenv(env) }
+    def releaseStoreFile = signingValue('storeFile', 'SPD_KEYSTORE_FILE')
+
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'SPD_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'SPD_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'SPD_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".indev"
@@ -33,6 +55,9 @@ android {
             }
         }
         release {
+            if (releaseStoreFile != null) {
+                signingConfig signingConfigs.release
+            }
 
             //These lines enable R8, which is a code shrinker/optimizer/obfuscator.
             //This makes release APKs smaller and more efficient, but also makes debugging trickier
