@@ -14,9 +14,9 @@ allprojects {
         appName = 'Scattered Pixel Dungeon'
         appPackageName = 'io.mrfdh.scatteredpixeldungeon'
 
-        //Kept at upstream v4.0.3's value; it is only ever compared against our own releases.
-        appVersionCode = 932
-        appVersionName = '2.0.0-port.1'
+        //Started from upstream v4.0.3's value (932); bump it with each release so Android installs it as an update.
+        appVersionCode = 933
+        appVersionName = '2.1.0-port.1'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
