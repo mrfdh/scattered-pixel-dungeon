@@ -387,6 +387,12 @@ public class WndSettings extends WndTabbed {
 		ColorBlock sep2;
 		CheckBox chkFont;
 		CheckBox chkVibrate;
+		//Mod: gameplay settings
+		ColorBlock sep3;
+		RenderedTextBlock gameplayTitle;
+		RenderedTextBlock trapLabel;
+		RedButton[] btnTrapDamage;
+		RenderedTextBlock trapDesc;
 
 		@Override
 		protected void createChildren() {
@@ -620,6 +626,44 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.checked(SPDSettings.vibration());
 			}
 			add(chkVibrate);
+
+			//Mod: gameplay settings
+			sep3 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep3);
+
+			gameplayTitle = PixelScene.renderTextBlock(Messages.get(this, "gameplay_title"), 9);
+			gameplayTitle.hardlight(TITLE_COLOR);
+			add(gameplayTitle);
+
+			trapLabel = PixelScene.renderTextBlock(Messages.get(this, "trap_damage"), 9);
+			add(trapLabel);
+
+			//indexed by the values in TrapDamage
+			String[] modes = {"trap_normal", "trap_reduced", "trap_none"};
+			btnTrapDamage = new RedButton[modes.length];
+			for (int i = 0; i < modes.length; i++){
+				final int mode = i;
+				btnTrapDamage[i] = new RedButton(Messages.get(this, modes[i]), 8) {
+					@Override
+					protected void onClick() {
+						SPDSettings.trapDamage(mode);
+						highlightTrapDamage();
+					}
+				};
+				add(btnTrapDamage[i]);
+			}
+			highlightTrapDamage();
+
+			trapDesc = PixelScene.renderTextBlock(Messages.get(this, "trap_damage_desc"), 5);
+			trapDesc.hardlight(0x888888);
+			add(trapDesc);
+		}
+
+		//Mod:
+		private void highlightTrapDamage(){
+			for (int i = 0; i < btnTrapDamage.length; i++){
+				btnTrapDamage[i].textColor(i == SPDSettings.trapDamage() ? TITLE_COLOR : Window.WHITE);
+			}
 		}
 
 		@Override
@@ -667,6 +711,39 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
 				height = chkVibrate.bottom();
 			}
+
+			//Mod: gameplay settings
+			sep3.size(width, 1);
+			sep3.y = height + GAP;
+
+			gameplayTitle.setPos((width - gameplayTitle.width())/2, sep3.y + 1 + GAP);
+			PixelScene.align(gameplayTitle);
+
+			//label sits beside the buttons in landscape, above them in portrait
+			float btnLeft, btnTop;
+			if (width > 200){
+				btnLeft = width/3f;
+				btnTop = gameplayTitle.bottom() + 2*GAP;
+				trapLabel.setPos(0, btnTop + (BTN_HEIGHT - trapLabel.height())/2);
+			} else {
+				btnLeft = 0;
+				trapLabel.setPos((width - trapLabel.width())/2, gameplayTitle.bottom() + 2*GAP);
+				btnTop = trapLabel.bottom() + 2*GAP;
+			}
+			PixelScene.align(trapLabel);
+
+			int btnWidth = (int) ((width - btnLeft - 2 * GAP) / 3);
+			for (int i = 0; i < btnTrapDamage.length; i++){
+				float x = btnLeft + i * (btnWidth + GAP);
+				//last button fills the rest of the row
+				float w = i == btnTrapDamage.length-1 ? width - x : btnWidth;
+				btnTrapDamage[i].setRect(x, btnTop, w, BTN_HEIGHT);
+				PixelScene.align(btnTrapDamage[i]);
+			}
+
+			trapDesc.maxWidth((int) width);
+			trapDesc.setPos(0, btnTrapDamage[0].bottom() + GAP);
+			height = trapDesc.bottom();
 		}
 
 	}

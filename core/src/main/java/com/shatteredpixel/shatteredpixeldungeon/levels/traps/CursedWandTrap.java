@@ -60,6 +60,11 @@ public class CursedWandTrap extends TargetingTrap {
 
 	@Override
 	protected void hit( Char target, boolean heroFov ) {
+		//Mod: cursed effects have their own damage sources, count them as trap damage
+		TrapDamage.runAsTrapHit( () -> castEffects( target ) );
+	}
+
+	private void castEffects( Char target ) {
 		int casts = 1 + Random.Int( 3 );
 		for (int i = 0; i < casts; i++) {
 			if ( !target.isAlive() ) return;

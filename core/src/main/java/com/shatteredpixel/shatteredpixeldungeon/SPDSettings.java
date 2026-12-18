@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -225,6 +226,19 @@ public class SPDSettings extends GameSettings {
 
 	public static void gamesInProgressSort(String value){
 		put(KEY_GAMES_SORT, value);
+	}
+
+	//Mod: Gameplay
+
+	public static final String KEY_TRAP_DAMAGE	= "trap_damage";
+
+	//see TrapDamage for values
+	public static void trapDamage( int value ){
+		put( KEY_TRAP_DAMAGE, value );
+	}
+
+	public static int trapDamage(){
+		return getInt( KEY_TRAP_DAMAGE, TrapDamage.NONE, TrapDamage.NORMAL, TrapDamage.NONE );
 	}
 
 	//Game State

@@ -135,6 +135,9 @@ public class Bomb extends Item {
 		return super.doPickUp(hero, pos);
 	}
 
+	//Mod: set on the blast of an explosive trap, so that it counts as trap damage
+	public boolean fromTrap = false;
+
 	public void explode(int cell){
 		//We're blowing up, so no need for a fuse anymore.
 		if (fuse != null) {

@@ -68,6 +68,8 @@ import com.watabou.utils.ColorMath;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
+
 import java.util.HashSet;
 
 /**
@@ -234,7 +236,14 @@ public final class MobChallengeHooks {
 				&& !Char.hasProp( mob, Char.Property.OBJECT )
 				&& !mob.isInvulnerable( src.getClass() )
 				&& Dungeon.level != null ) {
-			dmg = Challenges.distributeDamage( mob, new HashSet<>( Dungeon.level.mobs ), dmg );
+			//Mod: shares of trap damage are still trap damage, for the trap damage setting
+			if ( TrapDamage.isTrapSource( src ) ) {
+				final int[] result = { dmg };
+				TrapDamage.runAsTrapHit( () -> result[0] = Challenges.distributeDamage( mob, new HashSet<>( Dungeon.level.mobs ), result[0] ) );
+				dmg = result[0];
+			} else {
+				dmg = Challenges.distributeDamage( mob, new HashSet<>( Dungeon.level.mobs ), dmg );
+			}
 		}
 		return dmg;
 	}

@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
@@ -100,6 +101,10 @@ public class TcpdHero {
 	 */
 	public static boolean bloodbag( Hero hero, int dmg, Object src ) {
 		if (!Challenges.BLOODBAG.enabled() || src instanceof Bleeding || dmg <= 0 || !hero.isAlive()) {
+			return false;
+		}
+		//Mod: limited trap damage is taken directly, as bleeding could later kill
+		if (TrapDamage.limits( hero, src )) {
 			return false;
 		}
 		//immunity and resistance are checked against the real source, as the bleeding loses it
