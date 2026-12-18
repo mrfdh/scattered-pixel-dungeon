@@ -632,10 +632,15 @@ public enum Challenges implements Hero.Doom {
 		for (Challenges ch : values()) {
 			if ( ch.enabled() ) mult *= ch._nLootMult();
 		}
-		if ( Challenges.GRINDING.enabled() ) {
-			mult *= Math.max( 1, Challenges.roomSizeMult() * Challenges.nRoomsMult() );
-		}
-		return mult;
+		return mult * grindingLootMult();
+	}
+
+	/**
+	 * GRINDING: the part of the loot multiplier that comes from bigger and more rooms
+	 */
+	public static float grindingLootMult() {
+		if ( !Challenges.GRINDING.enabled() ) return 1;
+		return Math.max( 1, Challenges.roomSizeMult() * Challenges.nRoomsMult() );
 	}
 
 	public static float nRoomsMult() {

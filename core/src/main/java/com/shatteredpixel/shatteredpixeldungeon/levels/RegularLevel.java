@@ -108,6 +108,8 @@ public abstract class RegularLevel extends Level {
 
 	//Mod: limits standard rooms once a floor has had to be shrunk, -1 for no limit
 	private int standardLimit = -1;
+	//Mod: standard rooms this floor was planned with, before any limit
+	private int plannedStandards = 0;
 	
 	@Override
 	protected boolean build() {
@@ -208,6 +210,7 @@ public abstract class RegularLevel extends Level {
 			standards = (int)Math.ceil(standards * 1.5f);
 		}
 		standards = TcpdLevelGen.standardRooms(standards);
+		plannedStandards = standards;
 		if (standardLimit >= 0) standards = Math.min(standards, standardLimit);
 		for (int i = 0; i < standards; i++) {
 			StandardRoom s;
@@ -230,7 +233,15 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			specials++;
 		}
-		if (Challenges.GRINDING.enabled()) specials *= Challenges.nRoomsMult();
+		if (Challenges.GRINDING.enabled()) {
+			float mult = Challenges.nRoomsMult();
+			//Mod: GRINDING's extra special rooms hang off the extra standard rooms. Once a floor has
+			// been shrunk, keep as many of them as the remaining rooms can hold, or it can never build
+			if (standards < plannedStandards) {
+				mult = Math.max(Math.min(mult, 1f), mult * standards / (float) plannedStandards);
+			}
+			specials *= mult;
+		}
 		specials = Math.max(SpecialRoom.minSpecialRooms(), specials);
 		SpecialRoom.initForFloor();
 		for (int i = 0; i < specials; i++) {
@@ -529,7 +540,14 @@ public abstract class RegularLevel extends Level {
 		if (feeling == Feeling.LARGE){
 			nItems += 2;
 		}
-		nItems *= Challenges.nLootMultiplier();
+		float lootMult = Challenges.nLootMultiplier();
+		//Mod: GRINDING's extra loot goes with its extra rooms, so a shrunk floor gets less of it
+		int standards = standardValue(rooms);
+		if (Challenges.GRINDING.enabled() && standards < plannedStandards) {
+			float grinding = Challenges.grindingLootMult();
+			lootMult = lootMult / grinding * Math.max(1f, grinding * standards / (float) plannedStandards);
+		}
+		nItems *= lootMult;
 		
 		for (int i=0; i < nItems; i++) {
 
@@ -537,6 +555,8 @@ public abstract class RegularLevel extends Level {
 			if (toDrop == null) continue;
 
 			int cell = randomDropCell();
+			//Mod: a crowded floor can run out of free cells
+			if (cell == -1) continue;
 			if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
 				map[cell] = Terrain.GRASS;
 				losBlocking[cell] = false;

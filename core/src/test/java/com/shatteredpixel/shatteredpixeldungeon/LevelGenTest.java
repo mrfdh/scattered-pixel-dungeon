@@ -66,7 +66,7 @@ public class LevelGenTest {
 
 	private static HeadlessApplication app;
 
-	private static final int HANG_SECONDS = 60;
+	private static final int HANG_SECONDS = Integer.getInteger( "levelgen.hangSeconds", 60 );
 	private static final ExecutorService worker = Executors.newSingleThreadExecutor( r -> {
 		Thread t = new Thread( r, "levelgen" );
 		t.setDaemon( true );
@@ -330,6 +330,8 @@ public class LevelGenTest {
 		result.put( "tier123", ids( tier1, tier2, tier3 ) );
 		result.put( "tier1234", ids( tier1, tier2, tier3, tier4 ) );
 		result.put( "tier5", ids( tier5 ) );
+		//player report: GRINDING with all three level size modifiers froze or crashed on floor 2
+		result.put( "grindHuge", ids( new int[]{ 14, 86, 87, 90, 81, 88, 13, 37, 38 } ) );
 
 		for (int i = 1; i <= 3; i++) {
 			Modifiers m = new Modifiers();
