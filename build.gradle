@@ -15,8 +15,8 @@ allprojects {
         appPackageName = 'io.mrfdh.scatteredpixeldungeon'
 
         //Started from upstream v4.0.3's value (932); bump it with each release so Android installs it as an update.
-        appVersionCode = 933
-        appVersionName = '2.1.0-port.1'
+        appVersionCode = 934
+        appVersionName = '2.1.0-port.2'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

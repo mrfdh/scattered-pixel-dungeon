@@ -24,7 +24,9 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapVisibility;
 import com.shatteredpixel.shatteredpixeldungeon.messages.ArabicUtils;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -393,6 +395,8 @@ public class WndSettings extends WndTabbed {
 		RenderedTextBlock trapLabel;
 		RedButton[] btnTrapDamage;
 		RenderedTextBlock trapDesc;
+		CheckBox chkTrapsVisible;
+		RenderedTextBlock trapsVisibleDesc;
 
 		@Override
 		protected void createChildren() {
@@ -657,6 +661,24 @@ public class WndSettings extends WndTabbed {
 			trapDesc = PixelScene.renderTextBlock(Messages.get(this, "trap_damage_desc"), 5);
 			trapDesc.hardlight(0x888888);
 			add(trapDesc);
+
+			chkTrapsVisible = new CheckBox(Messages.get(this, "traps_visible")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.trapsVisible(checked());
+					if (checked() && ShatteredPixelDungeon.scene() instanceof GameScene){
+						TrapVisibility.revealAll(Dungeon.level);
+						Dungeon.observe();
+					}
+				}
+			};
+			chkTrapsVisible.checked(SPDSettings.trapsVisible());
+			add(chkTrapsVisible);
+
+			trapsVisibleDesc = PixelScene.renderTextBlock(Messages.get(this, "traps_visible_desc"), 5);
+			trapsVisibleDesc.hardlight(0x888888);
+			add(trapsVisibleDesc);
 		}
 
 		//Mod:
@@ -743,7 +765,11 @@ public class WndSettings extends WndTabbed {
 
 			trapDesc.maxWidth((int) width);
 			trapDesc.setPos(0, btnTrapDamage[0].bottom() + GAP);
-			height = trapDesc.bottom();
+
+			chkTrapsVisible.setRect(0, trapDesc.bottom() + 2*GAP, width, BTN_HEIGHT);
+			trapsVisibleDesc.maxWidth((int) width);
+			trapsVisibleDesc.setPos(0, chkTrapsVisible.bottom() + GAP);
+			height = trapsVisibleDesc.bottom();
 		}
 
 	}

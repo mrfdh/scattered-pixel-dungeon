@@ -241,6 +241,17 @@ public class SPDSettings extends GameSettings {
 		return getInt( KEY_TRAP_DAMAGE, TrapDamage.NONE, TrapDamage.NORMAL, TrapDamage.NONE );
 	}
 
+	public static final String KEY_TRAPS_VISIBLE = "traps_visible";
+
+	//see TrapVisibility
+	public static void trapsVisible( boolean value ){
+		put( KEY_TRAPS_VISIBLE, value );
+	}
+
+	public static boolean trapsVisible(){
+		return getBoolean( KEY_TRAPS_VISIBLE, false );
+	}
+
 	//Game State
 	
 	public static final String KEY_LAST_CLASS	= "last_class";
