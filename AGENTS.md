@@ -62,6 +62,8 @@ Under `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/`:
 
 Release signing reads `keystore.properties` at the repo root or `SPD_KEYSTORE_*` env vars (see `android/build.gradle`). Never commit the keystore or that file.
 
+CI: `.github/workflows/android.yml` builds the debug and release APKs (all four ABIs in one APK) when a version tag on `tcpd/port-v4` is pushed (`v*`, e.g. `v2.1.0-port.3`). The signing secrets it reads are listed at the top of that file.
+
 ## Conventions
 
 - Mark mod changes in upstream files with a `//Mod:` comment. In hotspot files (`Hero`, `Mob`, `Char`, `Level`, `RegularLevel`, `GameScene`, `Dungeon`, `Item`, `Weapon`) add only short hooks and put the logic in mod-owned files.
