@@ -1,0 +1,64 @@
+# Publishes a GitHub Release with the Android APKs when a version tag is pushed.
+#
+# The tag must be "v" + appVersionName from build.gradle, e.g. v2.1.0-port.3, on a tcpd/port-v4 commit.
+# GitHub runs the workflow file from the tagged commit, so upstream's own v* tags, which do not contain
+# this file, never trigger it.
+#
+# Needs the SPD_KEYSTORE_* / SPD_KEY_* secrets described in android.yml: an unsigned APK is never published.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # An APK is itself a zip file: skip-decompress makes sure it is saved as it is.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '*.apk'
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-mapping-${{ github.sha }}
+          path: dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          ls -l
+          name="scattered-pixel-dungeon-${GITHUB_REF_NAME#v}"
+          release="$name-${GITHUB_SHA::7}-release.apk"
+          debug="$name-INDEV-${GITHUB_SHA::7}.apk"
+          if compgen -G '*-unsigned.apk' > /dev/null; then
+            echo "::error::The release APK is unsigned. Add the signing secrets listed in android.yml, then re-run all jobs."
+            exit 1
+          fi
+          if [ ! -f "$release" ] || [ ! -f "$debug" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match appVersionName in build.gradle."
+            exit 1
+          fi
+          mv "$release" "$name.apk"
+          mv "$debug" "$name-INDEV.apk"
+          mv mapping.txt "$name-mapping.txt"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes \
+            "$name.apk" "$name-INDEV.apk" "$name-mapping.txt"

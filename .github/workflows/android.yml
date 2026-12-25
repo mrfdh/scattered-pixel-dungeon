@@ -1,4 +1,5 @@
 # Builds the Android debug and release APKs. Each APK is universal: armeabi-v7a, arm64-v8a, x86, x86_64.
+# Runs on branch pushes as a plain build, and is called by release.yml for version tags.
 #
 # Repository secrets, all optional (without them the build still passes):
 #   SPD_KEYSTORE_BASE64        release keystore, from `base64 -w0 <file>.jks`
@@ -11,10 +12,10 @@
 name: Android
 
 on:
-  # Version tags on tcpd/port-v4, e.g. v2.1.0-port.3. GitHub runs the workflow file from the tagged
-  # commit, so upstream's own v* tags, which do not contain this file, never trigger it.
   push:
-    tags: ['v*']
+    branches: [tcpd/port-v4]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_call:
   workflow_dispatch:
 
 permissions:

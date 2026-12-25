@@ -62,7 +62,7 @@ Under `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/`:
 
 Release signing reads `keystore.properties` at the repo root or `SPD_KEYSTORE_*` env vars (see `android/build.gradle`). Never commit the keystore or that file.
 
-CI: `.github/workflows/android.yml` builds the debug and release APKs (all four ABIs in one APK) when a version tag on `tcpd/port-v4` is pushed (`v*`, e.g. `v2.1.0-port.3`). The signing secrets it reads are listed at the top of that file.
+CI: `.github/workflows/android.yml` builds the debug and release APKs (all four ABIs in one APK) on pushes to `tcpd/port-v4`; the signing secrets it reads are listed at the top of that file. `release.yml` runs the same build when a version tag is pushed and publishes a GitHub Release. The tag must be `v` + `appVersionName`, e.g. `v2.1.0-port.3`.
 
 ## Conventions
 
