@@ -12,6 +12,9 @@
 build/
 release/
 
+# IDE build output (compiled classes, copied assets)
+bin/
+
 # Local configuration file (sdk path, etc)
 local.properties
 
