@@ -71,7 +71,7 @@ public class FlockTrap extends Trap {
 					t.reveal();
 					Bestiary.setSeen(t.getClass());
 					Bestiary.countEncounter(t.getClass());
-					t.activate();
+					t.activateAsTrap();
 				}
 				Dungeon.level.occupyCell(sheep);
 			} else if (Actor.findChar(i) instanceof Mob){

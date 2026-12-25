@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TenguDartTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -156,6 +157,8 @@ public class WandOfBlastWave extends DamageWand {
 		final int finalDist = dist;
 		final boolean finalCollided = collided && collideDmg;
 		final int initialpos = ch.pos;
+		//Mod: trap damage setting
+		final boolean fromTrap = TrapDamage.inTrapEffect() || TrapDamage.isTrapSource(cause);
 
 		Actor.add(new Pushing(ch, ch.pos, newPos, new Callback() {
 			public void call() {
@@ -167,7 +170,7 @@ public class WandOfBlastWave extends DamageWand {
 				int oldPos = ch.pos;
 				ch.pos = newPos;
 				if (finalCollided && ch.isActive()) {
-					ch.damage(Random.NormalIntRange(finalDist, 2*finalDist), new Knockback());
+					TrapDamage.runAsAftermath(fromTrap, () -> ch.damage(Random.NormalIntRange(finalDist, 2*finalDist), new Knockback()));
 					if (ch.isActive()) {
 						Paralysis.prolong(ch, Paralysis.class, 1 + finalDist/2f);
 					} else if (ch == Dungeon.hero){
@@ -181,7 +184,7 @@ public class WandOfBlastWave extends DamageWand {
 				if (closeDoors && Dungeon.level.map[oldPos] == Terrain.OPEN_DOOR){
 					Door.leave(oldPos);
 				}
-				Dungeon.level.occupyCell(ch);
+				TrapDamage.runAsAftermath(fromTrap, () -> Dungeon.level.occupyCell(ch)); //may fall into a chasm
 				if (ch == Dungeon.hero){
 					Dungeon.observe();
 					GameScene.updateFog();

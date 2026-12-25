@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
@@ -176,6 +177,7 @@ public class Buff extends Actor {
 	//creates a fresh instance of the buff and attaches that, this allows duplication.
 	public static<T extends Buff> T append( Char target, Class<T> buffClass ) {
 		T buff = Reflection.newInstance(buffClass);
+		if (TrapDamage.blocks( target, buffClass )) return buff; //Mod: left unattached, as if immune
 		buff.attachTo( target );
 		return buff;
 	}
@@ -189,7 +191,7 @@ public class Buff extends Actor {
 	//same as append, but prevents duplication.
 	public static<T extends Buff> T affect( Char target, Class<T> buffClass ) {
 		T buff = target.buff( buffClass );
-		if (buff != null) {
+		if (buff != null && !TrapDamage.blocks( target, buffClass )) { //Mod: don't refresh existing debuffs either
 			return buff;
 		} else {
 			return append( target, buffClass );

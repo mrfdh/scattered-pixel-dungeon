@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -58,10 +59,13 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 	private int burnIncrement = 0; //for tracking burning of hero items
 	private int nextHit = 0; //we pre-caulcate the incoming hit for a bit more accuracy in totalIncomingDMG()
 	
+	private boolean fromTrap = false; //Mod: whether a trap last ignited this, so fire it spreads is also trap-made
+	
 	private static final String LEFT	= "left";
 	private static final String ACTED	= "acted";
 	private static final String BURN	= "burnIncrement";
 	private static final String NEXT_DMG= "next_dmg";
+	private static final String FROM_TRAP= "from_trap";
 
 	{
 		type = buffType.NEGATIVE;
@@ -75,6 +79,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		bundle.put( ACTED, acted );
 		bundle.put( BURN, burnIncrement );
 		bundle.put( NEXT_DMG, nextHit );
+		bundle.put( FROM_TRAP, fromTrap );
 	}
 	
 	@Override
@@ -84,6 +89,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		acted = bundle.getBoolean( ACTED );
 		burnIncrement = bundle.getInt( BURN );
 		nextHit = bundle.getInt( NEXT_DMG );
+		fromTrap = bundle.getBoolean( FROM_TRAP );
 	}
 
 	@Override
@@ -169,7 +175,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		}
 		
 		if (Dungeon.level.flamable[target.pos] && Blob.volumeAt(target.pos, Fire.class) == 0) {
-			GameScene.add( Blob.seed( target.pos, 4, Fire.class ) );
+			TrapDamage.runAsAftermath( fromTrap, () -> GameScene.add( Blob.seed( target.pos, 4, Fire.class ) ) );
 		}
 		
 		spend( TICK );
@@ -216,6 +222,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 			ch.needsIncomingDOTUpdate = true;
 		}
 		acted = false;
+		fromTrap = TrapDamage.inTrapEffect();
 	}
 
 	public void extend( float duration ) {

@@ -494,3 +494,11 @@ The mod never saw these talents, abilities or exotic items, so these are new rul
 ## Post-T6.2 player report (GRINDING with level size modifiers)
 
 - **`GRINDING` + `BIG_LEVELS`/`BIGGER_LEVELS`/`HUGE_LEVELS` froze or crashed floor 2 (fixed):** the three size modifiers give 12× rooms, and `GRINDING` multiplies special rooms and loot by the same 12. Huge floors often fail to build, so `RegularLevel.build()` shrinks standard rooms down to 4, but the ~36 special rooms stayed and could never all be branched off, so generation looped forever. When a shrunk floor did build, 12× loot ran out of free cells and `randomDropCell()` returned -1 (`ArrayIndexOutOfBoundsException` in `createItems`). Now both the extra special rooms and the extra loot scale with the share of planned standard rooms a floor kept, and the item loop skips an item when no cell is free. Unshrunk floors generate as before. `LevelGenTest` has this set as the `grindHuge` configuration.
+
+## Trap Damage setting: None covers lingering effects (2.1.0-port.3)
+
+- **`None` now stops all trap damage to the hero**, not only direct hits. Fire, toxic and corrosive gas, electricity, poison, bleeding, ooze, knockback into walls, pitfall landings and cursed wand trap effects are included. `Normal` and `Reduced` are unchanged (`Reduced` still only halves direct hits).
+- **How:** `Trap.activateAsTrap()` marks everything a trap causes (`TrapDamage.runAsAftermath`). Blobs remember per cell whether a trap filled them (`Blob.trapMade`, saved), so gas or fire from potions and mobs on the same floor still hurts; where they mix, the larger share decides. Damaging debuffs from traps aren't applied to the hero at all, so burning from a trap doesn't burn scrolls either.
+- **Also counted as traps:** toxic gas room vents, vault flame vents, Tengu's dart traps and traps released with Reclaim Trap. Items that only borrow a trap's effect (cursed wands, Aqua Brew) are not.
+- **Unchanged:** paralysis, cripple, blindness, chill and other harmless debuffs, summoned mobs, and all damage to mobs.
+- **Old saves:** gas and fire already on a floor before updating isn't marked, so it still hurts.

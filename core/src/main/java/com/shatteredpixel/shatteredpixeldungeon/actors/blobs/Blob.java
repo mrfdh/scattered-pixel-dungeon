@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Rect;
 import com.watabou.utils.Reflection;
@@ -48,6 +49,11 @@ public class Blob extends Actor {
 	public Rect area = new Rect();
 	
 	public boolean alwaysVisible = false;
+
+	//Mod: which cells were filled by a trap, null if none were. See TrapDamage
+	private boolean[] trapCells = null;
+
+	private static final String TRAP_CELLS = "trap_cells";
 
 	private static final String CUR		= "cur";
 	private static final String START	= "start";
@@ -75,6 +81,7 @@ public class Blob extends Actor {
 			bundle.put( START, start );
 			bundle.put( LENGTH, cur.length );
 			bundle.put( CUR, trim( start, end + 1 ) );
+			if (trapCells != null) bundle.put( TRAP_CELLS, trapCells );
 			
 		}
 	}
@@ -102,6 +109,7 @@ public class Blob extends Actor {
 				cur[i + start] = data[i];
 				volume += data[i];
 			}
+			if (bundle.contains( TRAP_CELLS )) trapCells = bundle.getBooleanArray( TRAP_CELLS );
 
 		}
 	}
@@ -124,6 +132,7 @@ public class Blob extends Actor {
 			int[] tmp = off;
 			off = cur;
 			cur = tmp;
+			updateTrapCells();
 
 			for (int i : cellsToFlagUpdate){
 				Dungeon.level.updateCellFlags(i);
@@ -131,6 +140,7 @@ public class Blob extends Actor {
 			cellsToFlagUpdate.clear();
 			
 		} else {
+			trapCells = null;
 			if (!area.isEmpty()) {
 				area.setEmpty();
 				//clear any values remaining in off
@@ -139,6 +149,45 @@ public class Blob extends Actor {
 		}
 		
 		return true;
+	}
+
+	//Mod: whether the blob in this cell was made by a trap
+	protected boolean trapMade( int cell ){
+		return trapCells != null && trapCells[cell];
+	}
+
+	//Mod: same as above, but for a cell which the blob is about to spread to. The larger share decides
+	protected boolean trapMadeSpread( int[] values, int cell ){
+		if (trapCells == null) return false;
+		int w = Dungeon.level.width();
+		int fromTraps = 0, others = 0;
+		for (int c : new int[]{ cell, cell-1, cell+1, cell-w, cell+w }){
+			if (c < 0 || c >= values.length || values[c] <= 0) continue;
+			if (trapCells[c])   fromTraps += values[c];
+			else                others += values[c];
+		}
+		return fromTraps > 0 && fromTraps >= others;
+	}
+
+	protected void setTrapMade( int cell, boolean fromTrap ){
+		if (trapCells == null){
+			if (!fromTrap) return;
+			trapCells = new boolean[cur.length];
+		}
+		trapCells[cell] = fromTrap;
+	}
+
+	//called right after evolving, when off holds the previous values
+	private void updateTrapCells(){
+		if (trapCells == null) return;
+		boolean[] updated = null;
+		for (int cell = 0; cell < cur.length; cell++){
+			if (cur[cell] > 0 && trapMadeSpread( off, cell )){
+				if (updated == null) updated = new boolean[cur.length];
+				updated[cell] = true;
+			}
+		}
+		trapCells = updated;
 	}
 
 	public void setupArea(){
@@ -210,6 +259,13 @@ public class Blob extends Actor {
 		if (cur == null) cur = new int[level.length()];
 		if (off == null) off = new int[cur.length];
 
+		//Mod: the larger share decides, if there already was something here
+		if (TrapDamage.inTrapEffect()){
+			if (amount > 0 && amount >= cur[cell]) setTrapMade( cell, true );
+		} else if (amount > cur[cell]) {
+			setTrapMade( cell, false );
+		}
+
 		cur[cell] += amount;
 		volume += amount;
 
@@ -224,6 +280,7 @@ public class Blob extends Actor {
 
 	public void fullyClear(){
 		volume = 0;
+		trapCells = null;
 		area.setEmpty();
 		cur = new int[Dungeon.level.length()];
 		off = new int[Dungeon.level.length()];

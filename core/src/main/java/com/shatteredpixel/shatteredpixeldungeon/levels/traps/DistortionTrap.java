@@ -157,7 +157,7 @@ public class DistortionTrap extends Trap{
 				t.reveal();
 				Bestiary.setSeen(t.getClass());
 				Bestiary.countEncounter(t.getClass());
-				t.activate();
+				t.activateAsTrap();
 			}
 			ScrollOfTeleportation.appear(mob, mob.pos);
 			Dungeon.level.occupyCell(mob);

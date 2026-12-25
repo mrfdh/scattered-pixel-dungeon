@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.Point;
@@ -57,7 +58,7 @@ public class ToxicGasRoom extends SpecialRoom {
 			int cell = level.pointToCell(p);
 			if (level.map[cell] == Terrain.EMPTY) {
 				//as if gas has been spreading in the room for a while
-				Blob.seed(cell, 30, ToxicGas.class, level);
+				TrapDamage.runAsAftermath(() -> Blob.seed(cell, 30, ToxicGas.class, level)); //Mod: the vents are an old trap
 			}
 		}
 
@@ -142,10 +143,9 @@ public class ToxicGasRoom extends SpecialRoom {
 						off[cell] = cur[cell];
 						volume += off[cell];
 
-						if (gas == null || gas.volume == 0){
-							GameScene.add(Blob.seed(cell, off[cell], ToxicGas.class));
-						} else if (gas.cur[cell] <= 9*off[cell]){
-							GameScene.add(Blob.seed(cell, off[cell], ToxicGas.class));
+						if (gas == null || gas.volume == 0 || gas.cur[cell] <= 9*off[cell]){
+							final int vent = cell;
+							TrapDamage.runAsAftermath(() -> GameScene.add(Blob.seed(vent, off[vent], ToxicGas.class))); //Mod
 						}
 					}
 				}

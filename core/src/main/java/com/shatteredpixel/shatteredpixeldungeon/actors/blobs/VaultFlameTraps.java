@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.watabou.noosa.audio.Sample;
@@ -98,7 +99,7 @@ public class VaultFlameTraps extends Blob {
 						}
 
 						if (!ch.isImmune(Fire.class)) {
-							Buff.affect( ch, Burning.class ).reignite( ch, 4 );
+							TrapDamage.runAsAftermath( () -> Buff.affect( ch, Burning.class ).reignite( ch, 4 ) ); //Mod
 						}
 
 						Heap heap = Dungeon.level.heaps.get( cell );

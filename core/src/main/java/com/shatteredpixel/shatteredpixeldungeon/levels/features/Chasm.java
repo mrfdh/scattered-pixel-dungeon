@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
@@ -46,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
@@ -96,9 +98,13 @@ public class Chasm implements Hero.Doom {
 		});
 	}
 	
+	//Mod: whether the hero's latest fall was caused by a trap
+	private static boolean trapFall = false;
+
 	public static void heroFall( int pos ) {
 		
 		jumpConfirmed = false;
+		trapFall = TrapDamage.inTrapEffect();
 				
 		Sample.INSTANCE.play( Assets.Sounds.FALLING );
 
@@ -165,10 +171,27 @@ public class Chasm implements Hero.Doom {
 		{
 			actPriority = VFX_PRIO;
 		}
+
+		//Mod: trap damage setting
+		private boolean fromTrap = trapFall;
+
+		private static final String FROM_TRAP = "from_trap";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( FROM_TRAP, fromTrap );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			fromTrap = bundle.getBoolean( FROM_TRAP );
+		}
 		
 		@Override
 		public boolean act() {
-			heroLand();
+			TrapDamage.runAsAftermath( fromTrap, Chasm::heroLand );
 			detach();
 			return true;
 		}

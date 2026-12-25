@@ -88,6 +88,9 @@ public class PitfallTrap extends Trap {
 
 		public boolean ignoreAllies = false;
 
+		//Mod: cursed wands also make these
+		private boolean fromTrap = TrapDamage.inTrapEffect();
+
 		@Override
 		public boolean act() {
 
@@ -133,7 +136,7 @@ public class PitfallTrap extends Trap {
 
 			//process hero falling last
 			if (herofell){
-				Chasm.heroFall(Dungeon.hero.pos);
+				TrapDamage.runAsAftermath( fromTrap, () -> Chasm.heroFall(Dungeon.hero.pos) );
 			}
 
 			detach();
@@ -152,6 +155,7 @@ public class PitfallTrap extends Trap {
 		private static final String BRANCH = "branch";
 
 		private static final String IGNORE_ALLIES = "ignore_allies";
+		private static final String FROM_TRAP = "from_trap";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
@@ -160,6 +164,7 @@ public class PitfallTrap extends Trap {
 			bundle.put(DEPTH, depth);
 			bundle.put(BRANCH, branch);
 			bundle.put(IGNORE_ALLIES, ignoreAllies);
+			bundle.put(FROM_TRAP, fromTrap);
 		}
 
 		@Override
@@ -169,6 +174,7 @@ public class PitfallTrap extends Trap {
 			depth = bundle.getInt(DEPTH);
 			branch = bundle.getInt(BRANCH);
 			ignoreAllies = bundle.getBoolean(IGNORE_ALLIES);
+			fromTrap = bundle.getBoolean(FROM_TRAP);
 		}
 
 	}

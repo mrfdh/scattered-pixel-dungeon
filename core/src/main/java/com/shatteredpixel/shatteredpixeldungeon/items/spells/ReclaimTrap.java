@@ -86,7 +86,7 @@ public class ReclaimTrap extends TargetedSpell {
 			t.pos = bolt.collisionPos;
 			t.reclaimed = true;
 			Bestiary.countEncounter(t.getClass());
-			t.activate();
+			t.activateAsTrap();
 
 			onSpellused();
 			

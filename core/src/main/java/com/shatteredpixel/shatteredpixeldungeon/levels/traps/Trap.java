@@ -168,7 +168,7 @@ public abstract class Trap implements Bundlable {
 			if (chaotic) {
 				activateRandomTraps();
 			} else {
-				activate();
+				activateAsTrap();
 			}
 			activating = false;
 		}
@@ -212,11 +212,17 @@ public abstract class Trap implements Bundlable {
 		for (Class<?> cls : picked){
 			Trap t = adjustTrap((Trap) Reflection.newInstance(cls));
 			t.pos = pos;
-			t.activate();
+			t.activateAsTrap();
 		}
 	}
 
+	//Mod: use activateAsTrap for actual traps, calling this directly is for items which borrow a trap's effect
 	public abstract void activate();
+
+	//Mod: everything this causes counts as made by a trap, see TrapDamage
+	public final void activateAsTrap(){
+		TrapDamage.runAsAftermath( this::activate );
+	}
 
 	public void disarm(){
 		active = false;

@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -57,7 +58,7 @@ public class Fire extends Blob {
 						continue;
 					}
 
-					burn( cell );
+					burn( cell, trapMade( cell ) );
 
 					fire = cur[cell] - 1;
 					if (fire <= 0 && flamable[cell]) {
@@ -77,7 +78,7 @@ public class Fire extends Blob {
 							|| cur[cell-Dungeon.level.width()] > 0
 							|| cur[cell+Dungeon.level.width()] > 0)) {
 						fire = 4;
-						burn( cell );
+						burn( cell, trapMadeSpread( cur, cell ) );
 						area.union(i, j);
 					} else {
 						fire = 0;
@@ -94,6 +95,11 @@ public class Fire extends Blob {
 		if (observe) {
 			Dungeon.observe();
 		}
+	}
+	
+	//Mod: fire made by a trap, see TrapDamage
+	private static void burn( int pos, boolean fromTrap ) {
+		TrapDamage.runAsAftermath( fromTrap, () -> burn( pos ) );
 	}
 	
 	public static void burn( int pos ) {

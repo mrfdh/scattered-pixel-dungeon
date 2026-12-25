@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TrapDamage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.PathFinder;
@@ -74,7 +75,8 @@ public class Electricity extends Blob {
 							Buff.prolong( ch, Paralysis.class, cur[cell]);
 						}
 						if (cur[cell] % 2 == 1) {
-							ch.damage(Math.round(Random.Float(2 + Dungeon.scalingDepth() / 5f)), this);
+							TrapDamage.runAsAftermath(trapMade(cell), //Mod
+									() -> ch.damage(Math.round(Random.Float(2 + Dungeon.scalingDepth() / 5f)), this));
 							if (!ch.isAlive() && ch == Dungeon.hero){
 								Dungeon.fail( this );
 								GLog.n( Messages.get(this, "ondeath") );
@@ -110,6 +112,7 @@ public class Electricity extends Blob {
 		
 		for (int c : PathFinder.NEIGHBOURS4){
 			if (water[cell + c] && cur[cell + c] < power){
+				setTrapMade(cell + c, trapMade(cell)); //Mod
 				spreadFromCell(cell + c, power);
 			}
 		}
